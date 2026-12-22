@@ -4,70 +4,83 @@ Bản tiếng Việt: [docs/HUONG_DAN_CHU_DU_AN.md](docs/HUONG_DAN_CHU_DU_AN.md)
 
 ## What you have
 
-PoliSim is now a laboratory for asking "what if" questions about a simulated stock market, with a proper record of every experiment. It runs on your computer.
+PoliSim is a laboratory for asking "what if" questions about a simulated stock market, with a proper record of every experiment. It runs on your computer.
 
-**It has not been shown to behave like a real market, Vietnamese or other.** You can use it to study mechanisms and to teach. You cannot use it to say what T+0 would do in Vietnam.
+**It has not been shown to behave like a real market, Vietnamese or other.** In Phase II the improved model was tested once on VN-Index data it had never seen, and it failed. You can use PoliSim to study mechanisms and to teach. You cannot use it to say what T+0 would do in Vietnam.
 
 ## Install and start
 
-Install Node.js 22 and Python 3.11 or newer first. Then, in the project folder, once:
+**Windows.** Install Node.js (LTS version, 22.18 or newer) and Python 3.11 or newer (tick "Add python.exe to PATH"). Then double-click `PoliSim.cmd` in the project folder. The first start takes some minutes and needs the internet. Close the black window to stop.
+
+**Other systems**, or a terminal on Windows. Once:
 
 ```bash
-npm install
-```
-
-```bash
-python3 -m venv .venv && .venv/bin/pip install -r research/requirements.txt
-```
-
-```bash
-npm run build
+node cli/app.ts setup
 ```
 
 Each time:
 
 ```bash
-npm start
+node cli/app.ts start
 ```
 
-Open http://localhost:3000.
+If something is missing, this says what and how to fix it:
+
+```bash
+node cli/app.ts doctor
+```
 
 ## Five things to do
 
-1. **Import data.** Data explorer, Import data. Say where the file came from and match the columns, or download the VN-Index with Download history. Read the report; nothing is fixed behind your back.
+1. **Read the status.** Model validation, first panel: what you may say, what you may not, and which data are already used up.
 2. **Set up a market.** Market laboratory for rules, Agent laboratory for traders. Run simulation shows one example market.
-3. **Run an experiment.** Experiment studio. Write your question, choose what differs, press Run. One example market proves nothing; the experiment repeats it many times.
+3. **Run an experiment.** Experiment studio. Write your question, choose what differs, set a warm-up of at least 20 days, press Run.
 4. **Read the result.** Results workbench. Look at the difference and its interval first. "Synthetic" means invented securities.
 5. **Export.** Research export, Build package. The ZIP lets someone else repeat the whole study.
 
 Details: [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
 
+## What Phase II found
+
+- **Clustered volatility.** Real markets have calm and wild periods; the old model had none. Eight variants were compared. Only those that receive *news* of changing size show it. None of the four ways in which *trading* could create it worked. So the model can now show the pattern but does not explain it.
+- **Final test: failed.** On the VN-Index of 2013 to 2017 the model gets the pattern right, but its swings are too large (1.4% a day instead of 1.0%). Two simple statistical models without any traders passed. All results: [docs/INDEPENDENT_VALIDATION_V2.md](docs/INDEPENDENT_VALIDATION_V2.md).
+- **The old settlement result is withdrawn.** "T+0 gives about 7% more depth" came mostly from the artificial first days of each simulation. With a warm-up it is about 1%.
+- **What remains.** In the simulated markets T+0 lowers volatility or leaves it unchanged, by anything from 0% to 23% depending on the market. The hour at which shares become usable matters more than the number of days.
+- **Market makers** lose money because prices keep moving against them, not because of fees. If they protect themselves, the market becomes thinner and more volatile.
+- **The rules.** Six legal texts were read. The 2022 reform did not shorten T+3 to T+2: it moved the hour from after the close to before noon on the same day.
+- **The effect of the 2022 reform** cannot be measured with daily data. The reasons and what would be needed: [docs/EMPIRICAL_REFORM_FEASIBILITY.md](docs/EMPIRICAL_REFORM_FEASIBILITY.md).
+
 ## What to trust
 
 | Status | Features |
 |---|---|
-| Checked by tests | Order matching, settlement, accounting, repeatability, experiment design, statistics, data checks, export, every screen |
-| Works, but experimental | Traders' behaviour and all default numbers, short selling, margin, halts, the five less common trader types |
-| Tried and failed | Matching real daily returns. VN-Index: half of the six tests passed on unseen data, and the model was rejected overall. S&P 500: worse than a random walk |
-| Needs data from you | Anything about single Vietnamese shares; anything about real spreads or order books |
-| Needs checking by you | Trading rules. They come from press and broker reports, not from the regulations. Price limits and tick sizes do match live prices of 18 HOSE stocks; auction priority is unverified |
-
-## What the first study says
-
-In the simulated market, moving from T+2 to T+0 gave about 7% more depth, 5% less volatility and a spread narrower by under 1%. Wealth inequality barely moved. The effects became smaller over a longer period. When we also assumed that traders become more active, which the old version did silently, the effects were several times larger. So the old conclusions came mostly from that hidden assumption.
+| Checked by tests on Linux and Windows | Order matching, settlement, accounting, repeatability, experiment design, statistics, data checks, export, every screen |
+| Works, but experimental | Traders' behaviour and all default numbers, short selling, margin, halts, the new optional mechanisms |
+| Tried and failed | Matching real daily returns, in Phase I and in Phase II |
+| Needs data from you | Anything about single Vietnamese shares, real spreads or order books |
+| Needs checking by you | The settlement regulation in force since May 2025 and a few start dates, all marked in [docs/PRIMARY_RULES_VERIFICATION.md](docs/PRIMARY_RULES_VERIFICATION.md) |
 
 ## What you need to decide or provide
 
-1. **A licensed Vietnamese stock history**, with corporate actions and delisted companies. The software can download index and stock history from a broker service, but its terms of use are unverified. Check them before you publish anything based on it.
-2. **The regulations**, to confirm the rules.
-3. **Whether to merge.** Everything is on the branch `feature/research-workbench`. `main` is untouched. The starting point is tagged `checkpoint/pre-workbench`.
-4. **The bundled stock list** `data/sample/legacy_stocks.json`. Its origin and licence are unknown. Consider removing it before making the project public.
+1. **The public Git history.** Two things were removed from the project but can still be found in older commits on GitHub:
+   - the old stock list `legacy_stocks.json`, of unknown origin and licence;
+   - a first version of a check file from which daily VN-Index and S&P 500 returns could be worked out.
 
-Full list of problems: [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md). Self-assessment: [docs/ASSESSMENT.md](docs/ASSESSMENT.md).
+   Removing them for good means rewriting the published history, which breaks existing copies. This was not done without your approval. The other options are to make the repository private, or to accept it.
+2. **Data.** A licensed history of Vietnamese shares with corporate actions and delisted companies, or intraday trades. The index data used here come from unofficial sources for personal use; check their terms before you publish.
+3. **Whether to merge.** Everything is on the branch `feature/research-workbench`. `main` is untouched and no pull request was opened. Phase I ended at commit `f567225`.
+4. **Vercel.** Your account builds a public preview of the program after every push. The program refuses requests from outside your computer, so the previews are of no use. You may want to switch them off.
+
+Full list of problems: [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md). Self-assessment: [docs/ASSESSMENT_V2.md](docs/ASSESSMENT_V2.md).
 
 ## Care
 
-- Your work is in the folder `workspace`. It is not in git. Back it up.
+- Your work is in the folder `workspace`. It is not in Git. Make a backup:
+
+```bash
+node cli/polisim.ts backup my-backup.zip
+```
+
 - Do not put the program on the internet. It has no login.
 - After any change, run all checks:
 
