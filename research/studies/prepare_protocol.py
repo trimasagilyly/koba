@@ -8,7 +8,7 @@ import numpy as np
 from polisim_research import paths
 
 ROOT = Path(__file__).resolve().parents[2]
-FROZEN = ["research/polisim_research/calibrate2.py", "research/polisim_research/calibrate.py", "research/polisim_research/abm.py", "research/polisim_research/data.py", "research/registry/windows.json", "docs/INDEPENDENT_VALIDATION_V2.md"] + sorted(f"core/{p.name}" for p in (ROOT / "core").glob("*.ts") if p.name not in ("paramDefs.ts", "metricDefs.ts", "presets.ts"))
+FROZEN = ["research/polisim_research/calibrate2.py", "research/polisim_research/calibrate.py", "research/polisim_research/abm.py", "research/polisim_research/data.py", "research/registry/windows.json"] + sorted(f"core/{p.name}" for p in (ROOT / "core").glob("*.ts") if p.name not in ("paramDefs.ts", "metricDefs.ts", "presets.ts"))
 
 
 def full(cal: str) -> dict:
