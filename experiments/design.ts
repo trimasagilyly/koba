@@ -101,7 +101,7 @@ export function buildPlan(spec: ExperimentSpec): Plan {
       }
     });
     if (cfgs.slice(1).some((c) => configHash(c) === configHash(cfgs[0]))) errors.push(`cell "${cell.label}": a treatment is identical to the control`);
-    if (spec.warmup) cfgs.forEach((c, i) => { c.warmup = { days: spec.warmup!.days, set: spec.warmup!.state === "common" ? controlValues(cfgs[0], c) : {} }; validateConfig(c).forEach((e) => errors.push(`cell "${cell.label}", arm "${arms[i].label}": ${e}`)); });
+    if (spec.warmup) cfgs.map((c) => (spec.warmup!.state === "common" ? controlValues(cfgs[0], c) : {})).forEach((set, i) => { const c = cfgs[i]; c.warmup = { days: spec.warmup!.days, set }; validateConfig(c).forEach((e) => errors.push(`cell "${cell.label}", arm "${arms[i].label}": ${e}`)); });
     if (errors.length) break;
     for (let r = 0; r < spec.replications; r++) {
       arms.forEach((a, armIndex) => {
