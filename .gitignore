@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# PoliSim research workspace (experiments, imported data, exports)
+/workspace/
+__pycache__/
+.pytest_cache/
+/.venv/

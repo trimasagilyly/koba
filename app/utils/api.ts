@@ -1,4 +1,4 @@
-import stocksJson from "../data/stocks_data.json";
+import stocksJson from "../../data/sample/legacy_stocks.json";
 import type { StockInfo } from "../types";
 
 export const API_BASE_URL =
