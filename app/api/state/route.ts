@@ -25,7 +25,7 @@ export const GET = handle((): AppState => {
     engine: ENGINE_VERSION, workspace: store.home(), python: pythonState(), cores: availableParallelism(), experiments: store.listExperiments(),
     datasets: all<Dataset>("datasets", "manifest.json").sort((a, b) => b.imported_at.localeCompare(a.imported_at)),
     calibrations: cal.filter((c): c is Calibration => !("tests" in c)), calibrations2: cal.filter((c): c is Calibration2 => "tests" in c), validity: validity(),
-    jobs: listJobs(), plans: existsSync(plans) ? readdirSync(plans).filter((f) => f.endsWith(".json")) : [],
+    jobs: listJobs(), plans: existsSync(plans) ? readdirSync(plans).filter((f) => f.endsWith(".json") && ["parameters", "models"].some((k) => k in store.readJson<object>(join(plans, f)))) : [],
     projects: existsSync(pd) ? readdirSync(pd).filter((f) => f.endsWith(".json")).map((f) => { const { name, savedAt, note } = store.readJson<Project>(join(pd, f)); return { name, savedAt, note }; }).sort((a, b) => b.savedAt.localeCompare(a.savedAt)) : [],
   };
 });

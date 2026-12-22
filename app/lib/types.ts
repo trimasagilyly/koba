@@ -25,7 +25,7 @@ export interface Assessment { joint_p: number; predictive: { p: number; p_single
 /** Protocol 2: several model variants on development data. */
 export interface Calibration2 {
   schema: string; id: string; created_at: string; plan: { name: string; symbol: string; role: string; fit_window: [string, string]; check_windows: Record<string, [string, string]> }; dataset: { dataset_id: string; source: string }; n: Record<string, number>;
-  fits: Record<string, { description: string; objective: number; runs: number; stop_reason: string; parameters: { parameter: string; estimate: number; bounds: [number, number]; interval_90: [number, number]; identified: boolean; at_bound: boolean }[] }>; tests: Record<string, Record<string, Assessment>>;
+  fits: Record<string, { description: string; objective: number; runs: number; effective_posterior_points: number; stop_reason: string; parameters: { parameter: string; estimate: number; bounds: [number, number]; interval_90: [number, number]; identified: boolean; at_bound: boolean }[] }>; tests: Record<string, Record<string, Assessment>>;
 }
 /** research/model_status.json (written by hand, checked by a test) with the holdout registry. */
 export interface Validity {
