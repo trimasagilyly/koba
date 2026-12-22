@@ -26,7 +26,7 @@ def main():
     i.add_argument("--price-unit", type=float, default=1.0); i.add_argument("--market-cap-unit", type=float, default=1.0)
     i.add_argument("--adjustment", default="unknown"); i.add_argument("--effective-date"); i.add_argument("--notes", default=""); i.add_argument("--band-pct", type=float)
     i.add_argument("--map", action="append", metavar="field=column"); i.add_argument("--set", action="append", metavar="field=constant")
-    p = d.add_parser("provider", help="fetch from a built-in provider"); p.add_argument("id"); p.add_argument("--symbol")
+    p = d.add_parser("provider", help="fetch from a built-in provider"); p.add_argument("id"); p.add_argument("--symbol"); p.add_argument("--to", metavar="YYYY-MM-DD", help="last date to request (vndirect-daily)")
     d.add_parser("list")
     q = d.add_parser("quality"); q.add_argument("id")
     q = d.add_parser("preview"); q.add_argument("id"); q.add_argument("--symbol")
@@ -67,7 +67,7 @@ def main():
         elif a.data == "provider":
             if a.id not in data.PROVIDERS or a.id == "file":
                 raise SystemExit("error: available providers: " + ", ".join(k for k in data.PROVIDERS if k != "file"))
-            show(data.ingest(data.PROVIDERS[a.id].fetch(**({"symbol": a.symbol} if a.symbol else {}))))
+            show(data.ingest(data.PROVIDERS[a.id].fetch(**{k: v for k, v in (("symbol", a.symbol), ("to", a.to)) if v})))
         elif a.data == "list":
             for m in data.datasets():
                 print(f"{m['dataset_id']}  {m['kind']}  {m['rows']} rows  {m['quality']['errors']} errors, {m['quality']['warnings']} warnings  {m['verification']['status']}")

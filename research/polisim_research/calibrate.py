@@ -121,8 +121,8 @@ def set_path(cfg, path, v):
         cfg[last] = v
 
 
-def abm_returns(base: dict, params: list[dict], thetas: np.ndarray, seeds: list[int]) -> list[list[np.ndarray]]:
-    """Daily close-to-close log returns for every parameter vector and seed."""
+def abm_returns(base: dict, params: list[dict], thetas: np.ndarray, seeds: list[int], burn: int = 0) -> list[list[np.ndarray]]:
+    """Daily close-to-close log returns (and volumes) for every parameter vector and seed, without the first `burn` days."""
     lines = []
     for th in thetas:
         for s in seeds:
@@ -143,7 +143,7 @@ def abm_returns(base: dict, params: list[dict], thetas: np.ndarray, seeds: list[
         o = json.loads(l)
         if "error" in o:
             raise SystemExit(f"error: simulation failed: {o['error'][:500]}")
-        res[o["index"]] = (np.diff(np.log([x["close"] for x in o["daily"]])), np.array([x["volume"] for x in o["daily"]], float))
+        res[o["index"]] = (np.diff(np.log([x["close"] for x in o["daily"]]))[burn:], np.array([x["volume"] for x in o["daily"]], float)[burn:])
     k = len(seeds)
     return [res[i * k : (i + 1) * k] for i in range(len(thetas))]
 
@@ -157,6 +157,9 @@ def calibrate(plan_path: str) -> dict:
     man, df = data.load(plan["dataset_id"])
     if man["kind"] not in ("ohlcv", "index"):
         raise SystemExit("error: calibration needs a dated daily price dataset")
+    failed_checks = [q["id"] for q in paths.read_json(paths.DATASETS / plan["dataset_id"] / "quality.json") if q["severity"] == "error"]
+    if missing := sorted(set(failed_checks) - set(plan.get("accepted_findings", {}))):
+        raise SystemExit(f"error: the dataset fails these checks: {', '.join(missing)}. Fix the source, or state in the plan's accepted_findings why each does not matter here.")
     g = df[df["symbol"] == plan["symbol"]].dropna(subset=["close"]).sort_values("date").drop_duplicates("date")
     px = g.set_index("date")["close"]
     r = np.log(px).diff().dropna()
@@ -172,15 +175,15 @@ def calibrate(plan_path: str) -> dict:
     lo, hi = np.array([p["bounds"][0] for p in params]), np.array([p["bounds"][1] for p in params])
 
     # Stage 1: Sobol design over the full box. Stage 2: denser design around the best region. Same seeds throughout (CRN).
-    seeds = plan["fit_seeds"]
+    seeds, burn = plan["fit_seeds"], int(plan.get("burn_in_days", 0))
     X = lo + (hi - lo) * qmc.Sobol(len(params), seed=plan["seed"]).random(plan["design_points"])
-    sims = abm_returns(base, params, X, seeds)
+    sims = abm_returns(base, params, X, seeds, burn)
     M = np.array([_mean_moments(s) for s in sims])
     J = np.array([score(m, target["train"], se["train"])[0] for m in M])
     top = X[np.argsort(J)[: max(3, len(X) // 10)]]
     l2, h2 = np.maximum(lo, top.min(0) - 0.05 * (hi - lo)), np.minimum(hi, top.max(0) + 0.05 * (hi - lo))
     X2 = l2 + (h2 - l2) * qmc.Sobol(len(params), seed=plan["seed"] + 1).random(plan["refine_points"])
-    M2 = np.array([_mean_moments(s) for s in abm_returns(base, params, X2, seeds)])
+    M2 = np.array([_mean_moments(s) for s in abm_returns(base, params, X2, seeds, burn)])
     J2 = np.array([score(m, target["train"], se["train"])[0] for m in M2])
     Xa, Ma, Ja = np.vstack([X, X2]), np.vstack([M, M2]), np.r_[J, J2]
     ok = np.isfinite(Ja)
@@ -205,8 +208,8 @@ def calibrate(plan_path: str) -> dict:
     ev_seeds = [int(s) for s in np.random.default_rng(plan["seed"] + 99).integers(1, 2**31, plan["eval_paths"])]
     longest = max(n.values())
     b2 = json.loads(json.dumps(base))
-    b2["calendar"]["tradingDays"] = min(2600, longest)
-    abm = abm_returns(b2, params, np.array([best, [np.nan] * len(params)])[:1], ev_seeds)[0]
+    b2["calendar"]["tradingDays"] = min(2600, longest + burn + 1)
+    abm = abm_returns(b2, params, np.array([best, [np.nan] * len(params)])[:1], ev_seeds, burn)[0]
     tr = splits["train"].to_numpy()
     models, sim_store = {}, {"ABM (calibrated)": lambda k: [p[: n[k]] for p, _ in abm]}
     fitted = {"ABM (calibrated)": {p["name"]: v for p, v in zip(params, best)}}
@@ -245,7 +248,7 @@ def calibrate(plan_path: str) -> dict:
         "objective": "Sum of squared (simulated - empirical moment) / moment SE. Fit: train SEs from a 40-day moving-block bootstrap. Evaluation adds simulation error.", "critical_value_95": crit,
         "fit": {"evaluations": len(Ja), "best_distance_train": float(Ja.min()), "best": dict(zip([p["name"] for p in params], best))},
         "identifiability": {"parameters": ident, "fisher_condition_number": float(ev[-1] / max(ev[0], 1e-12)), "jacobian": Jac.tolist(), "note": "acceptable_range spans all evaluated points within the 95% chi-square cutoff of the optimum. A range above half the bounds means the data barely constrain the parameter."},
-        "models": models, "ranking": rank, "verdict": {"status": status, "failed_moments_test": failed, "test_window_used_before": len(prior), "independent_test": len(prior) == 0, "scope": "Daily close-to-close returns of one index. No claim about intraday microstructure, individual equities or Vietnam."}, "volume_volatility": vv,
+        "models": models, "ranking": rank, "verdict": {"status": status, "failed_moments_test": failed, "test_window_used_before": len(prior), "independent_test": len(prior) == 0, "scope": f"Daily close-to-close returns of {plan['symbol']} only. No claim about spreads, depth, intraday behaviour, single stocks or any policy."}, "volume_volatility": vv,
     }
     paths.write_json(d / "result.json", res)
     lab = {"ABM": abm[0][0][: n["test"]], "GARCH(1,1)-t": sim_store["GARCH(1,1)-t"]("test")[0]}

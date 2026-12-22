@@ -24,6 +24,7 @@ export const POST = handle(async (req) => {
     case "provider":
       if (b.provider === "legacy-snapshot") return startJob("provider", "Import the original PoliSim snapshot", ["data", "provider", "legacy-snapshot"], null);
       if (b.provider === "arch-index" && ["sp500", "nasdaq"].includes(b.symbol ?? "")) return startJob("provider", `Import ${b.symbol} daily index`, ["data", "provider", "arch-index", `--symbol=${b.symbol}`], null);
+      if (b.provider === "vndirect-daily" && /^[A-Z0-9]{2,12}$/.test(b.symbol ?? "")) return startJob("provider", `Download ${b.symbol} daily history`, ["data", "provider", "vndirect-daily", `--symbol=${b.symbol}`], null);
       return fail(400, "unknown provider");
     case "import": {
       const f = dir("uploads", basename(b.upload ?? "")); if (!b.upload || !existsSync(f)) fail(400, "upload the file first");

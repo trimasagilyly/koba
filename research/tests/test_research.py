@@ -227,6 +227,42 @@ def test_calibration_rejects_overlapping_splits(home, tmp_path):
         calibrate.calibrate(str(tmp_path / "p.json"))
 
 
+def test_calibration_needs_a_reason_for_every_failed_check(home, tmp_path):
+    from polisim_research import calibrate, data
+
+    d = pd.DataFrame({"symbol": "X", "date": pd.bdate_range("2020-01-01", periods=30).strftime("%Y-%m-%d"), "high": 9.0, "low": 8.0, "open": 8.5, "close": 10.0})
+    d.to_csv(tmp_path / "bad.csv", index=False)
+    m = data.ingest(data.PROVIDERS["file"].fetch(path=str(tmp_path / "bad.csv"), name="bad", kind="index", provenance=prov()))
+    (tmp_path / "p.json").write_text(json.dumps({"dataset_id": m["dataset_id"], "symbol": "X"}))
+    with pytest.raises(SystemExit, match="ohlc_inconsistent"):
+        calibrate.calibrate(str(tmp_path / "p.json"))
+
+
+def test_burn_in_drops_the_first_days(home):
+    from polisim_research import calibrate
+
+    base = json.loads(subprocess.run(["node", str(REPO / "cli/polisim.ts"), "config", "tiny", "--set", "calendar.tradingDays=8"], capture_output=True, text=True, check=True).stdout)
+    p = [{"name": "v", "paths": ["universe.securities.0.dailyVol"]}]
+    (r0, v0), (r3, v3) = calibrate.abm_returns(base, p, np.array([[0.02]]), [5])[0][0], calibrate.abm_returns(base, p, np.array([[0.02]]), [5], burn=3)[0][0]
+    assert len(r0) == 7 and len(v3) == len(r3) + 1 and (r3 == r0[3:]).all() and (v3 == v0[3:]).all()
+
+
+def test_vndirect_provider_parses_and_refuses(home, monkeypatch):
+    from polisim_research import data
+
+    p = data.PROVIDERS["vndirect-daily"]
+    body = {"s": "ok", "t": [1577923200, 1578009600], "o": [20.0, 20.5], "h": [21.0, 21.0], "l": [19.9, 20.1], "c": [20.5, 20.2], "v": [100, 200]}  # invented numbers
+    monkeypatch.setattr(p, "download", lambda *a: json.dumps(body).encode())
+    raw = p.fetch(symbol="abc")
+    assert raw.kind == "ohlcv" and raw.provenance.price_unit == 1000 and raw.provenance.license == "unknown" and list(raw.frame["date"]) == ["2020-01-02", "2020-01-03"]
+    assert p.fetch(symbol="VNINDEX").kind == "index"
+    monkeypatch.setattr(p, "download", lambda *a: b'{"s":"no_data"}')
+    with pytest.raises(SystemExit, match="no usable history"):
+        p.fetch(symbol="ABC")
+    with pytest.raises(SystemExit, match="invalid symbol"):
+        p.fetch(symbol="../x")
+
+
 # ---------------------------------------------------------------- full workflow
 def test_import_to_replication_workflow(home, tmp_path):
     """Import -> validate -> configure -> experiment -> analyse -> export -> reproduce from the package alone."""

@@ -6,7 +6,7 @@ problems are reported, and rows are never altered, dropped or filled in.
 """
 from __future__ import annotations
 
-import abc, datetime as dt, json, shutil
+import abc, datetime as dt, json, re, shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -108,7 +108,41 @@ class LegacySnapshotProvider(DataProvider):
         return RawDataset("legacy-vn-snapshot", "securities", df, Provenance(source="data/sample/legacy_stocks.json from the original PoliSim repository; upstream source not recorded (code refers to vnstock)", license="unknown", currency="VND", market_cap_unit=1e9, adjustment="unknown", notes="Market-cap unit of 1 billion VND is inferred from the majority of records, not documented."), p, extra)
 
 
-PROVIDERS = {p.id: p for p in (FileProvider(), PackagedIndexProvider(), LegacySnapshotProvider())}
+class VndirectProvider(DataProvider):
+    """Daily history from the public chart service of VNDIRECT, a Vietnamese broker. Undocumented: it can change or stop at any time."""
+
+    id = "vndirect-daily"
+    URL = "https://dchart-api.vndirect.com.vn/dchart/history"
+    INDICES = ("VNINDEX", "VN30", "HNXINDEX", "UPCOMINDEX")
+
+    def download(self, symbol: str, to: dt.date) -> bytes:
+        import urllib.request
+
+        end = int(dt.datetime(to.year, to.month, to.day, 23, 59, tzinfo=dt.timezone.utc).timestamp())
+        with urllib.request.urlopen(urllib.request.Request(f"{self.URL}?resolution=D&symbol={symbol}&from=946684800&to={end}", headers={"User-Agent": "Mozilla/5.0 (compatible; research-client)"}), timeout=60) as r:
+            return r.read()
+
+    def fetch(self, *, symbol: str = "VNINDEX", to: str | None = None) -> RawDataset:
+        import tempfile
+
+        symbol = symbol.upper()
+        if not re.fullmatch(r"[A-Z0-9]{2,12}", symbol):
+            raise SystemExit("error: invalid symbol")
+        end = dt.date.fromisoformat(to) if to else dt.date.today()
+        body = self.download(symbol, end)
+        o = json.loads(body)
+        if o.get("s") != "ok" or not o.get("t") or len({len(o[k]) for k in "tohlcv"}) != 1:
+            raise SystemExit(f"error: the source returned no usable history for {symbol}")
+        df = pd.DataFrame({"symbol": symbol, "date": pd.to_datetime(o["t"], unit="s").strftime("%Y-%m-%d"), "open": o["o"], "high": o["h"], "low": o["l"], "close": o["c"], "volume": o["v"]})
+        raw = Path(tempfile.mkdtemp()) / f"{symbol}.json"
+        raw.write_bytes(body)
+        index = symbol in self.INDICES
+        if not index:
+            df["exchange"] = "unknown"
+        return RawDataset(symbol.lower(), "index" if index else "ohlcv", df, Provenance(source=f"{self.URL} (symbol {symbol}, through {end})", license="unknown", currency="VND", price_unit=1.0 if index else 1000.0, adjustment="index level; no adjustment" if index else "unknown", notes="Undocumented chart service of a broker, not an official exchange record. Terms of use not verified: keep it local. Not cross-checked against a second source."), raw)
+
+
+PROVIDERS = {p.id: p for p in (FileProvider(), PackagedIndexProvider(), VndirectProvider(), LegacySnapshotProvider())}
 
 
 # ---------------------------------------------------------------- validation
