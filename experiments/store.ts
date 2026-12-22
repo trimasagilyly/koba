@@ -9,7 +9,8 @@ import type { SimConfig } from "../core/config.ts";
 import { METRICS } from "../core/metricDefs.ts";
 import type { ExperimentSpec, Plan } from "./design.ts";
 
-export const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+/** The interface sets POLISIM_REPO because bundlers rewrite import.meta.url. */
+export const REPO = process.env.POLISIM_REPO ?? resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const home = () => resolve(process.env.POLISIM_HOME ?? join(REPO, "workspace"));
 export const experimentsDir = () => join(home(), "experiments");
 export const expDir = (id: string) => { if (!/^[a-z0-9-]+$/.test(id)) throw new Error(`invalid experiment id "${id}"`); return join(experimentsDir(), id); };

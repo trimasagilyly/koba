@@ -43,6 +43,9 @@ export function flattenTree(root: ScenarioNode): Factor {
 }
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+/** The id covers everything that determines results, so different experiments can never overwrite each other. */
+export const experimentId = (spec: ExperimentSpec) => `${spec.slug}-${hashObject({ spec, engine: ENGINE_VERSION }).slice(0, 12)}`;
+
 export function buildPlan(spec: ExperimentSpec): Plan {
   const errors: string[] = [];
   if (spec.schema !== EXPERIMENT_SCHEMA) errors.push(`schema: expected ${EXPERIMENT_SCHEMA}`);
@@ -97,6 +100,5 @@ export function buildPlan(spec: ExperimentSpec): Plan {
   }
   if (errors.length) throw new Error(`Invalid experiment:\n- ${[...new Set(errors)].slice(0, 12).join("\n- ")}`);
   if (new Set(runs.map((r) => r.runId)).size !== runs.length) throw new Error("Invalid experiment:\n- arm labels collide after normalisation; make them more distinct");
-  // The id covers everything that determines results, so different experiments can never overwrite each other.
-  return { experimentId: `${spec.slug}-${hashObject({ spec, engine: ENGINE_VERSION }).slice(0, 12)}`, spec, cells, runs, differences: [...diffs.values()], aliases };
+  return { experimentId: experimentId(spec), spec, cells, runs, differences: [...diffs.values()], aliases };
 }

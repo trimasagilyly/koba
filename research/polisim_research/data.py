@@ -283,8 +283,12 @@ def datasets() -> list[dict]:
 def query(id: str, sql: str) -> pd.DataFrame:
     load(id)
     con = duckdb.connect()
-    con.execute(f"CREATE VIEW data AS SELECT * FROM read_parquet('{paths.DATASETS / id / 'data.parquet'}')")
-    return con.execute(sql).df()
+    con.execute(f"CREATE TABLE data AS SELECT * FROM read_parquet('{paths.DATASETS / id / 'data.parquet'}')")
+    con.execute("SET enable_external_access=false")  # queries see this dataset and nothing else on disk
+    try:
+        return con.execute(sql).df()
+    except duckdb.Error as e:
+        raise ValueError(str(e).splitlines()[0]) from None
 
 
 def attest(id: str, by: str, evidence: str) -> dict:

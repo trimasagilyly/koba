@@ -1,246 +1,45 @@
 "use client";
-
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type {
-  ActiveTab,
-  SettlementType,
-  TimeScale,
-  AgentBehaviorParams,
-} from "./types";
-import { NUM_AGENTS, DEFAULT_BEHAVIOR_PARAMS } from "./constants/simulation";
-import { useStockData } from "./hooks/useStockData";
-import { useSimulation } from "./hooks/useSimulation";
-import { buildCSV } from "./utils/buildCSV";
-import { downloadCSV } from "./utils/downloadCSV";
-import TopBar from "./components/layout/TopBar";
-import KpiBar from "./components/layout/KpiBar";
-import TabBar from "./components/layout/TabBar";
-import LeftPanel from "./components/layout/LeftPanel";
-import LiveTab from "./components/tabs/LiveTab";
-import CompareTab from "./components/tabs/CompareTab";
-import AgentsTab from "./components/tabs/AgentsTab";
-import RiskTab from "./components/tabs/RiskTab";
+import { Action, Head, Note, Panel, StateTag, Table, Tag, dataTone } from "./components/ui.tsx";
+import { api, draft, duration, num, refresh, submitJob, useApi, useAppState, useStore, when } from "./lib/client.ts";
+import type { Job, Project } from "./lib/types.ts";
 
-function LoadingScreen({
-  state,
-  error,
-  apiUrl,
-}: {
-  state: "loading" | "error";
-  error: string | null;
-  apiUrl: string;
-}) {
-  return (
-    <div className="min-h-screen bg-slate-950 text-slate-300 font-mono flex flex-col items-center justify-center gap-6 p-8">
-      <div className="text-4xl">📊</div>
-      <div className="text-lg font-bold text-slate-100">PoliSim ABM v2.5</div>
-      {state === "loading" && (
-        <>
-          <div className="flex items-center gap-3 text-cyan-400 text-sm">
-            <span className="animate-spin inline-block">⟳</span>
-            <span>Đang tải dữ liệu cổ phiếu từ API…</span>
-          </div>
-          <div className="text-xs text-slate-600">{apiUrl}/api/stocks</div>
-        </>
-      )}
-      {state === "error" && (
-        <div className="flex flex-col items-center gap-4 max-w-sm text-center">
-          <div className="text-red-400 text-sm font-bold">
-            ⚠ Không thể tải dữ liệu
-          </div>
-          <div className="text-slate-500 text-xs leading-relaxed">
-            Hệ thống tạm thời không khả dụng. Vui lòng thử lại sau.
-          </div>
-          <button
-            onClick={() => window.location.reload()}
-            className="mt-2 px-4 py-2 bg-slate-800 border border-slate-600 rounded text-xs text-slate-300 hover:bg-slate-700 transition-colors cursor-pointer"
-          >
-            ↺ Thử lại
-          </button>
-        </div>
-      )}
-    </div>
-  );
+function JobLog({ id, state }: { id: string; state: string }) {
+  const [v, setV] = useState(0), { data } = useApi<{ log: string }>(`/api/jobs/${id}`, `${state}${v}`);
+  return <div className="stack" style={{ padding: "8px 12px" }}><pre tabIndex={0}>{data ? data.log || "No output yet." : "Loading"}</pre><div><button type="button" className="btn small" onClick={() => setV(v + 1)}>Refresh output</button></div></div>;
 }
-
-export default function PoliSimDashboard() {
-  const { loadState, stockCount, error, apiUrl } = useStockData();
-
-  const [settlement, setSettlement] = useState<SettlementType>("T+2.5");
-  const [driftPct, setDriftPct] = useState(7);
-  const [timeScale, setTimeScale] = useState<TimeScale>("1D");
-
-  const [pctFund, setPctFund] = useState(25);
-  const [pctMom, setPctMom] = useState(25);
-  const [pctHft, setPctHft] = useState(25);
-  const [pctNoise, setPctNoise] = useState(25);
-
-  const [activeTab, setActiveTab] = useState<ActiveTab>("live");
-  const [behaviorParams, setBehaviorParams] = useState<AgentBehaviorParams>(
-    DEFAULT_BEHAVIOR_PARAMS,
-  );
-
-  const sim = useSimulation(
-    settlement,
-    timeScale,
-    driftPct,
-    pctFund,
-    pctMom,
-    pctHft,
-    pctNoise,
-    behaviorParams,
-  );
-
-  const agentPct = {
-    fundamentalist: pctFund,
-    momentum: pctMom,
-    hft: pctHft,
-    noise: pctNoise,
-  };
-
-  const handleExport = () => {
-    if (!sim.candles?.length) {
-      alert(
-        "Chưa có dữ liệu nến để xuất! Hãy cho hệ thống chạy vài tick trước.",
-      );
-      return;
-    }
-    const csv = buildCSV({
-      settlement,
-      driftPct,
-      timeScale,
-      tick: sim.tick,
-      pctFund,
-      pctMom,
-      pctHft,
-      pctNoise,
-      midPrice: sim.midPrice,
-      gini: sim.gini,
-      totalVolume: sim.totalVolume,
-      spread: sim.spread,
-      crashEvents: sim.crashEvents,
-      freezeEvents: sim.freezeEvents,
-      systemState: sim.systemState,
-      candles: sim.candles,
-      wealthByType: sim.wealthByType,
-      agentPct,
-      recentTrades: sim.recentTrades,
-      scenarioMetrics: sim.scenarioMetrics,
-    });
-    downloadCSV(csv, `PoliSim_${settlement}_${Date.now()}.csv`);
-  };
-
-  if (loadState !== "ready") {
-    return <LoadingScreen state={loadState} error={error} apiUrl={apiUrl} />;
-  }
-
-  return (
-    <div className="min-h-screen bg-slate-950 text-slate-300 font-mono text-xs flex flex-col">
-      <TopBar
-        systemState={sim.systemState}
-        tick={sim.tick}
-        settlement={settlement}
-        driftPct={driftPct}
-        timeScale={timeScale}
-        maxTick={sim.maxTick}
-        isRunning={sim.isRunning}
-        onReset={sim.handleReset}
-        onToggleRun={sim.handleToggleRun}
-      />
-
-      <div className="flex flex-1 overflow-hidden">
-        <LeftPanel
-          settlement={settlement}
-          onSettlementChange={setSettlement}
-          driftPct={driftPct}
-          onDriftChange={setDriftPct}
-          timeScale={timeScale}
-          onTimeScaleChange={setTimeScale}
-          pctFund={pctFund}
-          onPctFundChange={setPctFund}
-          pctMom={pctMom}
-          onPctMomChange={setPctMom}
-          pctHft={pctHft}
-          onPctHftChange={setPctHft}
-          pctNoise={pctNoise}
-          onPctNoiseChange={setPctNoise}
-          behaviorParams={behaviorParams}
-          onBehaviorParamsChange={setBehaviorParams}
-          scenarioMetrics={sim.scenarioMetrics}
-          onSaveScenario={() => sim.saveScenario(settlement)}
-        />
-
-        <div className="flex-1 flex flex-col overflow-hidden">
-          <KpiBar
-            midPrice={sim.midPrice}
-            gini={sim.gini}
-            totalVolume={sim.totalVolume}
-            spread={sim.spread}
-            crashEvents={sim.crashEvents}
-            freezeEvents={sim.freezeEvents}
-            systemState={sim.systemState}
-            tick={sim.tick}
-          />
-
-          <div className="flex justify-between items-center pr-4 border-b border-slate-800">
-            <TabBar activeTab={activeTab} onTabChange={setActiveTab} />
-            <div className="flex items-center gap-3">
-              <span className="text-xs text-emerald-700">
-                ● {stockCount} mã ·{" "}
-                {apiUrl.replace("https://", "").replace("http://", "")}
-              </span>
-              <button
-                onClick={handleExport}
-                className="px-3 py-1.5 bg-blue-900/40 text-blue-400 rounded border border-blue-700/50 hover:bg-blue-800/60 transition-colors text-xs font-medium"
-              >
-                📥 Xuất CSV
-              </button>
-            </div>
-          </div>
-
-          <div className="flex-1 overflow-y-auto p-3.5">
-            {activeTab === "live" && (
-              <LiveTab
-                candles={sim.candles}
-                bids={sim.bids}
-                asks={sim.asks}
-                midPrice={sim.midPrice}
-                recentTrades={sim.recentTrades}
-                settlement={settlement}
-              />
-            )}
-            {activeTab === "compare" && (
-              <CompareTab scenarioMetrics={sim.scenarioMetrics} />
-            )}
-            {activeTab === "agents" && (
-              <AgentsTab wealthByType={sim.wealthByType} agentPct={agentPct} />
-            )}
-            {activeTab === "risk" && (
-              <RiskTab
-                crashEvents={sim.crashEvents}
-                freezeEvents={sim.freezeEvents}
-                systemState={sim.systemState}
-                driftPct={driftPct}
-                gini={sim.gini}
-                tick={sim.tick}
-                settlement={settlement}
-                giniHistory={sim.giniHistory}
-                tradesByType={sim.tradesByType}
-                lorenzCurve={sim.lorenzCurve}
-              />
-            )}
-          </div>
-        </div>
+export default function Home() {
+  const { data: s } = useAppState(), router = useRouter(), d = useStore(draft), [open, setOpen] = useState<string | null>(null), [name, setName] = useState<string | null>(null), nm = name ?? d.project ?? "";
+  const cal = s?.calibrations ?? [], errors = s?.datasets.filter((x) => x.quality.errors).length ?? 0;
+  const load = async (n: string) => { const p = await api<Project>(`/api/projects?name=${encodeURIComponent(n)}`); draft.set({ project: p.name, note: p.note, config: p.config, spec: p.spec }); router.push("/experiments"); };
+  return <><Head title="Research home" actions={<Link className="btn primary" href="/experiments">Design an experiment</Link>}>Everything below is read from the workspace on this computer. Results describe a simulated market under stated assumptions; they are not evidence about a real one unless a calibration has passed its own tests.</Head>
+    <div className="stack">
+      <Panel title="Experiments" flush height={340} actions={<Link href="/results">Open the results workbench</Link>}>
+        {!s ? <p className="empty">Loading</p> : !s.experiments.length ? <div className="empty">No experiments yet. The settlement benchmark compares T+2, T+1 and T+0 with everything else held fixed.<div className="row"><Action primary run={async () => submitJob({ kind: "run", spec: (await import("../experiments/benchmark-study.ts")).BENCHMARKS["settlement-only"] })}>Run the settlement benchmark (600 runs)</Action></div></div>
+          : <Table label="Experiments" rows={s.experiments} rowKey={(e) => e.id} onPick={(e) => router.push(`/results?id=${e.id}`)} cols={[
+            { key: "t", head: "Title", cell: (e) => <><b>{e.manifest.title}</b><div className="muted mono">{e.id}</div></>, sort: (e) => e.manifest.title }, { key: "s", head: "State", cell: (e) => <StateTag s={e.status?.state} />, sort: (e) => e.status?.state ?? "" },
+            { key: "r", head: "Runs", n: true, cell: (e) => `${e.status?.completed ?? 0} / ${e.manifest.design.total_runs}`, sort: (e) => e.manifest.design.total_runs }, { key: "k", head: "Kind", cell: (e) => e.manifest.kind }, { key: "m", head: "Market data", cell: (e) => <Tag tone={dataTone(e.manifest.universe_status)}>{e.manifest.universe_status}</Tag> },
+            { key: "a", head: "Analysis", cell: (e) => (e.hasAnalysis ? "available" : <span className="muted">not run</span>) }, { key: "d", head: "Created", cell: (e) => <span className="nowrap">{when(e.manifest.created_at)}</span>, sort: (e) => e.manifest.created_at }]} />}
+      </Panel>
+      <div className="cols">
+        <Panel title="Validation status" actions={<Link href="/validation">Details</Link>}>
+          <div className="stack">
+            {!cal.length && <Note tone="warn">No calibration has been run in this workspace. Model parameters are assumptions.</Note>}
+            {cal.slice(0, 3).map((c) => <Note key={c.id} tone={c.verdict.status.startsWith("validated") ? "good" : "crit"}><b>{c.plan.symbol}: {c.verdict.status}.</b> {c.verdict.failed_moments_test.length} of {Object.keys(c.moments).length} moments fail on the test window; ranked {c.ranking.test.indexOf("ABM (calibrated)") + 1} of {c.ranking.test.length} models. {c.verdict.scope}</Note>)}
+            <p className="muted">No calibration to Vietnamese equities exists here: no licensed, dated Vietnamese price history has been imported and attested.</p>
+          </div></Panel>
+        <Panel title="Datasets" actions={<Link href="/data">Open the data explorer</Link>} flush>
+          {s?.datasets.length ? <><Table label="Datasets" rows={s.datasets} rowKey={(x) => x.dataset_id} onPick={(x) => router.push(`/data?id=${x.dataset_id}`)} cols={[{ key: "n", head: "Name", cell: (x) => x.name }, { key: "r", head: "Rows", n: true, cell: (x) => num(x.rows, 7) }, { key: "q", head: "Checks", cell: (x) => (x.quality.errors ? <Tag tone="crit">{x.quality.errors} failed</Tag> : x.quality.warnings ? <Tag tone="warn">{x.quality.warnings} warnings</Tag> : <Tag tone="good">none failed</Tag>) }, { key: "v", head: "Verification", cell: (x) => <Tag tone={dataTone(x.verification.status)}>{x.verification.status}</Tag> }]} />{errors > 0 && <p className="small muted" style={{ padding: "6px 12px" }}>Datasets with failed checks cannot feed a simulation or be attested.</p>}</> : <p className="empty">No datasets imported.</p>}</Panel>
+        <Panel title="Saved projects" actions={null}>
+          <div className="stack"><form className="row" onSubmit={(e) => e.preventDefault()}><input aria-label="Project name" placeholder="Project name" style={{ width: 200 }} value={nm} onChange={(e) => setName(e.target.value)} /><Action disabled={!nm.trim()} run={async () => { await api("/api/projects", { body: { ...d, name: nm } }); draft.set({ ...d, project: nm.trim() }); setName(null); await refresh(); }}>Save working draft</Action></form>
+            {s?.projects.length ? <Table label="Projects" tight rows={s.projects} rowKey={(p) => p.name} cols={[{ key: "n", head: "Name", cell: (p) => <b>{p.name}</b> }, { key: "d", head: "Saved", cell: (p) => when(p.savedAt) }, { key: "a", head: "", cell: (p) => <span className="row"><Action small run={() => load(p.name)}>Open</Action><Action small run={async () => { if (confirm(`Delete project "${p.name}"? Experiments already run are kept.`)) { await api(`/api/projects?name=${encodeURIComponent(p.name)}`, { method: "DELETE" }); await refresh(); } }}>Delete</Action></span> }]} /> : <p className="muted">A project stores the current market configuration and experiment design. Opening one replaces the working draft.</p>}</div></Panel>
       </div>
-
-      <div className="bg-slate-950 border-t border-slate-900 px-4 py-0.5 flex justify-between text-xs text-gray-900 shrink-0">
-        <span>
-          PoliSim ABM · Avellaneda–Stoikov HFT · LOB · {NUM_AGENTS} agents
-        </span>
-        <span className={sim.isRunning ? "text-emerald-800" : "text-gray-600"}>
-          {sim.isRunning ? "● RUNNING" : "○ IDLE"} · tick #{sim.tick}
-        </span>
-      </div>
-    </div>
-  );
+      <Panel title="Jobs" flush id="jobs">{s?.jobs.length ? <Table<Job> label="Jobs" rows={s.jobs.slice(0, 15)} rowKey={(j) => j.id} cols={[
+        { key: "t", head: "Job", cell: (j) => <button type="button" className="btn small quiet" aria-expanded={open === j.id} onClick={() => setOpen(open === j.id ? null : j.id)}>{j.title}</button> }, { key: "s", head: "State", cell: (j) => <StateTag s={j.state} /> },
+        { key: "p", head: "Progress", cell: (j) => { const e = j.kind === "run" ? s.experiments.find((x) => x.id === j.target)?.status : null; return e ? <span className="row"><progress max={e.total} value={e.completed + e.failed} aria-label="Runs finished" /> {e.completed} / {e.total}</span> : <span className="muted">–</span>; } },
+        { key: "d", head: "Started", cell: (j) => when(j.createdAt) }, { key: "l", head: "Duration", n: true, cell: (j) => (j.endedAt && j.startedAt ? duration(Date.parse(j.endedAt) - Date.parse(j.startedAt)) : "–") }, { key: "c", head: "", cell: (j) => (j.state === "running" ? <Action small run={async () => { await api(`/api/jobs/${j.id}`, { method: "DELETE" }); await refresh(); }}>Cancel</Action> : null) }]} /> : <p className="empty">No jobs yet.</p>}
+        {open && s && <JobLog id={open} state={s.jobs.find((j) => j.id === open)?.state ?? ""} />}</Panel>
+    </div></>;
 }

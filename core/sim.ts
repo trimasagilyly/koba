@@ -182,7 +182,7 @@ export class Simulation {
   /** Advance one simulated time step. */
   advance() {
     if (this.done) return;
-    const { ex, clock, cfg, nSec: S } = this, day = clock.day(this.step), sod = clock.sod(this.step), sess = clock.sessions[clock.sessionIdx[sod]];
+    const { ex, clock, nSec: S } = this, day = clock.day(this.step), sod = clock.sod(this.step), sess = clock.sessions[clock.sessionIdx[sod]];
     ex.step = this.step; ex.day = day; ex.mode = sess.type; this.rec.resetStep();
     if (sod === 0) this.openDay(day);
     const settled = this.ledger.settle(day, clock.secOfDay[sod]);
