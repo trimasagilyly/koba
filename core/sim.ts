@@ -2,11 +2,12 @@
 import { STRATEGIES, HORIZONS, type Ctx, type MarketView, type Traits } from "./agents.ts";
 import { BUY, SELL, type Order, type Side } from "./book.ts";
 import { MarketClock } from "./clock.ts";
-import { AGENT_TYPES, configHash, tickSizeAt, validateConfig, type SimConfig } from "./config.ts";
+import { AGENT_TYPES, configHash, tickSizeAt, validateConfig, withOverrides, type SimConfig } from "./config.ts";
+import { Dynamics, isMaker, type DynamicsState } from "./dynamics.ts";
 import { Exchange, REJECT_REASONS, type CancelReason, type RejectReason, type Trade } from "./exchange.ts";
 import { EventDigest, hashObject } from "./hash.ts";
-import { Ledger } from "./ledger.ts";
-import { Recorder, type DistributionResult, type Metrics, type SecurityResult } from "./recorder.ts";
+import { Ledger, type LedgerState } from "./ledger.ts";
+import { Recorder, type Diagnostics, type DistributionResult, type Metrics, type SecurityResult } from "./recorder.ts";
 import { Rng, STREAM } from "./rng.ts";
 import { rsiFrom } from "./stats.ts";
 import { parseTime } from "./clock.ts";
@@ -38,6 +39,7 @@ export interface RunResult {
   distribution: DistributionResult;
   daily: { date: string; symbol: string; open: number; high: number; low: number; close: number; volume: number; traded: boolean }[];
   index: { t: string; value: number }[];
+  /** Only with `diagnostics: true`. */ diagnostics?: Diagnostics;
   eventDigest: string; events: number; accountingViolations: string[];
 }
 
@@ -64,13 +66,17 @@ export class Simulation {
   private readonly kVol: number; private readonly kRsi: number;
   private readonly haltUntil: Int32Array; private readonly refHist: Float64Array[]; private readonly haltWindow: number; private breakerDay = -1; private indexPrevClose: number;
   private readonly indexWeight: Float64Array; private readonly initialPrices: number[]; private readonly shocksAt = new Map<number, SimConfig["shocks"]>();
+  /** Optional day-to-day mechanisms. */ readonly dyn: Dynamics; private readonly z: Float64Array; private readonly otherTraits: Traits[] = [];
+  /** First step and day of the observation window (0 without warm-up). */ readonly startStep: number = 0; readonly startDay: number = 0; private readonly basePrices: number[];
   private readonly order: Int32Array; private readonly actP: Float64Array; private readonly ctx: Ctx; private replayPos = 0;
   readonly initialNav: Float64Array;
 
-  constructor(cfg: SimConfig, opts: RunOptions = {}) {
+  /** @param from state to continue from; computed from `cfg.warmup` when that is set and no state is given. */
+  constructor(cfg: SimConfig, opts: RunOptions = {}, from?: SimState) {
     const errors = validateConfig(cfg);
     if (errors.length) throw new Error(`Invalid configuration:\n- ${errors.join("\n- ")}`);
-    this.cfg = cfg; this.opts = opts; this.clock = new MarketClock(cfg);
+    if (!from && cfg.warmup) from = warmState(cfg);
+    this.cfg = cfg; this.opts = opts; this.startDay = from?.day ?? 0; this.clock = new MarketClock(from ? { ...cfg, calendar: { ...cfg.calendar, tradingDays: from.day + cfg.calendar.tradingDays } } : cfg);
     const secs = cfg.universe.securities, S = (this.nSec = secs.length);
     const types: number[] = [];
     AGENT_TYPES.forEach((t, i) => { for (let k = 0; k < cfg.population[t]; k++) types.push(i); });
@@ -102,19 +108,48 @@ export class Simulation {
     this.indexWeight = Float64Array.from(secs, (s) => (1000 * s.sharesOutstanding) / cap0); this.indexPrevClose = 1000;
     for (const k of cfg.shocks) {
       const at = Array.from(this.clock.secOfDay).findIndex((x) => x >= parseTime(k.time));
-      const st = k.day * this.clock.stepsPerDay + (at < 0 ? this.clock.stepsPerDay - 1 : at);
+      const st = (this.startDay + k.day) * this.clock.stepsPerDay + (at < 0 ? this.clock.stepsPerDay - 1 : at);
       this.shocksAt.set(st, [...(this.shocksAt.get(st) ?? []), k]);
     }
     this.order = new Int32Array(N);
     this.actP = Float64Array.from(types, (t) => 1 - Math.exp(-cfg.participation[AGENT_TYPES[t]] / this.spm));
+    this.dyn = new Dynamics(cfg, this.agentType); this.z = new Float64Array(S);
+    if (cfg.rules.fees.makerRate !== undefined) this.ex.makerFee = this.agentType.map((t) => Number(isMaker(t)));
     this.endow();
-    this.ledger.seal(this.initialPrices);
-    this.initialNav = Float64Array.from({ length: N }, (_, a) => this.ledger.nav(a, this.initialPrices));
-    this.rec.start(this.initialNav);
+    if (from) {
+      this.restore(from); this.step = this.startStep = from.day * this.clock.stepsPerDay; this.basePrices = [...from.lastPrice];
+      const cap = secs.reduce((t, s, i) => t + from.lastPrice[i] * s.sharesOutstanding, 0);
+      secs.forEach((s, i) => { this.indexWeight[i] = (1000 * s.sharesOutstanding) / cap; });
+    } else { this.ledger.seal(this.initialPrices); this.basePrices = this.initialPrices; }
+    if (cfg.switching) {
+      const { momentum: mo, fundamentalist: fu } = cfg.strategies, ratio = mo.thresholdMean / fu.thresholdMean;
+      this.traits.forEach((t, a) => { const y = AGENT_TYPES[this.agentType[a]]; this.otherTraits.push(y === "momentum" ? { ...t, threshold: t.threshold / ratio } : y === "fundamentalist" ? { ...t, threshold: t.threshold * ratio } : t); });
+    }
+    if (cfg.attention || cfg.switching) this.refreshActivity();
+    this.initialNav = Float64Array.from({ length: N }, (_, a) => this.ledger.nav(a, this.basePrices));
+    if (!from || !from.dynamics.startNav.length) this.dyn.start((a) => this.ledger.nav(a, this.ex.lastPrice), this.ex.lastPrice);
+    this.rec.start(this.initialNav, this.basePrices);
     this.series = opts.series ? secs.map(() => ({ mid: [], last: [], fundamental: [], bid: [], ask: [], volume: [] })) : null;
     this.ctx = this.makeCtx();
   }
   private baseStepVar(s: number) { return (this.cfg.universe.securities[s].dailyVol ** 2 * (1 - this.cfg.fundamental.overnightVarianceShare)) / this.clock.stepsPerDay; }
+  private refreshActivity() { for (let a = 0; a < this.nAgents; a++) { const t = this.dyn.mode[a]; this.actP[a] = 1 - Math.exp((-this.cfg.participation[AGENT_TYPES[t]] * (isMaker(t) ? 1 : this.dyn.activity)) / this.spm); } }
+  /** Complete state between two trading days. All orders expire at the close, so books are empty by construction. */
+  snapshot(): SimState {
+    if (this.clock.sod(this.step) !== 0 || this.ex.openCount) throw new Error("snapshots are only possible between trading days");
+    return {
+      schema: "polisim.state/1", day: this.clock.day(this.step), seed: this.cfg.seed, stepsPerDay: this.clock.stepsPerDay, agentTypes: [...this.agentType], nextOrderId: this.ex.nextOrderId, lastPrice: [...this.ex.lastPrice], referencePrice: [...this.ex.referencePrice], fundamental: [...this.fundamental],
+      fHist: this.fHist.map((x) => [...x]), ema: this.ema.map((x) => [...x]), ewVar: [...this.ewVar], gain: [...this.gain], loss: [...this.loss], prevRef: [...this.prevRef], refHist: this.refHist.map((x) => [...x]), ledger: this.ledger.snapshot(), dynamics: this.dyn.snapshot(),
+    };
+  }
+  private restore(x: SimState) {
+    const same = x.schema === "polisim.state/1" && x.seed === this.cfg.seed && x.stepsPerDay === this.clock.stepsPerDay && x.agentTypes.length === this.nAgents && x.agentTypes.every((t, a) => t === this.agentType[a]) && x.lastPrice.length === this.nSec && x.fHist.length === this.fHist.length && x.refHist.length === this.refHist.length;
+    if (!same) throw new Error("state does not fit this configuration: seed, population, securities, sessions and delays must match");
+    this.ex.nextOrderId = x.nextOrderId; this.ex.lastPrice.set(x.lastPrice);
+    for (let s = 0; s < this.nSec; s++) this.ex.setReference(s, x.referencePrice[s]);
+    this.fundamental.set(x.fundamental); x.fHist.forEach((v, i) => this.fHist[i].set(v)); x.ema.forEach((v, i) => this.ema[i].set(v)); x.refHist.forEach((v, i) => this.refHist[i].set(v));
+    this.ewVar.set(x.ewVar); this.gain.set(x.gain); this.loss.set(x.loss); this.prevRef.set(x.prevRef); this.ledger.restore(x.ledger, x.lastPrice); this.dyn.restore(x.dynamics);
+  }
   private onTrade(t: Trade) {
     this.rec.onTrade(t);
     this.opts.onEvent?.({ k: "trade", t: t.step, s: t.sec, p: t.price, q: t.qty, b: t.buyer, se: t.seller, bo: t.buyOrder, so: t.sellOrder, agg: t.aggressor });
@@ -161,13 +196,14 @@ export class Simulation {
       tick: (s) => tickSizeAt(cfg.rules.tickSchedule, ex.lastPrice[s]),
       volPerMinute: (s) => Math.sqrt(this.ewVar[s] * spm), volBaseline: (s) => Math.sqrt(this.baseStepVar(s) * spm) || 1e-6,
       trend: (s, h) => this.ema[2 * h][s] - this.ema[2 * h + 1][s], rsi: (s) => rsiFrom(this.gain[s], this.loss[s]),
-      capWeight: (s) => this.indexWeight[s] * ex.lastPrice[s],
+      capWeight: (s) => this.indexWeight[s] * ex.lastPrice[s], noiseBuyShare: () => (1 + this.dyn.flow) / 2,
     };
     return {
       cfg, ex, ledger: this.ledger, view, rng: new Rng(), stepsPerMinute: spm, tradingMinutesPerDay: (this.clock.stepsPerDay * cfg.stepSeconds) / 60,
       fundamentalSignal: (a, s) => this.fHist[(this.step + 1) % this.fHist.length][s] * Math.exp(this.traits[a].bias),
       order: (a, s, side, qty, price, ttlMin) => this.exec({ t: this.step, k: "order", a, s, side, q: qty, p: price, ttl: Math.max(1, Math.round((ttlMin ?? cfg.rules.orderTtlMinutes) * spm)) }),
       cancel: (id) => this.exec({ t: this.step, k: "cancel", id }),
+      makerPaused: (a) => this.dyn.pausedUntil[a] > this.ex.day, adverseTicks: (a, s, m, q, t) => this.dyn.observeFills(a, s, m, q, t),
       settlementBlocked: (a, side, wanted, got, price) => this.rec.onBlocked(this.agentType[a], side, wanted, got, price),
     };
   }
@@ -215,22 +251,30 @@ export class Simulation {
         if (c > 0) this.ledger.charge(a, c);
       }
     }
-    this.indexPrevClose = this.indexLevel;
+    this.indexPrevClose = this.indexLevel; this.dyn.openDay(day);
   }
   private closeDay(day: number) {
     this.ex.cancelAll("END_OF_DAY"); this.ex.mode = "closed";
-    this.rec.onDayClose(day);
+    this.rec.onDayClose(day, this.dyn);
+    const { attention, switching, maker, fundamental } = this.cfg;
+    if (fundamental.volatility) { let q = 0; for (let s = 0; s < this.nSec; s++) q += this.z[s] ** 2 / this.nSec; this.dyn.addInnovations(q); this.z.fill(0); }
+    if (attention || switching || maker) {
+      let v = 0; for (let s = 0; s < this.nSec; s++) v += this.indexWeight[s] * this.fundamental[s];
+      this.dyn.closeDay(day, Math.log(this.indexLevel / this.indexPrevClose), Math.log(this.indexLevel / v), (a) => this.ledger.nav(a, this.ex.lastPrice), this.ex.lastPrice, (a, s) => this.traits[a].targetInventory[s]);
+      if (attention || switching) this.refreshActivity();
+    }
     const bad = this.ledger.audit(this.cfg.rules.leverage.maxLeverage > 1 || this.cfg.rules.shortSelling.enabled);
     if (bad.length) this.violations.push(...bad.slice(0, 5).map((b) => `day ${day}: ${b}`));
   }
   private moveFundamentals(overnight: boolean) {
     const F = this.cfg.fundamental, g = this.rng.key(this.cfg.seed, STREAM.FUNDAMENTAL, this.step), secs = this.cfg.universe.securities;
-    const mkt = g.normal(), mktN = g.normal(), pj = F.jumpsPerDay / this.clock.stepsPerDay;
+    const h = F.volatility ? Math.sqrt(this.dyn.varMultiple) : 1, mkt = g.normal(), mktN = g.normal(), pj = F.jumpsPerDay / this.clock.stepsPerDay;
     for (let s = 0; s < this.nSec; s++) {
       const { dailyVol: v, marketCorr: r } = secs[s], q = Math.sqrt(1 - r * r);
-      let d = Math.sqrt(this.baseStepVar(s)) * (r * mkt + q * g.normal());
+      let d = h * Math.sqrt(this.baseStepVar(s)) * (r * mkt + q * g.normal());
       const e = g.normal(), u = g.uniform(), j = g.normal();
-      if (overnight) d += v * Math.sqrt(F.overnightVarianceShare) * (r * mktN + q * e);
+      if (overnight) d += h * v * Math.sqrt(F.overnightVarianceShare) * (r * mktN + q * e);
+      if (F.volatility && v > 0) this.z[s] += d / (h * v);
       if (u < pj) d += F.jumpStd * j;
       this.fundamental[s] *= Math.exp(d);
     }
@@ -248,7 +292,7 @@ export class Simulation {
     let n = 0;
     for (let a = 0; a < this.nAgents; a++) if (g.uniform() < this.actP[a]) act[n++] = a;
     this.rng.key(seed, STREAM.ORDERING, this.step).shuffle(act, n);
-    for (let i = 0; i < n; i++) { const a = act[i]; this.ctx.rng.key(seed, STREAM.DECISION, this.step, a); STRATEGIES[AGENT_TYPES[this.agentType[a]]](a, this.traits[a], this.ctx); }
+    for (let i = 0; i < n; i++) { const a = act[i]; this.ctx.rng.key(seed, STREAM.DECISION, this.step, a); const y = this.dyn.mode[a]; STRATEGIES[AGENT_TYPES[y]](a, y === this.agentType[a] ? this.traits[a] : this.otherTraits[a], this.ctx); }
   }
   private updateMarketData() {
     for (let s = 0; s < this.nSec; s++) {
@@ -280,13 +324,31 @@ export class Simulation {
   }
   run(): RunResult { while (!this.done) this.advance(); return this.result(); }
   result(): RunResult {
-    const r = this.rec.finish(this.initialPrices), d = this.clock.dates;
+    const r = this.rec.finish(this.basePrices), d = this.clock.dates;
     return {
       schema: RESULT_SCHEMA, engineVersion: ENGINE_VERSION, configHash: configHash(this.cfg), seed: this.cfg.seed,
-      steps: this.step, stepsPerDay: this.clock.stepsPerDay, tradingDays: this.cfg.calendar.tradingDays, firstDate: d[0], lastDate: d[d.length - 1],
+      steps: this.step - this.startStep, stepsPerDay: this.clock.stepsPerDay, tradingDays: this.cfg.calendar.tradingDays, firstDate: d[this.startDay], lastDate: d[d.length - 1],
       ...r, index: this.indexSeries, eventDigest: this.digest.hex(), events: this.digest.count, accountingViolations: this.violations,
     };
   }
+}
+/** Everything needed to continue a simulation, as plain JSON. */
+export interface SimState {
+  schema: "polisim.state/1"; day: number; seed: number; stepsPerDay: number; agentTypes: number[]; nextOrderId: number; lastPrice: number[]; referencePrice: number[]; fundamental: number[]; fHist: number[][];
+  ema: number[][]; ewVar: number[]; gain: number[]; loss: number[]; prevRef: number[]; refHist: number[][]; ledger: LedgerState; dynamics: DynamicsState;
+}
+export const stateHash = (x: SimState) => hashObject(x);
+/** The configuration simulated before the observation window. Arms with the same warm-up configuration share one market state. */
+export function warmConfig(cfg: SimConfig): SimConfig {
+  const { warmup, ...rest } = cfg, c = withOverrides(rest as SimConfig, warmup!.set);
+  c.name = "warm-up"; c.calendar.tradingDays = warmup!.days; c.shocks = []; delete c.diagnostics; return c;
+}
+/** The last few warm states, so the arms of one replication need not repeat the same warm-up. Affects speed only. */
+const warmCache = new Map<string, SimState>();
+export function warmState(cfg: SimConfig): SimState {
+  const c = warmConfig(cfg), key = `${c.seed}:${configHash(c)}`; let x = warmCache.get(key);
+  if (!x) { const s = new Simulation(c); while (!s.done) s.advance(); const { accountingViolations: bad } = s.result(); if (bad.length) throw new Error(`accounting violation during warm-up: ${bad[0]}`); x = s.snapshot(); if (warmCache.size > 3) warmCache.delete(warmCache.keys().next().value!); warmCache.set(key, x); }
+  return x;
 }
 export const runSimulation = (cfg: SimConfig, opts?: RunOptions) => new Simulation(cfg, opts).run();
 /** Hash of everything scientific in a result (wall-clock facts are never part of a RunResult). */

@@ -18,6 +18,7 @@ export type Mode = "closed" | "auction" | "continuous";
 export class Exchange {
   readonly books: OrderBook[]; readonly lastPrice: Float64Array; readonly referencePrice: Float64Array;
   readonly bandLow: Float64Array; readonly bandHigh: Float64Array; readonly halted: Uint8Array;
+  /** 1 for agents charged `fees.makerRate`. Empty = nobody. */ makerFee: Uint8Array = new Uint8Array(0);
   mode: Mode = "closed"; step = 0; day = 0; nextOrderId = 1;
   private readonly rules: SimConfig["rules"]; private readonly ledger: Ledger; private readonly listener: Listener;
   private readonly open = new Map<number, Order>();
@@ -141,7 +142,7 @@ export class Exchange {
   }
   private execute(b: Order, s: Order, q: number, price: number, aggressor: Side | 0, makerStep: number) {
     const value = q * price, f = this.rules.fees;
-    const buyFee = Math.floor(value * f.buyRate), sellFee = Math.floor(value * f.sellRate) + Math.floor(value * f.sellTaxRate);
+    const mk = f.makerRate, buyFee = Math.floor(value * (mk !== undefined && this.makerFee[b.agent] ? mk : f.buyRate)), sellFee = mk !== undefined && this.makerFee[s.agent] ? Math.floor(value * mk) : Math.floor(value * f.sellRate) + Math.floor(value * f.sellTaxRate);
     this.ledger.trade(b.agent, s.agent, b.sec, q, price, buyFee, sellFee, this.day, this.rules.settlement);
     b.reservedCash -= value + buyFee;
     const need = b.remaining ? this.feeNeed(b.price, b.remaining) : 0; // return price improvement at once

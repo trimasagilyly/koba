@@ -15,6 +15,15 @@ export interface SecurityConfig {
 }
 export interface Shock { day: number; time: string; kind: "fundamental" | "liquidity"; /** fundamental: log change; liquidity: fraction of resting depth cancelled */ size: number; symbol?: string }
 
+/** Persistent variance of news. All variants have unconditional mean variance equal to the configured daily volatility squared. */
+export type VolatilitySpec =
+  /** log variance multiple: AR(1) with this stationary standard deviation and daily persistence (|persistence| < 1). */
+  | { kind: "logsv"; logVarianceStd: number; persistence: number }
+  /** variance multiple h' = 1 - alpha - beta + alpha z^2 + beta h, z^2 = realised squared news of the day, alpha + beta < 1. */
+  | { kind: "garch"; alpha: number; beta: number }
+  /** two-state Markov chain; `highMultiple` = high / low variance, `highShare` = long-run share of high days, `persistence` = lag-1 autocorrelation of the state. */
+  | { kind: "regime"; highMultiple: number; highShare: number; persistence: number };
+
 export interface SimConfig {
   schema: typeof CONFIG_SCHEMA;
   name: string;
@@ -23,7 +32,26 @@ export interface SimConfig {
   calendar: { startDate: string; holidays: string[]; tradingDays: number };
   sessions: SessionSpec[];
   stepSeconds: number;
-  fundamental: { overnightVarianceShare: number; jumpsPerDay: number; jumpStd: number };
+  fundamental: { overnightVarianceShare: number; jumpsPerDay: number; jumpStd: number; /** Imposed volatility clustering; absent = constant variance. */ volatility?: VolatilitySpec };
+  /** Attention feedback: activity of non-makers = (recent / habitual daily index variance)^(elasticity / 2), bounded. Absent = off. */
+  attention?: { elasticity: number; halfLifeDays: number; baselineHalfLifeDays: number; maxMultiple: number };
+  /** Fundamentalists and trend followers may change camp once a day. Absent = off. */
+  switching?: { reviewPerDay: number; predisposition: number; herding: number; misalignment: number };
+  /** Shared buy/sell imbalance of noise traders, daily AR(1). Absent = off. */
+  flow?: { imbalanceStd: number; persistence: number };
+  /** Economic reactions of market makers. Absent = Phase I behaviour. Zero switches a single reaction off. */
+  maker?: {
+    /** Spread multiple = max(1, volatility / baseline)^this. */ volatilityWidening: number;
+    /** Share of the estimated adverse move per fill added to the half-spread. */ adverseSelectionWeight: number;
+    /** Stop quoting the side that would push inventory further than this many quote sizes from its target. 0 = no limit. */ inventoryLimit: number;
+    /** Pause when the exponentially weighted trading loss exceeds this share of starting wealth. 0 = never. */ lossLimit: number;
+    lossHalfLifeDays: number; pauseDays: number;
+    /** Leave for good when wealth falls below this share of starting wealth. 0 = never. */ minCapital: number;
+  };
+  /** Days simulated and discarded before measurement starts. `set` lists paths that hold other values during warm-up, e.g. the control arm's rule. */
+  warmup?: { days: number; set: Record<string, unknown> };
+  /** Adds the exact P&L decomposition by group and daily state series to the result. */
+  diagnostics?: boolean;
   rules: {
     /** Ascending; `tick` applies to prices strictly below `below` (null = no upper bound). */
     tickSchedule: { below: number | null; tick: number }[];
@@ -33,7 +61,7 @@ export interface SimConfig {
     marketOrderCollarPct: number;
     selfTrade: "cancelResting" | "cancelIncoming";
     orderTtlMinutes: number;
-    fees: { buyRate: number; sellRate: number; sellTaxRate: number };
+    fees: { buyRate: number; sellRate: number; sellTaxRate: number; /** Cost per side for market makers instead of the rates above; absent = same rates. */ makerRate?: number };
     settlement: { securities: SettlementLeg; cash: SettlementLeg };
     volatilityHalt: { enabled: boolean; movePct: number; windowMinutes: number; haltMinutes: number };
     marketCircuitBreaker: { enabled: boolean; dropPct: number; haltMinutes: number };
@@ -65,6 +93,8 @@ export const configHash = (c: SimConfig): string => { const { name: _n, seed: _s
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
+/** Paths that may be added to a configuration although they are absent by default. Setting one to null removes it. */
+export const OPTIONAL_PATHS = ["fundamental.volatility", "attention", "switching", "flow", "maker", "warmup", "diagnostics", "rules.fees.makerRate"];
 /** Returns a deep-copied config with dotted `path` replaced. Unknown paths throw: no silent typos. */
 export function withOverrides(base: SimConfig, set: Record<string, unknown>): SimConfig {
   const c = structuredClone(base);
@@ -73,6 +103,7 @@ export function withOverrides(base: SimConfig, set: Record<string, unknown>): Si
     let o: unknown = c;
     for (const k of keys.slice(0, -1)) { if (!isObj(o) && !Array.isArray(o) || !(k in (o as object))) throw new Error(`unknown config path "${path}"`); o = (o as Record<string, unknown>)[k]; }
     const leaf = keys[keys.length - 1];
+    if (OPTIONAL_PATHS.includes(path) && isObj(o)) { if (value === null) delete (o as Record<string, unknown>)[leaf]; else (o as Record<string, unknown>)[leaf] = structuredClone(value); continue; }
     if (typeof o !== "object" || o === null || !Object.hasOwn(o, leaf)) throw new Error(`unknown config path "${path}"`);
     (o as Record<string, unknown>)[leaf] = structuredClone(value);
   }
@@ -129,6 +160,29 @@ export function validateConfig(c: SimConfig): string[] {
     if (!c.sessions.some((s) => s.type === "continuous")) e.push("sessions: at least one continuous session required");
     num(c.fundamental.overnightVarianceShare, "fundamental.overnightVarianceShare", 0, 0.95);
     num(c.fundamental.jumpsPerDay, "fundamental.jumpsPerDay", 0, 50); num(c.fundamental.jumpStd, "fundamental.jumpStd", 0, 0.5);
+    const v = c.fundamental.volatility;
+    if (v) {
+      const P = "fundamental.volatility";
+      if (v.kind === "logsv") { num(v.logVarianceStd, `${P}.logVarianceStd`, 0, 3); num(v.persistence, `${P}.persistence`, 0, 0.999); }
+      else if (v.kind === "garch") { num(v.alpha, `${P}.alpha`, 0, 1); num(v.beta, `${P}.beta`, 0, 0.999); if (v.alpha + v.beta > 0.999) e.push(`${P}: alpha + beta must be at most 0.999 (stationarity)`); }
+      else if (v.kind === "regime") { num(v.highMultiple, `${P}.highMultiple`, 1, 100); num(v.highShare, `${P}.highShare`, 0.001, 0.999); num(v.persistence, `${P}.persistence`, 0, 0.999); }
+      else e.push(`${P}.kind: expected logsv, garch or regime`);
+    }
+    if (c.attention) {
+      num(c.attention.elasticity, "attention.elasticity", 0, 5); num(c.attention.halfLifeDays, "attention.halfLifeDays", 0.1, 250); num(c.attention.baselineHalfLifeDays, "attention.baselineHalfLifeDays", 1, 2500); num(c.attention.maxMultiple, "attention.maxMultiple", 1, 100);
+      if (c.attention.baselineHalfLifeDays <= c.attention.halfLifeDays) e.push("attention.baselineHalfLifeDays: must exceed halfLifeDays");
+    }
+    if (c.switching) { num(c.switching.reviewPerDay, "switching.reviewPerDay", 0, 1); num(c.switching.predisposition, "switching.predisposition", -20, 20); num(c.switching.herding, "switching.herding", 0, 20); num(c.switching.misalignment, "switching.misalignment", 0, 100); if (c.universe.securities[0]?.dailyVol === 0) e.push("switching: needs a positive dailyVol"); }
+    if (c.flow) { num(c.flow.imbalanceStd, "flow.imbalanceStd", 0, 1); num(c.flow.persistence, "flow.persistence", 0, 0.999); }
+    if (c.maker) {
+      num(c.maker.volatilityWidening, "maker.volatilityWidening", 0, 5); num(c.maker.adverseSelectionWeight, "maker.adverseSelectionWeight", 0, 10); num(c.maker.inventoryLimit, "maker.inventoryLimit", 0, 1e6);
+      num(c.maker.lossLimit, "maker.lossLimit", 0, 1); num(c.maker.lossHalfLifeDays, "maker.lossHalfLifeDays", 0.1, 1000); num(c.maker.pauseDays, "maker.pauseDays", 0, 1000, true); num(c.maker.minCapital, "maker.minCapital", 0, 1);
+    }
+    if (c.rules.fees.makerRate !== undefined) { num(c.rules.fees.makerRate, "rules.fees.makerRate", 0, 0.1); if (c.rules.fees.makerRate > c.rules.fees.buyRate) e.push("rules.fees.makerRate: must not exceed buyRate"); }
+    if (c.warmup) {
+      num(c.warmup.days, "warmup.days", 1, 2500, true); if (c.warmup.days + c.calendar.tradingDays > 2600) e.push("warmup.days: warm-up plus trading days must not exceed 2600");
+      for (const k of Object.keys(c.warmup.set)) if (/^(seed|universe|population|wealth|calendar|sessions|stepSeconds|risk|warmup|diagnostics|shocks)\b/.test(k)) e.push(`warmup.set: "${k}" cannot change between warm-up and observation`);
+    }
     const r = c.rules;
     num(r.lotSize, "rules.lotSize", 1, 1e6, true);
     if (r.priceBandPct !== null) num(r.priceBandPct, "rules.priceBandPct", 0.1, 90);

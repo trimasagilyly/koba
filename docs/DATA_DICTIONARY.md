@@ -62,6 +62,11 @@ One value per run. "Per security" outcomes are averaged over securities unless s
 | `theilWithin` | Theil within groups | nats | Distribution | Remainder, within agent types. |
 | `theilBetweenChange` | Change in between-group Theil | nats | Distribution | End minus start. |
 | `tradingReturnBps` | Trading return by group | bps of initial NAV | Distribution | Final NAV minus the value at final prices of the untouched initial portfolio, per group, after fees. Isolates trading from market moves; sums to minus fees in VND. |
+| `spreadCaptureBps` | Spread earned by group | bps of initial NAV | Distribution | Side x quantity x (midpoint met by the incoming order - trade price), summed over the group's fills. Negative for traders who cross the spread. Needs diagnostics. |
+| `adverseSelectionBps` | Price move after own fills, by group | bps of initial NAV | Distribution | Side x quantity x (midpoint 5 simulated minutes after the trade - midpoint at the trade). Negative = adverse selection. Needs diagnostics. |
+| `inventoryResultBps` | Inventory result by group | bps of initial NAV | Distribution | Side x quantity x (final price - midpoint 5 minutes after the trade). Needs diagnostics. |
+| `feesPaidBps` | Costs paid by group | bps of initial NAV | Distribution | Fees, taxes and financing. Spread earned + move after fills + inventory result - costs = trading return. Needs diagnostics. |
+| `makerPausedShare` | Share of maker days paused | 0-1 | Liquidity | Maker-days on which an adaptive maker did not quote / all maker-days. Needs diagnostics. |
 | `insolventAgents` | Insolvent agents | count | Integrity | Agents with NAV <= 0. |
 | `feesBn` | Fees and taxes | bn VND | Integrity | Collected from all agents. |
 

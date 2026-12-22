@@ -15,6 +15,7 @@ import { settlementDue } from "./clock.ts";
 
 interface Bucket { day: number; sec: number; kind: 0 | 1; agents: number[]; secs: number[]; amounts: number[] }
 
+export interface LedgerState { cash: number[]; receivableCash: number[]; shares: number[]; receivableShares: number[]; borrowed: number[]; pending: Bucket[] }
 export class Ledger {
   readonly nAgents: number; readonly nSec: number;
   readonly cash: Float64Array; readonly reservedCash: Float64Array; readonly receivableCash: Float64Array;
@@ -37,6 +38,14 @@ export class Ledger {
       this.initialCash += this.cash[a];
       for (let s = 0; s < this.nSec; s++) { const i = a * this.nSec + s; this.issued[s] += this.shares[i]; this.avgCost[i] = prices[s]; }
     }
+  }
+  /** Balances at the end of a day (no open orders, hence nothing reserved). */
+  snapshot(): LedgerState { return { cash: [...this.cash], receivableCash: [...this.receivableCash], shares: [...this.shares], receivableShares: [...this.receivableShares], borrowed: [...this.borrowed], pending: structuredClone(this.pending) }; }
+  /** Load balances and start new books at `marks`: fees, realised gains and cost prices restart, claims in settlement stay as agreed. */
+  restore(x: LedgerState, marks: ArrayLike<number>) {
+    this.cash.set(x.cash); this.receivableCash.set(x.receivableCash); this.shares.set(x.shares); this.receivableShares.set(x.receivableShares); this.borrowed.set(x.borrowed);
+    this.reservedCash.fill(0); this.reservedShares.fill(0); this.pending = structuredClone(x.pending); this.initialCash = 0; this.issued.fill(0);
+    for (let a = 0; a < this.nAgents; a++) { this.initialCash += this.totalCash(a); for (let s = 0; s < this.nSec; s++) { this.issued[s] += this.position(a, s); this.avgCost[a * this.nSec + s] = marks[s]; } }
   }
   issuedShares(s: number) { return this.issued[s]; }
   /** Net economic position (trade date basis). */

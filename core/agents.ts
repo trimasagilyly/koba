@@ -18,6 +18,7 @@ export interface MarketView {
   /** log(EMA fast / EMA slow) for horizon pair h. */ trend(s: number, h: number): number;
   rsi(s: number): number;
   capWeight(s: number): number;
+  /** Probability that a noise trader buys. */ noiseBuyShare(): number;
 }
 export interface Traits { bias: number; threshold: number; horizon: number; watch: Int32Array; targetInventory: Float64Array }
 export interface Ctx {
@@ -25,6 +26,8 @@ export interface Ctx {
   fundamentalSignal(a: number, s: number): number;
   order(a: number, s: number, side: Side, qty: number, price: number | null, ttlMinutes?: number): void;
   cancel(orderId: number): void;
+  /** Adaptive makers only. */ makerPaused(a: number): boolean;
+  adverseTicks(a: number, s: number, mid: number, inventory: number, tick: number): number;
   /** Called when a desired sale/purchase had to shrink although unsettled assets would have covered it. */
   settlementBlocked(a: number, side: Side, wanted: number, got: number, price: number): void;
 }
@@ -82,7 +85,7 @@ const momentum: Strategy = (a, t, c) => {
 };
 
 const noise: Strategy = (a, t, c) => {
-  const p = c.cfg.strategies.noise, s = pick(t, c), side: Side = c.rng.uniform() < 0.5 ? BUY : SELL, isMkt = c.rng.uniform() < p.marketOrderProb;
+  const p = c.cfg.strategies.noise, s = pick(t, c), side: Side = c.rng.uniform() < c.view.noiseBuyShare() ? BUY : SELL, isMkt = c.rng.uniform() < p.marketOrderProb;
   const m = c.view.ref(s), off = c.rng.exponential(p.limitOffsetTicks) * c.view.tick(s), q = toLots(p.orderNavFraction * 2 * c.rng.uniform() * nav(a, c), m, c);
   trade(a, s, side, q, isMkt ? null : inBand(c.ex.roundTick(m - side * off, side === BUY ? -1 : 1), s, c), c);
 };
@@ -94,7 +97,8 @@ export function makerQuotes(midTicks: number, inventoryUnits: number, sigmaTicks
 }
 const maker = (volSensitive: boolean): Strategy => (a, t, c) => {
   const p = c.cfg.strategies.marketMaker, L = c.ledger, lot = c.cfg.rules.lotSize, w = t.watch;
-  const s = w[c.rng.int(w.length)];
+  const s = w[c.rng.int(w.length)], K = c.cfg.maker;
+  if (K && c.makerPaused(a)) { for (const o of [...c.ex.openOrders(a)]) c.cancel(o.id); return; }
   for (const o of c.ex.openOrders(a)) if (o.sec === s) c.cancel(o.id);
   let mult = p.spreadMultiplier;
   const vol = c.view.volPerMinute(s);
@@ -104,15 +108,19 @@ const maker = (volSensitive: boolean): Strategy => (a, t, c) => {
     mult *= 1 + v.widenPerVolRatio * Math.max(0, ratio - 1);
   }
   const m = c.view.ref(s), tick = c.view.tick(s), size = Math.max(lot, Math.floor((p.quoteNavFraction * nav(a, c)) / m / lot) * lot);
-  const { reservation, halfSpread } = makerQuotes(m / tick, (L.position(a, s) - t.targetInventory[s]) / size, (vol * m) / tick, p.riskAversion, p.kappaPerTick, p.horizonMinutes);
-  const h = Math.max(p.minHalfSpreadTicks, halfSpread * mult);
+  if (K && K.volatilityWidening > 0) mult *= Math.pow(Math.max(1, vol / c.view.volBaseline(s)), K.volatilityWidening);
+  const inventory = (L.position(a, s) - t.targetInventory[s]) / size;
+  const { reservation, halfSpread } = makerQuotes(m / tick, inventory, (vol * m) / tick, p.riskAversion, p.kappaPerTick, p.horizonMinutes);
+  const adverse = K ? K.adverseSelectionWeight * Math.max(0, c.adverseTicks(a, s, m, L.position(a, s), tick)) : 0;
+  const h = Math.max(p.minHalfSpreadTicks, halfSpread * mult) + adverse;
   let bid = c.ex.roundTick((reservation - h) * tick, -1), ask = c.ex.roundTick((reservation + h) * tick, 1);
   // Quotes are passive: never cross the prevailing touch.
   const bb = c.view.bestBid(s), ba = c.view.bestAsk(s);
   if (bid >= ba) bid = c.ex.roundTick(ba - tick, -1);
   if (ask <= bb) ask = c.ex.roundTick(bb + tick, 1);
-  if (bid >= c.ex.bandLow[s]) trade(a, s, BUY, size, Math.min(bid, c.ex.bandHigh[s]), c);
-  if (ask <= c.ex.bandHigh[s]) trade(a, s, SELL, size, Math.max(ask, c.ex.bandLow[s]), c);
+  const limit = K && K.inventoryLimit > 0 ? K.inventoryLimit : Infinity;
+  if (bid >= c.ex.bandLow[s] && inventory < limit) trade(a, s, BUY, size, Math.min(bid, c.ex.bandHigh[s]), c);
+  if (ask <= c.ex.bandHigh[s] && inventory > -limit) trade(a, s, SELL, size, Math.max(ask, c.ex.bandLow[s]), c);
 };
 
 const liquidityConstrained: Strategy = (a, t, c) => {

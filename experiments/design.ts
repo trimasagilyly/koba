@@ -1,5 +1,5 @@
 /** Experiment specification -> validated, fully enumerated list of runs. Pure; no I/O. */
-import { configHash, diffConfigs, validateConfig, withOverrides, type SimConfig } from "../core/config.ts";
+import { configHash, diffConfigs, OPTIONAL_PATHS, validateConfig, withOverrides, type SimConfig } from "../core/config.ts";
 import { hashObject } from "../core/hash.ts";
 import { METRICS } from "../core/metricDefs.ts";
 import { preset } from "../core/presets.ts";
@@ -24,6 +24,11 @@ export interface ExperimentSpec {
   scenarioTree?: ScenarioNode;
   /** For 2-level factors, e.g. ["D=ABC"]: letters refer to factors in order. Omit for a full factorial. */
   fraction?: string[];
+  /**
+   * Days simulated before measurement. "common": every arm continues from the market state produced under the control rule (effect of a change of rule).
+   * "own": each arm warms up under its own rule (comparison of two established regimes). Omit for a start from the endowment.
+   */
+  warmup?: { days: number; state: "common" | "own" };
   replications: number; masterSeed: number;
   /** Same seeds across arms and cells (paired design). */
   commonRandomNumbers: boolean;
@@ -41,6 +46,12 @@ export function flattenTree(root: ScenarioNode): Factor {
   walk(root, [], {});
   return { name: "scenario", levels };
 }
+/** Values of the control arm at every path where an arm differs from it, so that warm-up runs under the control rule. */
+function controlValues(control: SimConfig, arm: SimConfig): Overrides {
+  const out: Overrides = {}, at = (p: string) => p.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], control);
+  for (const d of diffConfigs(control, arm)) { const root = OPTIONAL_PATHS.find((p) => d.path === p || d.path.startsWith(`${p}.`)); if (root) out[root] = at(root) ?? null; else out[d.path] = d.a; }
+  return out;
+}
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 /** The id covers everything that determines results, so different experiments can never overwrite each other. */
@@ -53,6 +64,7 @@ export function buildPlan(spec: ExperimentSpec): Plan {
   if (!spec.hypothesis?.trim()) errors.push("hypothesis: required - state it before running");
   if (!Number.isInteger(spec.replications) || spec.replications < 1 || spec.replications > 10000) errors.push("replications: integer 1..10000");
   if (!Number.isInteger(spec.masterSeed) || spec.masterSeed < 0 || spec.masterSeed > 4294967295) errors.push("masterSeed: 32-bit unsigned integer");
+  if (spec.warmup && (!Number.isInteger(spec.warmup.days) || spec.warmup.days < 1 || !["common", "own"].includes(spec.warmup.state))) errors.push('warmup: needs whole days >= 1 and state "common" or "own"');
   if (!spec.primaryOutcomes?.length) errors.push("primaryOutcomes: declare at least one in advance");
   for (const o of [...(spec.primaryOutcomes ?? []), ...(spec.secondaryOutcomes ?? [])]) if (!METRICS[o.split(".")[0]]) errors.push(`outcome "${o}" is not a defined metric`);
   if (!spec.treatments?.length) errors.push("treatments: at least one required");
@@ -89,6 +101,7 @@ export function buildPlan(spec: ExperimentSpec): Plan {
       }
     });
     if (cfgs.slice(1).some((c) => configHash(c) === configHash(cfgs[0]))) errors.push(`cell "${cell.label}": a treatment is identical to the control`);
+    if (spec.warmup) cfgs.forEach((c, i) => { c.warmup = { days: spec.warmup!.days, set: spec.warmup!.state === "common" ? controlValues(cfgs[0], c) : {} }; validateConfig(c).forEach((e) => errors.push(`cell "${cell.label}", arm "${arms[i].label}": ${e}`)); });
     if (errors.length) break;
     for (let r = 0; r < spec.replications; r++) {
       arms.forEach((a, armIndex) => {

@@ -53,5 +53,10 @@ export const METRICS: Record<string, MetricDef> = {
   theilTotal: d("Distribution", "Theil T", "nats", "Theil index of final NAV."), theilBetween: d("Distribution", "Theil between groups", "nats", "Part of Theil T explained by differences between agent types."),
   theilWithin: d("Distribution", "Theil within groups", "nats", "Remainder, within agent types."), theilBetweenChange: d("Distribution", "Change in between-group Theil", "nats", "End minus start."),
   tradingReturnBps: d("Distribution", "Trading return by group", "bps of initial NAV", "Final NAV minus the value at final prices of the untouched initial portfolio, per group, after fees. Isolates trading from market moves; sums to minus fees in VND."),
+  spreadCaptureBps: d("Distribution", "Spread earned by group", "bps of initial NAV", "Side x quantity x (midpoint met by the incoming order - trade price), summed over the group's fills. Negative for traders who cross the spread. Needs diagnostics."),
+  adverseSelectionBps: d("Distribution", "Price move after own fills, by group", "bps of initial NAV", "Side x quantity x (midpoint 5 simulated minutes after the trade - midpoint at the trade). Negative = adverse selection. Needs diagnostics."),
+  inventoryResultBps: d("Distribution", "Inventory result by group", "bps of initial NAV", "Side x quantity x (final price - midpoint 5 minutes after the trade). Needs diagnostics."),
+  feesPaidBps: d("Distribution", "Costs paid by group", "bps of initial NAV", "Fees, taxes and financing. Spread earned + move after fills + inventory result - costs = trading return. Needs diagnostics."),
+  makerPausedShare: d("Liquidity", "Share of maker days paused", "0-1", "Maker-days on which an adaptive maker did not quote / all maker-days. Needs diagnostics."),
   insolventAgents: d("Integrity", "Insolvent agents", "count", "Agents with NAV <= 0."), feesBn: d("Integrity", "Fees and taxes", "bn VND", "Collected from all agents."),
 };

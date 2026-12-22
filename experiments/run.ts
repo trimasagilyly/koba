@@ -10,13 +10,15 @@ import { buildPlan, type ExperimentSpec, type Plan, type PlannedRun } from "./de
 import * as store from "./store.ts";
 
 export interface PoolReply { index: number; started: string; ms: number; result?: RunResult; hash?: string; error?: string }
-/** Run configs on `workers` threads; at most one result per worker is in memory. */
-export async function runPool(configs: SimConfig[], workers: number, onDone: (r: PoolReply) => void, shouldStop: () => boolean = () => false): Promise<void> {
+/** Run configs on `workers` threads; at most one result per worker is in memory. A worker takes `group` neighbours at a time (arms sharing a warm-up). */
+export async function runPool(configs: SimConfig[], workers: number, onDone: (r: PoolReply) => void, shouldStop: () => boolean = () => false, group = 1): Promise<void> {
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(workers, configs.length) }, async () => {
     let w: Worker | null = null;
-    while (next < configs.length && !shouldStop()) {
-      const index = next++;
+    let mine: number[] = [];
+    while ((mine.length || next < configs.length) && !shouldStop()) {
+      if (!mine.length) { mine = Array.from({ length: Math.min(group, configs.length - next) }, (_, i) => next + i); next += mine.length; }
+      const index = mine.shift()!;
       w ??= new Worker(new URL("./worker.ts", import.meta.url));
       const worker: Worker = w;
       const reply = await new Promise<PoolReply>((res) => {
@@ -72,7 +74,7 @@ export async function runExperiment(spec: ExperimentSpec, opts: { workers?: numb
       store.writeJson(store.runPath(id, p.runId), record);
       if (ok) status.completed++; else status.failed++;
       save();
-    }, stop);
+    }, stop, spec.warmup?.state === "common" ? 1 + spec.treatments.length : 1);
     const finished = status.completed + status.failed === status.total;
     status.state = finished ? (status.failed ? "completed_with_failures" : "completed") : "cancelled";
     store.writeTables(id, plan); save(true); rmSync(cancelFile, { force: true });

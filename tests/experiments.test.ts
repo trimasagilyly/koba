@@ -44,3 +44,13 @@ test("CLI: simulate with log, then replay matches; invalid input gives a clear e
   writeFileSync(log, readFileSync(log, "utf8").replace(/"q":\d+00/, '"q":9900')); assert.equal(spawnSync("node", [cli, "replay", log]).status, 1);
   const r = spawnSync("node", [cli, "simulate", "tiny", "--set", "rules.lotsize=5"], { encoding: "utf8" }); assert.equal(r.status, 1); assert.match(r.stderr, /unknown config path "rules.lotsize"/);
 });
+
+import { stateHash, warmState } from "../core/sim.ts";
+test("a common warm-up gives every arm the market state of the control rule; own warm-up does not", async () => {
+  const maker = { volatilityWidening: 1, adverseSelectionWeight: 1, inventoryLimit: 5, lossLimit: 0, lossHalfLifeDays: 5, pauseDays: 1, minCapital: 0 }, treatments = [{ label: "T+0", set: { "rules.settlement": SETTLEMENT.T0 } }, { label: "T+0 and maker", set: { "rules.settlement": SETTLEMENT.T0, maker } }];
+  const states = (state: "common" | "own") => buildPlan(spec({ slug: "warm", treatments, treatmentVariables: ["rules.settlement", "maker"], warmup: { days: 4, state }, replications: 1 })).runs.map((r) => stateHash(warmState(r.config)));
+  assert.equal(new Set(states("common")).size, 1); assert.ok(new Set(states("own")).size > 1);
+  assert.throws(() => buildPlan(spec({ warmup: { days: 0, state: "common" } })), /warmup/);
+  const { plan, status } = await runExperiment(spec({ slug: "warm-run", warmup: { days: 3, state: "common" }, replications: 3 }), { workers: 2 }); assert.equal(status.state, "completed");
+  const v = await verifyExperiment(plan.experimentId); assert.deepEqual([v.checked, v.mismatches.length], [6, 0]);
+});

@@ -3,6 +3,7 @@ import type { Order, Side } from "./book.ts";
 import type { MarketClock } from "./clock.ts";
 import { AGENT_TYPES, type SimConfig } from "./config.ts";
 import type { CancelReason, Exchange, RejectReason, Trade } from "./exchange.ts";
+import type { Dynamics } from "./dynamics.ts";
 import type { Ledger } from "./ledger.ts";
 import * as st from "./stats.ts";
 
@@ -14,6 +15,18 @@ export interface GroupResult {
   volume: number; fillRate: number | null; shortfallBps: number | null; insolvent: number; giniEnd: number | null;
 }
 export interface DistributionResult { groups: GroupResult[]; lorenzStart: [number, number][]; lorenzEnd: [number, number][]; navEndQuantiles: { p: number; nav: number }[] }
+
+/**
+ * Exact split of each group's trading result (final wealth minus the untouched initial portfolio at final prices), in VND:
+ * spread + adverse + inventory - fees = trading P&L.
+ */
+export interface GroupDiagnostics {
+  type: string; /** sum of side x quantity x (midpoint at the trade - price) */ spread: number; /** side x quantity x (midpoint 5 minutes later - midpoint at the trade) */ adverse: number; /** side x quantity x (final price - midpoint 5 minutes later) */ inventory: number; fees: number; tradingPnl: number;
+  passiveShare: number | null; /** |bought - sold| / (bought + sold), by value */ executionImbalance: number | null; /** mean absolute deviation from the starting inventory, share of wealth */ inventoryRisk: number; /** standard deviation of the daily trading result, share of starting wealth */ pnlStd: number;
+}
+export interface DailyState { date: string; symbol: string; close: number; mid: number; fundamental: number; volume: number; /** taker buys minus sells over total taker value */ imbalance: number | null; varMultiple: number; activity: number; chartists: number | null; makersPaused: number }
+export interface Diagnostics { groups: GroupDiagnostics[]; daily: DailyState[]; makerPauses: number; makerExits: number; makerPausedShare: number }
+interface GroupAcc { spread: number; adverse: number; signedAtM5: number; signedQty: Float64Array; passive: number; total: number; buy: number; sell: number; invDev: number; pnls: number[]; lastPnl: number }
 
 const fin = (x: number): number | null => (Number.isFinite(x) ? x : null);
 const DEPTH_LEVELS = 5;
@@ -34,6 +47,7 @@ export class Recorder {
   private cancelledQty = 0; private readonly rejects = new Map<RejectReason, number>();
   private isValue = 0; private isCost = 0; private mktValue = 0; private mktCost = 0; private readonly g: { sub: number; fill: number; val: number; isV: number; isC: number }[];
   private readonly blockedValue = [0, 0]; private wantedBlockedEvents = 0;
+  private readonly gd: GroupAcc[]; private marks: { g: number; sec: number; dq: number; m0: number; due: number }[] = []; private readonly lastMid: Float64Array; private readonly days: DailyState[] = []; private readonly taker: Float64Array; private fund: Float64Array = new Float64Array(0); private base: number[] = []; private dyn: Dynamics | null = null;
   private pendingImpact: { sec: number; dir: number; p: number; mid: number; v: number; due: number }[] = []; private readonly impactSteps: number;
   private initialNav: Float64Array = new Float64Array(0); private readonly indexBars: number[] = []; private readonly indexDaily: number[] = [1000]; private readonly indexDayStart: number[] = [];
   private readonly dailyRows: { date: string; symbol: string; open: number; high: number; low: number; close: number; volume: number; traded: boolean }[] = [];
@@ -42,9 +56,28 @@ export class Recorder {
     this.cfg = cfg; this.clock = clock; this.type = type; this.acc = cfg.universe.securities.map(() => new SecAcc());
     this.stepVolume = new Float64Array(this.acc.length); this.minSteps = Math.max(1, Math.round(60 / cfg.stepSeconds)); this.barSteps = Math.max(1, Math.round(300 / cfg.stepSeconds)); this.impactSteps = this.barSteps;
     this.g = AGENT_TYPES.map(() => ({ sub: 0, fill: 0, val: 0, isV: 0, isC: 0 }));
+    const S = this.acc.length; this.lastMid = new Float64Array(S); this.taker = new Float64Array(2 * S);
+    this.gd = AGENT_TYPES.map(() => ({ spread: 0, adverse: 0, signedAtM5: 0, signedQty: new Float64Array(S), passive: 0, total: 0, buy: 0, sell: 0, invDev: 0, pnls: [], lastPnl: 0 }));
+  }
+  /** Group value of the untouched starting portfolio and of actual wealth, at current prices. */
+  private tradingPnl(gi: number) {
+    const L = this.ledger, S = this.acc.length, p = this.ex.lastPrice, i = this.initialPositions!; let v = 0;
+    for (let a = 0; a < this.type.length; a++) if (this.type[a] === gi) { v += L.nav(a, p) - i.cash[a]; for (let s = 0; s < S; s++) v -= i.shares[a * S + s] * p[s]; }
+    return v;
+  }
+  private markFills(step: number) {
+    let k = 0;
+    while (k < this.marks.length && this.marks[k].due <= step) {
+      const e = this.marks[k++], x = this.gd[e.g], live = this.ex.books[e.sec].mid(), m = Number.isNaN(live) ? this.lastMid[e.sec] || e.m0 : live;
+      x.adverse += e.dq * (m - e.m0); x.signedAtM5 += e.dq * m; x.signedQty[e.sec] += e.dq;
+    }
+    if (k) this.marks.splice(0, k);
   }
   attach(ex: Exchange, ledger: Ledger) { this.ex = ex; this.ledger = ledger; }
-  start(nav: Float64Array) { this.initialNav = nav; this.initialPositions = { cash: Float64Array.from(this.ledger.cash), shares: Float64Array.from(this.ledger.shares) }; }
+  start(nav: Float64Array, base: number[]) {
+    const L = this.ledger, S = this.acc.length; this.initialNav = nav; this.base = base; this.lastMid.set(base);
+    this.initialPositions = { cash: Float64Array.from({ length: nav.length }, (_, a) => L.totalCash(a)), shares: Float64Array.from({ length: nav.length * S }, (_, i) => L.position(Math.floor(i / S), i % S)) };
+  }
 
   onSubmit(o: Order) { this.submitted++; this.submittedQty += o.qty; this.g[this.type[o.agent]].sub += o.qty; this.live.set(o.id, o); }
   /** Orders that may still trade, by id. */
@@ -64,8 +97,15 @@ export class Recorder {
       g.fill += t.qty; g.val += v;
       if (o.qty === o.remaining + t.qty) { this.filledOrders++; this.latencySteps += t.step - o.step; }
       if (o.arrivalMid > 0) { const cost = side * (t.price - o.arrivalMid) * t.qty, base = o.arrivalMid * t.qty; this.isCost += cost; this.isValue += base; g.isC += cost; g.isV += base; if (o.market) { this.mktCost += cost; this.mktValue += base; } }
+      if (this.cfg.diagnostics) {
+        // The midpoint at the trade is the one the incoming order met; an auction has no spread to earn.
+        const gi = this.type[agent], x = this.gd[gi], m0 = t.aggressor === 0 ? t.price : mid > 0 ? mid : this.lastMid[t.sec], dq = side * t.qty;
+        x.spread += dq * (m0 - t.price); x.total += v; if (t.aggressor === 0 || side !== t.aggressor) x.passive += v; if (side > 0) x.buy += v; else x.sell += v;
+        this.marks.push({ g: gi, sec: t.sec, dq, m0, due: t.step + this.impactSteps });
+      }
       if (!o.live) this.live.delete(id);
     }
+    if (this.cfg.diagnostics && t.aggressor) this.taker[2 * t.sec + (t.aggressor > 0 ? 0 : 1)] += v;
     if (t.aggressor) {
       if (mid > 0) { c.effN += v; c.effBps += v * ((2 * t.aggressor * (t.price - mid)) / mid) * 1e4; this.pendingImpact.push({ sec: t.sec, dir: t.aggressor, p: t.price, mid, v, due: t.step + this.impactSteps }); }
     }
@@ -81,6 +121,7 @@ export class Recorder {
       }
       if (k) this.pendingImpact.splice(0, k);
     }
+    if (this.cfg.diagnostics) { this.markFills(step); this.fund = fundamental; for (let s = 0; s < this.acc.length; s++) { const m = ex.books[s].mid(); if (!Number.isNaN(m)) this.lastMid[s] = m; } }
     for (let s = 0; s < this.acc.length; s++) {
       const c = this.acc[s], b = ex.books[s], m = b.mid();
       if (session === "continuous") {
@@ -97,13 +138,22 @@ export class Recorder {
   }
   /** Called by the simulation before each step's trades accumulate. */
   resetStep() { this.stepVolume.fill(0); }
-  onDayClose(day: number) {
+  onDayClose(day: number, dyn: Dynamics) {
+    if (this.cfg.diagnostics) {
+      this.dyn = dyn; this.markFills(Infinity);
+      const pool = this.type.reduce((n, t) => n + Number(AGENT_TYPES[t] === "fundamentalist" || AGENT_TYPES[t] === "momentum"), 0), chart = dyn.mode.reduce((n, t) => n + Number(AGENT_TYPES[t] === "momentum"), 0);
+      this.acc.forEach((c, s) => { const a = this.taker[2 * s], b = this.taker[2 * s + 1]; this.days.push({ date: this.clock.dates[day], symbol: this.cfg.universe.securities[s].symbol, close: this.ex.lastPrice[s], mid: this.lastMid[s], fundamental: this.fund[s], volume: c.dayVol, imbalance: a + b ? (a - b) / (a + b) : null, varMultiple: dyn.varMultiple, activity: dyn.activity, chartists: pool ? chart / pool : null, makersPaused: dyn.pausedUntil.reduce((n, x) => n + Number(x > day), 0) }); });
+      this.taker.fill(0);
+      const S = this.acc.length, init = this.initialPositions!.shares;
+      for (let a = 0; a < this.type.length; a++) for (let s = 0; s < S; s++) this.gd[this.type[a]].invDev += Math.abs(this.ledger.position(a, s) - init[a * S + s]) * this.ex.lastPrice[s];
+      this.gd.forEach((x, g) => { const p = this.tradingPnl(g); x.pnls.push(p - x.lastPnl); x.lastPnl = p; });
+    }
     this.acc.forEach((c, s) => {
       const close = this.ex.lastPrice[s], traded = c.dayVol > 0;
       this.dailyRows.push({ date: this.clock.dates[day], symbol: this.cfg.universe.securities[s].symbol, open: traded ? c.o : close, high: traded ? c.h : close, low: traded ? c.l : close, close, volume: c.dayVol, traded });
       c.daily.push(close); c.o = NaN; c.h = -Infinity; c.l = Infinity; c.dayVol = 0;
     });
-    let v = 0, w = 0; this.cfg.universe.securities.forEach((x, s) => { v += x.sharesOutstanding * this.ex.lastPrice[s]; w += x.sharesOutstanding * x.initialPrice; });
+    let v = 0, w = 0; this.cfg.universe.securities.forEach((x, s) => { v += x.sharesOutstanding * this.ex.lastPrice[s]; w += x.sharesOutstanding * this.base[s]; });
     this.indexDaily.push((1000 * v) / w);
   }
   /** Within-day log returns over `k` bars; overnight moves are excluded. */
@@ -129,7 +179,7 @@ export class Recorder {
     });
     return { down, up, flash };
   }
-  finish(initialPrices: number[]): { metrics: Metrics; perSecurity: SecurityResult[]; distribution: DistributionResult; daily: Recorder["dailyRows"] } {
+  finish(initialPrices: number[]): { metrics: Metrics; perSecurity: SecurityResult[]; distribution: DistributionResult; daily: Recorder["dailyRows"]; diagnostics?: Diagnostics } {
     const marks = this.ex.lastPrice, L = this.ledger, N = this.type.length, days = Math.max(1, this.acc[0].daily.length), stepMin = this.cfg.stepSeconds / 60;
     const per = this.acc.map((c, s) => {
       const r5 = this.barReturns(c.bars, c.dayStartBar), r30 = this.barReturns(c.bars, c.dayStartBar, 6), j = Recorder.jumps(c.bars, c.dayStartBar, 6, 0.03);
@@ -177,7 +227,17 @@ export class Recorder {
       theilTotal: th.total, theilBetween: th.between, theilWithin: th.within, theilBetweenChange: th.between - th0.between, insolventAgents: groups.reduce((a, g) => a + g.insolvent, 0), feesBn: L.feeAccount / 1e9,
       ...Object.fromEntries(groups.map((g) => [`tradingReturnBps.${g.type}`, g.tradingReturnBps])),
     };
-    return { metrics, perSecurity: per, distribution: { groups, lorenzStart: st.lorenz(this.initialNav, 50), lorenzEnd: st.lorenz(nav, 50), navEndQuantiles: [0.01, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99].map((p) => ({ p, nav: st.quantile(nav, p) })) }, daily: this.dailyRows };
+    let diagnostics: Diagnostics | undefined;
+    if (this.cfg.diagnostics) {
+      const rows = groups.map((g): GroupDiagnostics => {
+        const x = this.gd[AGENT_TYPES.indexOf(g.type as never)]; let inv = -x.signedAtM5; for (let s = 0; s < S; s++) inv += x.signedQty[s] * marks[s];
+        return { type: g.type, spread: x.spread, adverse: x.adverse, inventory: inv, fees: g.fees, tradingPnl: g.tradingPnl, passiveShare: fin(x.passive / x.total), executionImbalance: fin(Math.abs(x.buy - x.sell) / (x.buy + x.sell)), inventoryRisk: x.invDev / days / g.wealthStart, pnlStd: x.pnls.length > 1 ? st.std(x.pnls) / g.wealthStart : 0 };
+      }), d = this.dyn?.closed;
+      diagnostics = { groups: rows, daily: this.days, makerPauses: d?.pauses ?? 0, makerExits: d?.exits ?? 0, makerPausedShare: d?.makerDays ? d.makerDaysPaused / d.makerDays : 0 };
+      metrics.makerPausedShare = diagnostics.makerPausedShare;
+      rows.forEach((r, i) => { const w = groups[i].wealthStart / 1e4; metrics[`spreadCaptureBps.${r.type}`] = r.spread / w; metrics[`adverseSelectionBps.${r.type}`] = r.adverse / w; metrics[`inventoryResultBps.${r.type}`] = r.inventory / w; metrics[`feesPaidBps.${r.type}`] = r.fees / w; });
+    }
+    return { ...(diagnostics && { diagnostics }), metrics, perSecurity: per, distribution: { groups, lorenzStart: st.lorenz(this.initialNav, 50), lorenzEnd: st.lorenz(nav, 50), navEndQuantiles: [0.01, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.99].map((p) => ({ p, nav: st.quantile(nav, p) })) }, daily: this.dailyRows };
   }
   private initialPositions: { cash: Float64Array; shares: Float64Array } | null = null;
 }

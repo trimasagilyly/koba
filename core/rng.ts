@@ -6,7 +6,7 @@
  * same in the control and the treatment run even if earlier behaviour diverged. This is
  * what makes common-random-number (CRN) pairing effective.
  */
-export const STREAM = { WEALTH: 1, TRAITS: 2, ACTIVATION: 3, ORDERING: 4, DECISION: 5, FUNDAMENTAL: 6, SHOCK: 7, DESIGN: 8 } as const;
+export const STREAM = { WEALTH: 1, TRAITS: 2, ACTIVATION: 3, ORDERING: 4, DECISION: 5, FUNDAMENTAL: 6, SHOCK: 7, DESIGN: 8, VOLATILITY: 9, SWITCHING: 10, FLOW: 11 } as const;
 
 const rotl = (x: number, k: number) => (x << k) | (x >>> (32 - k));
 const fmix = (h: number) => {
