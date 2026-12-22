@@ -68,3 +68,5 @@ The first S&P 500 fit (`sp500-v2`) is **invalid and was withdrawn**. The constan
 - **Phase I:** its S&P 500 calibration used the same lot size and 2,000-day paths and may have suffered from the same fault. Its result is a failure either way and is not re-scored.
 
 The corrected plan `sp500-v2-lot1.json` was committed before the first window was opened. Structure, moments, budget, seeds and rule are unchanged.
+
+**State of the corrected fit, written before the S&P 500 window was opened** (6 simulated paths of 16 years each). Selected model: mean gap between price and value 6% (about 1% in five paths, 33% in the sixth), 7% of days without a price change; joint p 0.28 on 1999-2014 and 0.40 on 2015-2018, both development data. The Phase I baseline still freezes at its best fit (gap 35%, 24% of days without a change). Its S&P 500 score cannot be interpreted and is reported only for completeness. The uncertainty of both fits rests on about one design point, so their parameter intervals mean nothing.

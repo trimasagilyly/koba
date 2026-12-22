@@ -456,6 +456,98 @@
      "max": 0.01651376146788991
     }
    }
+  ],
+  "sp500-v2-lot1-fb16d3c8b5db": [
+   {
+    "model": "A baseline",
+    "days": 4024,
+    "paths": 6,
+    "clustering whole path": {
+     "mean": 0.1447415503446555,
+     "min": 0.04833078257030514,
+     "max": 0.3943169447757417
+    },
+    "clustering inside blocks of 250 days": {
+     "mean": 0.07230594686948337,
+     "min": 0.037743930740743725,
+     "max": 0.12371146877332803
+    },
+    "highest / lowest block volatility": {
+     "mean": 6242388.211639374,
+     "min": 1.4548905280006341,
+     "max": 22527584.226119608
+    },
+    "rank correlation of price level and volatility": {
+     "mean": -0.19775369885541041,
+     "min": -0.4617647058823529,
+     "max": 0.22647058823529412
+    },
+    "lowest price": {
+     "mean": 56861.666666666664,
+     "min": 25720.0,
+     "max": 106240.0
+    },
+    "highest price": {
+     "mean": 259910.0,
+     "min": 143490.0,
+     "max": 609210.0
+    },
+    "mean gap between price and value": {
+     "mean": 0.34632499623409285,
+     "min": 0.020889250593284857,
+     "max": 1.1759462880861888
+    },
+    "share of days without price change": {
+     "mean": 0.2394797879390325,
+     "min": 0.028330019880715707,
+     "max": 0.7467693836978131
+    }
+   },
+   {
+    "model": "B1 log stochastic volatility",
+    "days": 4024,
+    "paths": 6,
+    "clustering whole path": {
+     "mean": 0.2670804320972779,
+     "min": 0.1893866575779219,
+     "max": 0.36934870528318564
+    },
+    "clustering inside blocks of 250 days": {
+     "mean": 0.11190216363420175,
+     "min": 0.042460278872836356,
+     "max": 0.15267337337219056
+    },
+    "highest / lowest block volatility": {
+     "mean": 4.720915557224914,
+     "min": 2.775051800637404,
+     "max": 7.440119976435074
+    },
+    "rank correlation of price level and volatility": {
+     "mean": 0.23480392156862748,
+     "min": -0.13823529411764704,
+     "max": 0.6411764705882352
+    },
+    "lowest price": {
+     "mean": 59886.666666666664,
+     "min": 21310.0,
+     "max": 102530.0
+    },
+    "highest price": {
+     "mean": 158853.33333333334,
+     "min": 94400.0,
+     "max": 237990.0
+    },
+    "mean gap between price and value": {
+     "mean": 0.06431176108148899,
+     "min": 0.008227073846714153,
+     "max": 0.33388075848686394
+    },
+    "share of days without price change": {
+     "mean": 0.06705599734923791,
+     "min": 0.041998011928429425,
+     "max": 0.13568588469184892
+    }
+   }
   ]
  }
 }
