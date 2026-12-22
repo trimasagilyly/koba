@@ -6,6 +6,7 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { RunResult } from "../core/sim.ts";
 import type { SimConfig } from "../core/config.ts";
+import { METRICS } from "../core/metricDefs.ts";
 import type { ExperimentSpec, Plan } from "./design.ts";
 
 export const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -79,5 +80,6 @@ export function writeTables(id: string, plan: Plan) {
     for (const d of r.result.daily) daily.push({ run_id: r.run_id, ...d });
   }
   const dir = join(expDir(id), "tables");
+  writeJson(join(dir, "metrics.json"), METRICS);
   writeAtomic(join(dir, "runs.csv"), toCsv(runs)); writeAtomic(join(dir, "groups.csv"), toCsv(groups)); writeAtomic(join(dir, "securities.csv"), toCsv(secs)); writeAtomic(join(dir, "daily_prices.csv"), toCsv(daily));
 }
