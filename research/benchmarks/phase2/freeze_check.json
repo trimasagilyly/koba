@@ -1,0 +1,91 @@
+{
+ "schema": "polisim.study/1",
+ "study": "unchanged-price days in the final evaluations",
+ "status": "post hoc diagnostic; changes no verdict",
+ "evaluations": {
+  "vnindex-final": {
+   "A baseline": {
+    "stored_joint_p": 0.004987531172069825,
+    "unchanged_days": {
+     "median": 0.024912587412587412,
+     "q90": 0.03409090909090909,
+     "max": 0.32167832167832167
+    },
+    "predictive_p": {
+     "all paths": 0.004987531172069825,
+     "at most 20% unchanged": 0.0025,
+     "at most 10% unchanged": 0.0025188916876574307,
+     "at most 7% unchanged": 0.0025252525252525255
+    },
+    "paths_kept": {
+     "all paths": 400,
+     "at most 20% unchanged": 399,
+     "at most 10% unchanged": 396,
+     "at most 7% unchanged": 395
+    }
+   },
+   "B1 log stochastic volatility": {
+    "stored_joint_p": 0.00997506234413965,
+    "unchanged_days": {
+     "median": 0.04632867132867133,
+     "q90": 0.06381118881118882,
+     "max": 0.18094405594405594
+    },
+    "predictive_p": {
+     "all paths": 0.004987531172069825,
+     "at most 20% unchanged": 0.004987531172069825,
+     "at most 10% unchanged": 0.005012531328320802,
+     "at most 7% unchanged": 0.005235602094240838
+    },
+    "paths_kept": {
+     "all paths": 400,
+     "at most 20% unchanged": 400,
+     "at most 10% unchanged": 398,
+     "at most 7% unchanged": 381
+    }
+   }
+  },
+  "sp500-final": {
+   "A baseline": {
+    "stored_joint_p": 0.02493765586034913,
+    "unchanged_days": {
+     "median": 0.08612081877184224,
+     "q90": 0.4703944083874189,
+     "max": 0.7673489765351972
+    },
+    "predictive_p": {
+     "all paths": 0.012468827930174564,
+     "at most 20% unchanged": 0.0035460992907801418,
+     "at most 10% unchanged": 0.004366812227074236,
+     "at most 7% unchanged": 0.005780346820809248
+    },
+    "paths_kept": {
+     "all paths": 400,
+     "at most 20% unchanged": 281,
+     "at most 10% unchanged": 228,
+     "at most 7% unchanged": 172
+    }
+   },
+   "B1 log stochastic volatility": {
+    "stored_joint_p": 0.12468827930174564,
+    "unchanged_days": {
+     "median": 0.06140788816774838,
+     "q90": 0.08392411382925613,
+     "max": 0.42286570144782826
+    },
+    "predictive_p": {
+     "all paths": 0.06234413965087282,
+     "at most 20% unchanged": 0.06265664160401002,
+     "at most 10% unchanged": 0.04155844155844156,
+     "at most 7% unchanged": 0.040955631399317405
+    },
+    "paths_kept": {
+     "all paths": 400,
+     "at most 20% unchanged": 398,
+     "at most 10% unchanged": 384,
+     "at most 7% unchanged": 292
+    }
+   }
+  }
+ }
+}

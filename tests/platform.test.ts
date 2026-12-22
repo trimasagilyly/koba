@@ -5,7 +5,7 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { replaceFile, venvPython } from "../experiments/platform.ts";
+import { readText, replaceFile, venvPython } from "../experiments/platform.ts";
 import { REPO } from "../experiments/store.ts";
 
 const tmp = () => mkdtempSync(join(tmpdir(), "polisim ü thử-")); // a space and non-ASCII letters, as in many Windows user names
@@ -14,9 +14,10 @@ const wait = async (f: () => boolean, ms = 30000) => { const t = Date.now(); whi
 test("the virtual environment is found under its Windows and its Unix name", () => {
   assert.match(venvPython("X", true), /Scripts.python\.exe$/); assert.match(venvPython("X", false), /bin.python$/);
 });
-test("replacing a file that is briefly locked is retried; other errors are not hidden", () => {
+test("replacing or reading a file that is briefly locked is retried; other errors are not hidden", () => {
   let n = 0; const locked = (k: number, code: string) => () => { if (n++ < k) throw Object.assign(new Error(code), { code }); };
   replaceFile("a", "b", locked(3, "EPERM")); assert.equal(n, 4);
+  n = 0; assert.equal(readText("a", () => { locked(2, "EBUSY")(); return "x"; }), "x"); assert.equal(n, 3); n = 0; assert.throws(() => readText("a", () => { locked(1, "ENOENT")(); return "x"; }), /ENOENT/);
   n = 0; assert.throws(() => replaceFile("a", "b", locked(1, "ENOENT")), /ENOENT/); assert.equal(n, 1);
 });
 test("simulation works from a path with spaces and non-ASCII letters", () => {

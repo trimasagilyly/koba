@@ -84,4 +84,7 @@ Each run installs from scratch, then does type check, lint, Node tests, Python t
 | [c563d8a](https://github.com/trimasagilyly/koba/actions/runs/51130337547) | passed | passed | |
 | [e850d68](https://github.com/trimasagilyly/koba/actions/runs/51131135194) | passed | passed | |
 | [bea5053](https://github.com/trimasagilyly/koba/actions/runs/51132260539) | passed | passed | |
-| [e9cf888](https://github.com/trimasagilyly/koba/actions/runs/51133242005) | passed | passed | |
+| 23 commits from [c67ecb4](https://github.com/trimasagilyly/koba/actions/runs/51133242005) to [6bc2143](https://github.com/trimasagilyly/koba/actions/runs/51165158858), except the next row | passed | passed | |
+| [17daeb6](https://github.com/trimasagilyly/koba/actions/runs/51148387041) | passed | **failed** | one request in the browser test got a server error; see below |
+
+**The failure of 17daeb6** came and went without a change to the program. The log does not name the request. Two faults that fit were found by reading the code: Windows refuses to open a file at the moment it is replaced, and the file list of a package failed if a file vanished while the package was rebuilt. Both are fixed, the first with a test. Server errors now name the request in the log. If it returns, the cause will be visible.

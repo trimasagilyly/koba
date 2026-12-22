@@ -8,7 +8,7 @@ import type { RunResult } from "../core/sim.ts";
 import type { SimConfig } from "../core/config.ts";
 import { METRICS } from "../core/metricDefs.ts";
 import type { ExperimentSpec, Plan } from "./design.ts";
-import { replaceFile } from "./platform.ts";
+import { readText, replaceFile } from "./platform.ts";
 
 /** The interface sets POLISIM_REPO because bundlers rewrite import.meta.url. */
 export const REPO = process.env.POLISIM_REPO ?? resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -18,7 +18,7 @@ export const expDir = (id: string) => { if (!/^[a-z0-9-]+$/.test(id)) throw new 
 
 export function writeAtomic(path: string, data: string) { mkdirSync(dirname(path), { recursive: true }); const t = `${path}.${process.pid}.tmp`; writeFileSync(t, data); replaceFile(t, path); }
 export const writeJson = (p: string, v: unknown) => writeAtomic(p, JSON.stringify(v, null, 1));
-export const readJson = <T>(p: string): T => JSON.parse(readFileSync(p, "utf8")) as T;
+export const readJson = <T>(p: string): T => JSON.parse(readText(p)) as T;
 export const fileSha256 = (p: string) => createHash("sha256").update(readFileSync(p)).digest("hex");
 
 export function gitState(): { commit: string; dirty: boolean } {

@@ -23,7 +23,7 @@ try {
   assert.equal(await raw("/api/projects?name=x", {}, "DELETE"), 403); assert.equal(await raw("/api/state", { host: "evil.example" }), 403);
   assert.equal(await raw("/api/files/experiments/..%2F..%2F..%2Fetc%2Fpasswd", {}), 404); assert.equal(await raw("/api/files/datasets/x/manifest.json", {}), 404); ok("server refuses other sites, other hosts and paths outside the results");
   browser = await chromium.launch(); const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, acceptDownloads: true }), errors: string[] = [];
-  page.setDefaultTimeout(60000); page.on("pageerror", (e: Error) => errors.push(e.message)); page.on("console", (m: { type(): string; text(): string }) => m.type() === "error" && errors.push(m.text()));
+  page.setDefaultTimeout(60000); page.on("response", (r: { status(): number; url(): string }) => { if (r.status() >= 500) errors.push(`${r.status()} ${r.url()}`); }); page.on("pageerror", (e: Error) => errors.push(e.message)); page.on("console", (m: { type(): string; text(): string }) => m.type() === "error" && errors.push(m.text()));
   const shot = async (name: string) => { if (shots) await page.screenshot({ path: join(shots, `${name}.png`) }); }, go = (l: string) => page.click(`nav >> text="${l}"`);
   const unnamed = () => page.$$eval("input,select,textarea,button", (els: HTMLInputElement[]) => els.filter((e) => !(e.labels?.length || e.getAttribute("aria-label") || e.getAttribute("placeholder") || e.textContent?.trim())).map((e) => e.outerHTML.slice(0, 120)));
 

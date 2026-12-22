@@ -23,9 +23,9 @@ Written by the author of the software, so treat it as a claim to check. The same
 
 **Data and provenance, 11.** Gained: six legal texts read and quoted, unverified rules marked; the stock list of unknown origin replaced by an invented one; a feasibility study of real sources. Lost: market data remain unofficial; no licensed share history and no order book; the old list and an early check file are still in the public Git history.
 
-**Empirical validation, 5.** One point for a protocol frozen beforehand and one honest opening of untouched data. **The model failed.** It reproduces clustering out of sample only because clustered news is fed in, and two simple statistical models do better. Nothing beyond daily index returns was tested.
+**Empirical validation, 5.** One point for two protocols frozen beforehand and two single openings of untouched data. **The model failed on the VN-Index** (0.010) **and passed narrowly on the S&P 500** (0.125, required 0.05), where the baselines failed. No point is taken for the pass: it is one of two, the margin is thin, and the lag-1 autocorrelation is wrong. Clustering is reproduced only because clustered news is fed in. Nothing beyond daily index returns was tested.
 
-**Engineering, 9.** Gained: automatic tests on two systems including the browser test, a Windows launcher, checked backup and restore. Lost: never tried on a home computer or on macOS.
+**Engineering, 9.** Gained: automatic tests on two systems including the browser test, a Windows launcher, checked backup and restore. An intermittent Windows failure (1 of 24 runs) was traced to reading files while they are replaced, and fixed. Lost: never tried on a home computer or on macOS.
 
 **User experience, 4.** Gained: a status panel that says what may be concluded, a warm-up by default with a warning when it is off. No further point: still no test with real users or a screen reader, and English only.
 
@@ -39,4 +39,4 @@ Written by the author of the software, so treat it as a claim to check. The same
 
 ## What would raise the score most
 
-Order-book or trade data for a few shares and one month. They would identify behaviour, test spreads and depth, and make the design for the 2022 reform possible. More work on daily returns would add little: a simple statistical model already describes them better.
+Order-book or trade data for a few shares and one month. They would identify behaviour, test spreads and depth, and make the design for the 2022 reform possible. More work on daily returns would add little: six moments of one index are nearly exhausted as evidence, and only one untouched window is left.

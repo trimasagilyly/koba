@@ -3,17 +3,44 @@
  "selected_model": "B1 log stochastic volatility",
  "verdict": "Not validated",
  "tone": "crit",
- "scope": "Six statistics of daily index returns. VN-Index 2013-2017, never used before: rejected. Nothing else about the model has been tested against real data.",
+ "scope": "Six statistics of daily index returns, on two windows never used before. VN-Index 2013-2017: rejected. S&P 500 2019-2026: not rejected, thin margin. Nothing else about the model has been tested against real data.",
  "evidence": [
-  {"text": "Final test on the VN-Index, one time, protocol frozen before", "file": "research/benchmarks/phase2/vnindex-final.json"},
-  {"text": "Choice between eight variants on development data", "file": "research/benchmarks/phase2/vnindex_v2_comparison.json"},
-  {"text": "The test rejects true models as often as it says", "file": "research/benchmarks/phase2/test_size.json"},
-  {"text": "Clustering comes from the news, not from trading", "file": "research/benchmarks/phase2/mechanisms.json"},
-  {"text": "Recovery of known parameters", "file": "research/benchmarks/phase2/recovery.json"},
-  {"text": "Settlement effects under other assumptions", "file": "research/benchmarks/phase2/settlement_robustness2.json"}
+  {
+   "text": "Final test on the VN-Index, one time, protocol frozen before",
+   "file": "research/benchmarks/phase2/vnindex-final.json"
+  },
+  {
+   "text": "Final test on the S&P 500, one time, protocol frozen before",
+   "file": "research/benchmarks/phase2/sp500-final.json"
+  },
+  {
+   "text": "Did frozen simulated markets decide the tests?",
+   "file": "research/benchmarks/phase2/freeze_check.json"
+  },
+  {
+   "text": "Choice between eight variants on development data",
+   "file": "research/benchmarks/phase2/vnindex_v2_comparison.json"
+  },
+  {
+   "text": "The test rejects true models as often as it says",
+   "file": "research/benchmarks/phase2/test_size.json"
+  },
+  {
+   "text": "Clustering comes from the news, not from trading",
+   "file": "research/benchmarks/phase2/mechanisms.json"
+  },
+  {
+   "text": "Recovery of known parameters",
+   "file": "research/benchmarks/phase2/recovery.json"
+  },
+  {
+   "text": "Settlement effects under other assumptions",
+   "file": "research/benchmarks/phase2/settlement_robustness2.json"
+  }
  ],
  "failed": [
   "Final test, VN-Index 2013-2017: joint p 0.01, required 0.05. Volatility too high, too many extreme days.",
+  "S&P 500 2019-2026: passed as a whole (joint p 0.125), but the lag-1 autocorrelation is missed.",
   "Phase I calibrations: VN-Index 3 of 6 moments, S&P 500 1 of 6.",
   "All four mechanisms in which trading creates clustering.",
   "Parameter intervals hold the true value in 64% of cases instead of 90%.",

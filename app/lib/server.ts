@@ -22,7 +22,7 @@ export function handle<C>(fn: (req: Request, ctx: C) => Promise<unknown> | unkno
       if (req.method !== "GET" && req.headers.get("x-polisim") !== "1") fail(403, "missing x-polisim header");
       const r = await fn(req, ctx);
       return r instanceof Response ? r : NextResponse.json(r);
-    } catch (e) { return NextResponse.json({ error: (e as Error).message }, { status: e instanceof HttpError ? e.status : 500 }); }
+    } catch (e) { if (!(e instanceof HttpError)) console.error(req.method, req.url, e); return NextResponse.json({ error: (e as Error).message }, { status: e instanceof HttpError ? e.status : 500 }); }
   };
 }
 

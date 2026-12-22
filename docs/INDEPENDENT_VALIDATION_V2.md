@@ -57,7 +57,55 @@ Not fitted, only reported: volatility rises after falls in the data (-0.11) but 
 
 This window is now spent. VN-Index data from 2000 to 2012 stay sealed.
 
-<!-- sp500 -->
+## Result 2: S&P 500, January 2019 to December 2026
+
+**Not rejected.** Joint p 0.125, required 0.05. 2,003 daily returns. Protocol `research/protocols/sp500-final.json`, frozen and pushed before opening (`5cb3ece`); full output `research/benchmarks/phase2/sp500-final.json`. The quality checks found nothing.
+
+| Model | Joint p | Predictive p | Data-covariance p | |
+|---|---|---|---|---|
+| A Phase I baseline (partly frozen, see below) | 0.025 | 0.012 | 0.559 | rejected |
+| **B1 log stochastic volatility (selected)** | 0.125 | 0.062 | 0.753 | not rejected |
+| Random walk (zero mean) | 0.005 | 0.002 | 0.002 | rejected |
+| Geometric Brownian motion | 0.005 | 0.002 | 0.002 | rejected |
+| Historical resampling (i.i.d.) | 0.005 | 0.002 | 0.022 | rejected |
+| Stochastic volatility (AR(1)) | 0.005 | 0.002 | 0.299 | rejected |
+| GARCH(1,1)-t | 0.035 | 0.017 | 0.471 | rejected |
+
+The selected model is the only one that is not rejected here. The mechanisms C1-C4, B2 and B3 were not entered: only the choice made on the VN-Index was carried over.
+
+| Moment | Observed | Phase I | Selected model, mean | 90% of simulated paths | p |
+|---|---|---|---|---|---|
+| Daily volatility | 0.012 | 0.016 | 0.011 | 0.007 to 0.016 | 0.58 |
+| Fat tails (log excess kurtosis) | 2.780 | 2.328 | 2.506 | 1.923 to 3.435 | 0.41 |
+| Inverse tail index | 0.371 | 0.294 | 0.336 | 0.230 to 0.474 | 0.56 |
+| Autocorrelation, lag 1 | -0.155 | 0.035 | -0.001 | -0.087 to 0.088 | 0.02 |
+| Clustering, lags 1-5 | 0.364 | 0.125 | 0.224 | 0.073 to 0.384 | 0.17 |
+| Clustering, lags 6-20 | 0.229 | 0.089 | 0.178 | 0.046 to 0.328 | 0.63 |
+
+Not fitted, only reported: volatility rises after falls in the data (-0.13) but not in the model (0.00, p 0.005).
+
+**Reading. This is a weak pass.**
+
+1. The negative autocorrelation at lag 1 (-0.155) is not reproduced: single p 0.02. The joint test tolerates it because the other five moments fit.
+2. Part of the advantage over GARCH is spread, not accuracy. Both miss the lag-1 autocorrelation on average, but the model's paths scatter more there (90% range 0.175 wide, against 0.127), so the observed value is less extreme for it. On the other moments the two are about equally spread. The stochastic-volatility model is narrower on all six.
+3. The margin is thin. After seeing the result I repeated the predictive test without the paths in which trading partly froze (`research/studies/freeze_check.py`). Without paths that have more than 10% unchanged days, p falls from 0.062 to 0.042. The joint value would be about 0.08, still above 0.05. This check was not part of the protocol and does not change the verdict.
+4. The Phase I baseline has at least 20% unchanged days in 119 of 400 paths. Its score says little about the model.
+5. Prices of one index over eight years are one history. A second history could give another answer.
+
+This window is now spent.
+
+## Both results together
+
+| | VN-Index 2013-2017 | S&P 500 2019-2026 |
+|---|---|---|
+| Selected model B1 | **rejected** (0.010) | not rejected (0.125) |
+| Phase I baseline | rejected (0.005) | rejected (0.025) |
+| GARCH(1,1)-t | not rejected (0.204) | rejected (0.035) |
+| Stochastic volatility | not rejected (0.115) | rejected (0.005) |
+
+**The model is not validated.** It failed in the market it was chosen for, and passed narrowly in another. No model passes in both. Passing one of two tests is not a success to report on its own.
+
+Not evaluated: cross-asset behaviour (one index security per market; no licensed share history) and the link between volume and volatility (comparable volume was not part of either protocol). In simulations that link is about 0.4 in every variant, so it does not tell them apart.
 
 ## A fault found before any sealed data were opened
 

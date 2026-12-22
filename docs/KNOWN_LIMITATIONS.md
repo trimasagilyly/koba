@@ -2,7 +2,7 @@
 
 ## Critical: read before citing any result
 
-1. **Not validated against any market.** The model selected in Phase II was rejected on VN-Index data it had never seen (joint p 0.01). Both Phase I calibrations failed as well. Details: [INDEPENDENT_VALIDATION_V2.md](INDEPENDENT_VALIDATION_V2.md).
+1. **Not validated against any market.** The model selected in Phase II was rejected on VN-Index data it had never seen (joint p 0.01). On unseen S&P 500 data it was not rejected, by a thin margin (0.125, or about 0.08 without partly frozen paths; required 0.05). One pass out of two is not validation. Both Phase I calibrations failed. Details: [INDEPENDENT_VALIDATION_V2.md](INDEPENDENT_VALIDATION_V2.md).
 2. **Clustered volatility is imported.** The model shows it because the news it receives already has it. No mechanism of trading tried here produced it.
 3. **The settlement results are not about Vietnam.** They come from invented securities and assumed or weakly identified parameters. T+0 and T+1 are hypothetical.
 4. **Sizes of settlement effects do not transfer.** Under T+0 volatility changes by about 0% to -23%, depending on the simulated market. The Phase I figure "7% more depth" was mostly a start-up artefact and is withdrawn.
@@ -12,6 +12,7 @@
 ## Model
 
 - Market makers lose money by default because prices keep moving against their positions. If they protect themselves the losses stop, depth falls by three quarters and volatility doubles. Which is closer to reality is unknown.
+- **Lag-1 autocorrelation of the S&P 500 since 2019 (-0.155) is not reproduced.**
 - **Prices far from the start can freeze the market.** Orders are whole lots. When a price rises until many traders cannot afford one, trading stops and price and value separate. This happened in 16-year simulations and looked like clustering. Check long runs with `research/studies/stationarity.py`.
 - Experiments have no warm-up unless one is set. Set one: early days are not representative.
 - Volatility does not rise after falling prices, as it does in real data.

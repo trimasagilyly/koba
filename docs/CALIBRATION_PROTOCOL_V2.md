@@ -88,7 +88,7 @@ node cli/polisim.ts registry
 node cli/polisim.ts registry --check VNINDEX 2024-01-01 2024-12-31
 ```
 
-**Spent:** S&P 500 2015-2018, VN-Index 2024-2026 (Phase I tests). Both are development data now.
+**Spent:** S&P 500 2015-2018 and VN-Index 2024-2026 (Phase I tests), VN-Index 2013-2017 and S&P 500 2019 to 21 December 2026 (Phase II tests). All are development data now. **Still sealed:** VN-Index 2000-2012.
 
 ## Known weaknesses
 

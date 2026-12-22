@@ -6,7 +6,7 @@ English: [OWNER_HANDOFF.md](../OWNER_HANDOFF.md)
 
 PoliSim là một phòng thí nghiệm mô phỏng thị trường chứng khoán, chạy trên máy của bạn và lưu lại đầy đủ từng thí nghiệm.
 
-**Chưa có bằng chứng nào cho thấy mô hình giống thị trường thật, dù là Việt Nam hay nơi khác.** Trong giai đoạn II, mô hình cải tiến được kiểm tra một lần trên dữ liệu VN-Index chưa từng dùng, và không đạt. Bạn có thể dùng PoliSim để nghiên cứu cơ chế và giảng dạy. Bạn không thể dùng nó để kết luận T+0 sẽ tác động thế nào đến thị trường Việt Nam.
+**Chưa có bằng chứng nào cho thấy mô hình giống thị trường thật, dù là Việt Nam hay nơi khác.** Trong giai đoạn II, mô hình cải tiến được kiểm tra trên dữ liệu VN-Index và S&P 500 chưa từng dùng, mỗi bộ một lần. Mô hình không đạt với VN-Index và chỉ đạt sát ngưỡng với S&P 500. Bạn có thể dùng PoliSim để nghiên cứu cơ chế và giảng dạy. Bạn không thể dùng nó để kết luận T+0 sẽ tác động thế nào đến thị trường Việt Nam.
 
 ## Cài đặt và khởi động
 
@@ -43,7 +43,7 @@ Giao diện dùng tiếng Anh.
 ## Giai đoạn II cho thấy gì
 
 - **Biến động theo cụm.** Thị trường thật có lúc êm, có lúc mạnh; mô hình cũ không có điều này. Tám biến thể đã được so sánh. Chỉ những biến thể nhận *tin tức* có độ lớn thay đổi mới thể hiện được. Cả bốn cách để *giao dịch* tự tạo ra hiện tượng này đều không thành công. Mô hình nay thể hiện được hiện tượng, nhưng không giải thích được nó.
-- **Kiểm tra cuối cùng: không đạt.** Với VN-Index 2013 đến 2017, mô hình tái hiện đúng tính cụm nhưng dao động quá mạnh (1,4% mỗi ngày, thực tế là 1,0%). Hai mô hình thống kê đơn giản, không có nhà đầu tư nào, lại đạt. Toàn bộ kết quả: [INDEPENDENT_VALIDATION_V2.md](INDEPENDENT_VALIDATION_V2.md).
+- **Kiểm tra cuối cùng: một lần không đạt, một lần đạt sát ngưỡng.** Với VN-Index 2013 đến 2017, mô hình tái hiện đúng tính cụm nhưng dao động quá mạnh (1,4% mỗi ngày, thực tế là 1,0%). Hai mô hình thống kê đơn giản, không có nhà đầu tư nào, lại đạt. Với S&P 500 từ 2019 đến 2026, đây là mô hình duy nhất không bị bác bỏ, nhưng rất sát ngưỡng. Đạt một trong hai lần không có nghĩa là mô hình đã được kiểm chứng. Toàn bộ kết quả: [INDEPENDENT_VALIDATION_V2.md](INDEPENDENT_VALIDATION_V2.md).
 - **Rút lại kết quả cũ về thanh toán.** Kết luận "T+0 làm độ sâu tăng khoảng 7%" chủ yếu đến từ những ngày đầu không tự nhiên của mỗi lần mô phỏng. Khi có giai đoạn khởi động, con số chỉ khoảng 1%.
 - **Điều còn lại.** Trong các thị trường mô phỏng, T+0 làm biến động giảm hoặc không đổi, từ 0% đến 23% tùy thị trường. Giờ chứng khoán về tài khoản quan trọng hơn số ngày.
 - **Nhà tạo lập thị trường** thua lỗ vì giá tiếp tục đi ngược vị thế của họ, không phải vì phí. Khi họ tự bảo vệ, thị trường mỏng hơn và biến động mạnh hơn.

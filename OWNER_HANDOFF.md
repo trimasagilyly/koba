@@ -6,7 +6,7 @@ Bản tiếng Việt: [docs/HUONG_DAN_CHU_DU_AN.md](docs/HUONG_DAN_CHU_DU_AN.md)
 
 PoliSim is a laboratory for asking "what if" questions about a simulated stock market, with a proper record of every experiment. It runs on your computer.
 
-**It has not been shown to behave like a real market, Vietnamese or other.** In Phase II the improved model was tested once on VN-Index data it had never seen, and it failed. You can use PoliSim to study mechanisms and to teach. You cannot use it to say what T+0 would do in Vietnam.
+**It has not been shown to behave like a real market, Vietnamese or other.** In Phase II the improved model was tested once each on VN-Index and S&P 500 data it had never seen. It failed on the VN-Index and passed narrowly on the S&P 500. You can use PoliSim to study mechanisms and to teach. You cannot use it to say what T+0 would do in Vietnam.
 
 ## Install and start
 
@@ -43,7 +43,7 @@ Details: [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
 ## What Phase II found
 
 - **Clustered volatility.** Real markets have calm and wild periods; the old model had none. Eight variants were compared. Only those that receive *news* of changing size show it. None of the four ways in which *trading* could create it worked. So the model can now show the pattern but does not explain it.
-- **Final test: failed.** On the VN-Index of 2013 to 2017 the model gets the pattern right, but its swings are too large (1.4% a day instead of 1.0%). Two simple statistical models without any traders passed. All results: [docs/INDEPENDENT_VALIDATION_V2.md](docs/INDEPENDENT_VALIDATION_V2.md).
+- **Final tests: one failed, one narrow pass.** On the VN-Index of 2013 to 2017 the model gets the pattern right, but its swings are too large (1.4% a day instead of 1.0%). Two simple statistical models without any traders passed. On the S&P 500 of 2019 to 2026 it was the only one not rejected, but with a thin margin. One pass out of two does not validate the model. All results: [docs/INDEPENDENT_VALIDATION_V2.md](docs/INDEPENDENT_VALIDATION_V2.md).
 - **The old settlement result is withdrawn.** "T+0 gives about 7% more depth" came mostly from the artificial first days of each simulation. With a warm-up it is about 1%.
 - **What remains.** In the simulated markets T+0 lowers volatility or leaves it unchanged, by anything from 0% to 23% depending on the market. The hour at which shares become usable matters more than the number of days.
 - **Market makers** lose money because prices keep moving against them, not because of fees. If they protect themselves, the market becomes thinner and more volatile.
