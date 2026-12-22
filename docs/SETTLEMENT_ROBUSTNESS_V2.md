@@ -1,0 +1,82 @@
+# Settlement effects, second look
+
+**Synthetic market. Nothing here is evidence about Vietnam.** T+0 and T+1 are hypothetical rules.
+
+Every run compares four settlement rules with the same random numbers. The control is T+2 with cash and shares usable from 13:00. The difference is given in percent of the control, with 95% intervals over 40 replications. Unless stated, the market first trades 20 days under the control rule, all arms start from that identical state, and 10 days are observed. Scripts: `research/studies/settlement_robustness2.mts` and `release_time.mts`; numbers in `research/benchmarks/phase2/`.
+
+## 1. The Phase I result was mostly a start-up artefact
+
+| Warm-up before the observed 10 days | Depth, T+0 | Volatility, T+0 |
+|---|---|---|
+| None (as in Phase I) | **+7.1% ± 1.3** | **-4.9% ± 2.0** |
+| 20 days | +0.6% ± 0.3 | -0.7% ± 2.3 |
+| 60 days | +0.7% ± 0.4 | -2.1% ± 1.7 |
+
+Phase I reported +7% depth and -5% volatility. The same numbers appear here without a warm-up, and most of the depth effect disappears with one. At the start every trader holds only free cash and shares and the book is empty. While the market moves away from this state, the settlement rule changes how fast orders fill the book. That is a property of the start, not of the rule.
+
+This also answers why Phase I effects shrank with the horizon: the artificial first days were averaged over more and more ordinary ones.
+
+## 2. After the warm-up, effects are small and do not grow with time
+
+| Observed days | Depth | Volatility | Spread | Value traded |
+|---|---|---|---|---|
+| 10 | +0.6 ± 0.3 | -0.7 ± 2.3 | +0.3 ± 0.9 | -4.9 ± 2.5 |
+| 30 | +0.7 ± 0.3 | -2.2 ± 1.5 | +0.9 ± 0.5 | -6.7 ± 2.2 |
+| 90 | +1.2 ± 0.2 | -2.8 ± 0.9 | +1.3 ± 0.4 | -6.6 ± 1.3 |
+
+T+0 against the control, percent. Longer windows mainly narrow the intervals. Measuring only after the rule has been in force for 20 or 60 days gives similar values.
+
+## 3. In this model the hour of release matters, not the number of days
+
+T+3 at the open also reduced trading, although it is *slower* than the control. That made no sense if the lag were the cause, so lag and release time were separated. 60 days observed, 40 replications, percent of T+2 at 13:00 (standard error):
+
+| Rule | Depth | Spread | Volatility | Value traded |
+|---|---|---|---|---|
+| T+1, 13:00 | 0.0 (0.1) | 0.0 (0.1) | -0.5 (0.4) | -0.6 (0.7) |
+| T+3, 13:00 | -0.3 (0.1) | -0.2 (0.2) | 0.0 (0.4) | -0.6 (0.6) |
+| T+1, open | +0.6 (0.1) | +1.6 (0.2) | -1.2 (0.5) | -5.1 (0.5) |
+| T+2, open | +0.6 (0.1) | +1.1 (0.2) | -0.7 (0.4) | -4.1 (0.7) |
+| T+3, open | +0.5 (0.1) | +1.6 (0.2) | -0.6 (0.5) | -3.5 (0.5) |
+| T+0 | +0.7 (0.1) | +1.2 (0.2) | -2.0 (0.5) | -6.2 (0.7) |
+
+With the hour fixed at 13:00, one day more or less changes nearly nothing. With release at the open, all three lags look alike. Only the volatility effect is somewhat larger under T+0.
+
+So the control is the unusual arm: a release in the middle of the day goes with more trading in it. This comparison was made **after** seeing the odd result, so it is exploratory, although the pattern is far outside its simulation error. It may depend on how the simulated traders time their orders, which is assumed.
+
+## 4. Across model families, populations and liquidity
+
+Effect of T+0 after 20 days of warm-up, 10 days observed, percent:
+
+| Variant | Depth | Volatility | Value traded |
+|---|---|---|---|
+| Reference | +0.6 ± 0.3 | -0.7 ± 2.3 | -4.9 ± 2.5 |
+| News with stochastic volatility | +0.5 ± 0.4 | -2.5 ± 2.3 | -6.8 ± 3.0 |
+| Attention | +0.7 ± 0.5 | -2.5 ± 2.2 | -7.2 ± 2.8 |
+| Strategy switching | +0.9 ± 0.5 | -1.7 ± 2.3 | -3.2 ± 3.9 |
+| Makers react to risk | +2.8 ± 3.4 | -2.9 ± 2.3 | -1.5 ± 1.2 |
+| Makers pay the exchange fee only | +0.6 ± 0.3 | -3.5 ± 2.0 | -7.5 ± 2.6 |
+| Stochastic volatility and reacting makers | +0.9 ± 2.0 | -3.2 ± 3.1 | -3.3 ± 1.2 |
+| Half the makers | +0.6 ± 0.4 | -2.8 ± 1.7 | -4.9 ± 3.4 |
+| No makers | +1.2 ± 0.8 | -3.2 ± 2.3 | -2.3 ± 1.4 |
+| Twice the trend followers | +0.5 ± 0.4 | -2.9 ± 2.1 | -6.4 ± 2.5 |
+| All nine trader types | +1.2 ± 0.7 | -1.5 ± 1.9 | -4.9 ± 2.1 |
+| Noise traders half as active | +1.0 ± 0.4 | -3.1 ± 2.1 | -8.2 ± 3.4 |
+| Noise traders twice as active | +0.4 ± 0.2 | -1.2 ± 2.2 | -1.2 ± 1.2 |
+
+Intervals are not corrected for the number of comparisons; read them together, not one by one.
+
+| Outcome | What holds everywhere | Range of estimates |
+|---|---|---|
+| Depth | never negative, never large | +0.4% to +2.8% |
+| Volatility | never positive, often not distinguishable from zero | -0.4% to -3.5% |
+| Value traded | never positive | -1.2% to -8.2% |
+| Spread | **no stable sign** | -2.5% to +1.8% |
+| Gini | **no stable sign**, always below 0.0001 | |
+
+<!-- fitted -->
+
+## Conclusion
+
+1. Withdrawn: "T+0 gives about 7% more depth", also as a statement about the model.
+2. In this model, settlement rules have small effects on liquidity once the market is running. The assumed behaviour of traders matters far more.
+3. A study of real settlement reforms should separate the hour of availability from the number of days. The Vietnamese reform of August 2022 changed the hour, not the day ([PRIMARY_RULES_VERIFICATION.md](PRIMARY_RULES_VERIFICATION.md)). The model does not say what happened there.
