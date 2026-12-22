@@ -36,7 +36,7 @@ export const POST = handle(async (req) => {
     }
     case "calibrate": {
       const f = join(store.REPO, "research/plans", basename(b.plan ?? "")); if (!b.plan || !existsSync(f)) fail(404, "no such calibration plan");
-      return startJob("calibrate", `Calibrate ${basename(f, ".json")}`, ["calibrate", f], null);
+      return startJob("calibrate", `Calibrate ${basename(f, ".json")}`, [store.readJson<{ schema?: string }>(f).schema?.endsWith("/2") ? "calibrate2" : "calibrate", f], null);
     }
     default: return fail(400, `unknown job kind "${b.kind}"`);
   }

@@ -20,11 +20,23 @@ export interface Calibration {
   verdict: { status: string; failed_moments_test: string[]; test_window_used_before: number; independent_test: boolean; scope: string };
   volume_volatility: { empirical_test: number; abm_mean: number; abm_90: [number, number]; definition: string } | null;
 }
+type Moments = Record<string, number>;
+export interface Assessment { joint_p: number; predictive: { p: number; p_single: Moments }; data_covariance: { p: number; statistic: number; critical_95: number }; observed: Moments; simulated_mean: Moments; simulated_90: Record<string, [number, number]>; untargeted: Record<string, { observed: number; simulated_mean: number; simulated_90: [number, number]; p: number }> }
+/** Protocol 2: several model variants on development data. */
+export interface Calibration2 {
+  schema: string; id: string; created_at: string; plan: { name: string; symbol: string; role: string; fit_window: [string, string]; check_windows: Record<string, [string, string]> }; dataset: { dataset_id: string; source: string }; n: Record<string, number>;
+  fits: Record<string, { description: string; objective: number; runs: number; stop_reason: string; parameters: { parameter: string; estimate: number; bounds: [number, number]; interval_90: [number, number]; identified: boolean; at_bound: boolean }[] }>; tests: Record<string, Record<string, Assessment>>;
+}
+/** research/model_status.json (written by hand, checked by a test) with the holdout registry. */
+export interface Validity {
+  model_version: string; selected_model: string; verdict: string; tone: "good" | "warn" | "crit"; scope: string; evidence: { text: string; file: string }[]; failed: string[]; permitted: string[]; unsupported: string[]; data: string[];
+  windows: { family: string; start: string; end: string; state: "spent" | "used for development" | "sealed"; purpose: string }[];
+}
 export type Win = "train" | "validation" | "test";
 export interface Effect { outcome: string; label: string; unit: string; role: "primary" | "secondary"; treatment: string; arm_index: number; cell: string; control_mean: number; treatment_mean: number; relative_pct: number | null; effect: number; sd: number; ci_low: number; ci_high: number; effect_size: number | null; p: number | null; p_adjusted: number | null; p_wilcoxon?: number | null; mde80?: number | null; n: number; adjustment: string }
 export interface Interaction { outcome: string; label: string; role: string; treatment: string; factor: string; low: string; high: string; effect_at_low: number; effect_at_high: number; effect: number; ci_low: number; ci_high: number; effect_size: number | null; p_adjusted: number | null; n: number }
 export interface Analysis { experiment_id: string; note: string; paired: boolean; control: string; treatments: string[]; runs_analysed: number; runs_excluded_accounting: number; methods: Record<string, string>; effects: Effect[]; interactions: Interaction[]; figures: string[] }
 export type Row = Record<string, string | number | null>;
 export interface ExperimentDetail { id: string; manifest: Manifest; spec: ExperimentSpec; status: Status | null; analysis: Analysis | null; analysisStale: boolean; metrics: Record<string, MetricDef>; runs: Row[]; groups: Row[]; files: { path: string; size: number }[]; package: { path: string; size: number }[] | null; zip: number | null }
-export interface AppState { engine: string; workspace: string; python: { ok: boolean; detail: string }; cores: number; experiments: ExperimentSummary[]; datasets: Dataset[]; calibrations: Calibration[]; jobs: Job[]; projects: { name: string; savedAt: string; note: string }[]; plans: string[] }
+export interface AppState { engine: string; workspace: string; python: { ok: boolean; detail: string }; cores: number; experiments: ExperimentSummary[]; datasets: Dataset[]; calibrations: Calibration[]; calibrations2: Calibration2[]; validity: Validity | null; jobs: Job[]; projects: { name: string; savedAt: string; note: string }[]; plans: string[] }
 export interface Project { name: string; savedAt: string; note: string; config: SimConfig; spec: ExperimentSpec }

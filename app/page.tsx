@@ -26,7 +26,8 @@ export default function Home() {
       <div className="cols">
         <Panel title="Validation status" actions={<Link href="/validation">Details</Link>}>
           <div className="stack">
-            {!cal.length && <Note tone="warn">No calibration has been run in this workspace. Model parameters are assumptions.</Note>}
+            {s?.validity && <Note tone={s.validity.tone}><b>{s.validity.verdict}.</b> {s.validity.scope}</Note>}
+            {!cal.length && !s?.validity && <Note tone="warn">No calibration has been run in this workspace. Model parameters are assumptions.</Note>}
             {cal.slice(0, 3).map((c) => <Note key={c.id} tone={c.verdict.status.startsWith("validated") ? "good" : "crit"}><b>{c.plan.symbol}: {c.verdict.status}.</b> {c.verdict.failed_moments_test.length} of {Object.keys(c.moments).length} moments fail on the test window; ranked {c.ranking.test.indexOf("ABM (calibrated)") + 1} of {c.ranking.test.length} models. {c.verdict.scope}</Note>)}
             <p className="muted">A calibration to an index says nothing about spreads, depth, single stocks or a settlement change.</p>
           </div></Panel>

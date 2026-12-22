@@ -1,0 +1,698 @@
+{
+ "schema": "polisim.study/1",
+ "study": "feasibility of a before/after design for the 2022 settlement change",
+ "data": "development data, daily, 2017-08-24 to 2026-12-22 (VNDIRECT, not redistributed)",
+ "event": "2022-08-29",
+ "public_since": "2022-06-29",
+ "tests": 48,
+ "rows": [
+  {
+   "unit": "VN-Index",
+   "outcome": "log value traded",
+   "days_each_side": 10,
+   "design": "before/after",
+   "change_at_reform": -0.07487512741491287,
+   "placebo_p": 0.6853239312472454,
+   "smallest_change_distinguishable_5pct": 0.3750163588354408,
+   "placebo_dates": 2268,
+   "other_events_inside_window": [
+    "HOSE odd lots"
+   ]
+  },
+  {
+   "unit": "VN-Index",
+   "outcome": "log value traded",
+   "days_each_side": 10,
+   "design": "jump with trend",
+   "change_at_reform": 0.10244461983470561,
+   "placebo_p": 0.5923314235345968,
+   "smallest_change_distinguishable_5pct": 0.42005751706578964,
+   "placebo_dates": 2268,
+   "other_events_inside_window": [
+    "HOSE odd lots"
+   ]
+  },
+  {
+   "unit": "VN-Index",
+   "outcome": "log value traded",
+   "days_each_side": 20,
+   "design": "before/after",
+   "change_at_reform": -0.20484148981415018,
+   "placebo_p": 0.33770937075599816,
+   "smallest_change_distinguishable_5pct": 0.4481784871603701,
+   "placebo_dates": 2208,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "VN-Index",
+   "outcome": "log value traded",
+   "days_each_side": 20,
+   "design": "jump with trend",
+   "change_at_reform": 0.07655111984947086,
+   "placebo_p": 0.7034857401539159,
+   "smallest_change_distinguishable_5pct": 0.4340485154866543,
+   "placebo_dates": 2208,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "VN-Index",
+   "outcome": "log value traded",
+   "days_each_side": 60,
+   "design": "before/after",
+   "change_at_reform": -0.12837236874658586,
+   "placebo_p": 0.7293042153377349,
+   "smallest_change_distinguishable_5pct": 0.5569434583339495,
+   "placebo_dates": 1968,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "VN-Index",
+   "outcome": "log value traded",
+   "days_each_side": 60,
+   "design": "jump with trend",
+   "change_at_reform": -0.15754027906642865,
+   "placebo_p": 0.5261554088369731,
+   "smallest_change_distinguishable_5pct": 0.5107337169317049,
+   "placebo_dates": 1968,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "VN-Index",
+   "outcome": "absolute return",
+   "days_each_side": 10,
+   "design": "before/after",
+   "change_at_reform": 0.0017342194355164159,
+   "placebo_p": 0.6051123843102688,
+   "smallest_change_distinguishable_5pct": 0.010240922157952356,
+   "placebo_dates": 2268,
+   "other_events_inside_window": [
+    "HOSE odd lots"
+   ]
+  },
+  {
+   "unit": "VN-Index",
+   "outcome": "absolute return",
+   "days_each_side": 10,
+   "design": "jump with trend",
+   "change_at_reform": 0.00038460486901267923,
+   "placebo_p": 0.9488761568973116,
+   "smallest_change_distinguishable_5pct": 0.017250855653839596,
+   "placebo_dates": 2268,
+   "other_events_inside_window": [
+    "HOSE odd lots"
+   ]
+  },
+  {
+   "unit": "VN-Index",
+   "outcome": "absolute return",
+   "days_each_side": 20,
+   "design": "before/after",
+   "change_at_reform": 0.0031860585350662616,
+   "placebo_p": 0.3472159348121322,
+   "smallest_change_distinguishable_5pct": 0.009396130979571614,
+   "placebo_dates": 2208,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "VN-Index",
+   "outcome": "absolute return",
+   "days_each_side": 20,
+   "design": "jump with trend",
+   "change_at_reform": 0.0013280030738448034,
+   "placebo_p": 0.7492077863286555,
+   "smallest_change_distinguishable_5pct": 0.013060793673247573,
+   "placebo_dates": 2208,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "VN-Index",
+   "outcome": "absolute return",
+   "days_each_side": 60,
+   "design": "before/after",
+   "change_at_reform": 0.005712218747108632,
+   "placebo_p": 0.09344845099035043,
+   "smallest_change_distinguishable_5pct": 0.0066383383382494455,
+   "placebo_dates": 1968,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "VN-Index",
+   "outcome": "absolute return",
+   "days_each_side": 60,
+   "design": "jump with trend",
+   "change_at_reform": 0.0063153492096468845,
+   "placebo_p": 0.18232605383443373,
+   "smallest_change_distinguishable_5pct": 0.011308213042841513,
+   "placebo_dates": 1968,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "VN-Index",
+   "outcome": "high-low range",
+   "days_each_side": 10,
+   "design": "before/after",
+   "change_at_reform": 0.0031802301777159696,
+   "placebo_p": 0.4416042309387395,
+   "smallest_change_distinguishable_5pct": 0.011045191032910694,
+   "placebo_dates": 2268,
+   "other_events_inside_window": [
+    "HOSE odd lots"
+   ]
+  },
+  {
+   "unit": "VN-Index",
+   "outcome": "high-low range",
+   "days_each_side": 10,
+   "design": "jump with trend",
+   "change_at_reform": 0.002570668526086386,
+   "placebo_p": 0.6460996033494931,
+   "smallest_change_distinguishable_5pct": 0.01732342981626571,
+   "placebo_dates": 2268,
+   "other_events_inside_window": [
+    "HOSE odd lots"
+   ]
+  },
+  {
+   "unit": "VN-Index",
+   "outcome": "high-low range",
+   "days_each_side": 20,
+   "design": "before/after",
+   "change_at_reform": 0.0034239000369490503,
+   "placebo_p": 0.41693073789044816,
+   "smallest_change_distinguishable_5pct": 0.010979354431123032,
+   "placebo_dates": 2208,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "VN-Index",
+   "outcome": "high-low range",
+   "days_each_side": 20,
+   "design": "jump with trend",
+   "change_at_reform": 0.002870994303721225,
+   "placebo_p": 0.5622453598913536,
+   "smallest_change_distinguishable_5pct": 0.013665967176732411,
+   "placebo_dates": 2208,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "VN-Index",
+   "outcome": "high-low range",
+   "days_each_side": 60,
+   "design": "before/after",
+   "change_at_reform": 0.009367548440422278,
+   "placebo_p": 0.03961401726764855,
+   "smallest_change_distinguishable_5pct": 0.008759657794700303,
+   "placebo_dates": 1968,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "VN-Index",
+   "outcome": "high-low range",
+   "days_each_side": 60,
+   "design": "jump with trend",
+   "change_at_reform": 0.005864367644938105,
+   "placebo_p": 0.27526663280853225,
+   "smallest_change_distinguishable_5pct": 0.011311974172260453,
+   "placebo_dates": 1968,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "VN-Index",
+   "outcome": "log illiquidity (Amihud)",
+   "days_each_side": 10,
+   "design": "before/after",
+   "change_at_reform": -0.08600049835746404,
+   "placebo_p": 0.8779197884530631,
+   "smallest_change_distinguishable_5pct": 1.1485115937340857,
+   "placebo_dates": 2268,
+   "other_events_inside_window": [
+    "HOSE odd lots"
+   ]
+  },
+  {
+   "unit": "VN-Index",
+   "outcome": "log illiquidity (Amihud)",
+   "days_each_side": 10,
+   "design": "jump with trend",
+   "change_at_reform": -0.8609252937984488,
+   "placebo_p": 0.40282062582635525,
+   "smallest_change_distinguishable_5pct": 2.057981454719942,
+   "placebo_dates": 2268,
+   "other_events_inside_window": [
+    "HOSE odd lots"
+   ]
+  },
+  {
+   "unit": "VN-Index",
+   "outcome": "log illiquidity (Amihud)",
+   "days_each_side": 20,
+   "design": "before/after",
+   "change_at_reform": 0.49614056980728805,
+   "placebo_p": 0.30058850158442735,
+   "smallest_change_distinguishable_5pct": 1.0316974377568888,
+   "placebo_dates": 2208,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "VN-Index",
+   "outcome": "log illiquidity (Amihud)",
+   "days_each_side": 20,
+   "design": "jump with trend",
+   "change_at_reform": -0.5050169334768639,
+   "placebo_p": 0.5178813942960616,
+   "smallest_change_distinguishable_5pct": 1.5206250821369667,
+   "placebo_dates": 2208,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "VN-Index",
+   "outcome": "log illiquidity (Amihud)",
+   "days_each_side": 60,
+   "design": "before/after",
+   "change_at_reform": 0.6767701222138527,
+   "placebo_p": 0.14728288471305231,
+   "smallest_change_distinguishable_5pct": 0.8575129622407355,
+   "placebo_dates": 1968,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "VN-Index",
+   "outcome": "log illiquidity (Amihud)",
+   "days_each_side": 60,
+   "design": "jump with trend",
+   "change_at_reform": 0.6377690740581098,
+   "placebo_p": 0.27425088877602843,
+   "smallest_change_distinguishable_5pct": 1.0900413430610227,
+   "placebo_dates": 1968,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "mean of 30 large stocks",
+   "outcome": "log value traded",
+   "days_each_side": 10,
+   "design": "before/after",
+   "change_at_reform": -0.057098098315815804,
+   "placebo_p": 0.7736679876706297,
+   "smallest_change_distinguishable_5pct": 0.3915309339263373,
+   "placebo_dates": 2270,
+   "other_events_inside_window": [
+    "HOSE odd lots"
+   ]
+  },
+  {
+   "unit": "mean of 30 large stocks",
+   "outcome": "log value traded",
+   "days_each_side": 10,
+   "design": "jump with trend",
+   "change_at_reform": 0.2183383249547325,
+   "placebo_p": 0.34478203434610305,
+   "smallest_change_distinguishable_5pct": 0.47354136230865623,
+   "placebo_dates": 2270,
+   "other_events_inside_window": [
+    "HOSE odd lots"
+   ]
+  },
+  {
+   "unit": "mean of 30 large stocks",
+   "outcome": "log value traded",
+   "days_each_side": 20,
+   "design": "before/after",
+   "change_at_reform": -0.17589419978192922,
+   "placebo_p": 0.42379014020805067,
+   "smallest_change_distinguishable_5pct": 0.4760574836871322,
+   "placebo_dates": 2210,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "mean of 30 large stocks",
+   "outcome": "log value traded",
+   "days_each_side": 20,
+   "design": "jump with trend",
+   "change_at_reform": 0.15156628874236847,
+   "placebo_p": 0.4929895974672094,
+   "smallest_change_distinguishable_5pct": 0.458526023729236,
+   "placebo_dates": 2210,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "mean of 30 large stocks",
+   "outcome": "log value traded",
+   "days_each_side": 60,
+   "design": "before/after",
+   "change_at_reform": -0.1301328673576876,
+   "placebo_p": 0.6423135464231354,
+   "smallest_change_distinguishable_5pct": 0.6404837264164817,
+   "placebo_dates": 1970,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "mean of 30 large stocks",
+   "outcome": "log value traded",
+   "days_each_side": 60,
+   "design": "jump with trend",
+   "change_at_reform": -0.02875206023502725,
+   "placebo_p": 0.9112125824454591,
+   "smallest_change_distinguishable_5pct": 0.5255812067842109,
+   "placebo_dates": 1970,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "mean of 30 large stocks",
+   "outcome": "absolute return",
+   "days_each_side": 10,
+   "design": "before/after",
+   "change_at_reform": 0.0021447491319315816,
+   "placebo_p": 0.5178335535006605,
+   "smallest_change_distinguishable_5pct": 0.010546770856290591,
+   "placebo_dates": 2270,
+   "other_events_inside_window": [
+    "HOSE odd lots"
+   ]
+  },
+  {
+   "unit": "mean of 30 large stocks",
+   "outcome": "absolute return",
+   "days_each_side": 10,
+   "design": "jump with trend",
+   "change_at_reform": 0.0017138070341415122,
+   "placebo_p": 0.7230295024218406,
+   "smallest_change_distinguishable_5pct": 0.0163024731185156,
+   "placebo_dates": 2270,
+   "other_events_inside_window": [
+    "HOSE odd lots"
+   ]
+  },
+  {
+   "unit": "mean of 30 large stocks",
+   "outcome": "absolute return",
+   "days_each_side": 20,
+   "design": "before/after",
+   "change_at_reform": 0.003163022908081521,
+   "placebo_p": 0.3781094527363184,
+   "smallest_change_distinguishable_5pct": 0.009975471428977629,
+   "placebo_dates": 2210,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "mean of 30 large stocks",
+   "outcome": "absolute return",
+   "days_each_side": 20,
+   "design": "jump with trend",
+   "change_at_reform": 0.0019255283651454273,
+   "placebo_p": 0.6472184531886025,
+   "smallest_change_distinguishable_5pct": 0.013465226551653503,
+   "placebo_dates": 2210,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "mean of 30 large stocks",
+   "outcome": "absolute return",
+   "days_each_side": 60,
+   "design": "before/after",
+   "change_at_reform": 0.00596143769193698,
+   "placebo_p": 0.15880263825469304,
+   "smallest_change_distinguishable_5pct": 0.008160616318795456,
+   "placebo_dates": 1970,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "mean of 30 large stocks",
+   "outcome": "absolute return",
+   "days_each_side": 60,
+   "design": "jump with trend",
+   "change_at_reform": 0.006275859124994704,
+   "placebo_p": 0.20345002536783358,
+   "smallest_change_distinguishable_5pct": 0.011881784693421734,
+   "placebo_dates": 1970,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "mean of 30 large stocks",
+   "outcome": "high-low range",
+   "days_each_side": 10,
+   "design": "before/after",
+   "change_at_reform": 0.003714853604435426,
+   "placebo_p": 0.46455306032584764,
+   "smallest_change_distinguishable_5pct": 0.012480586940276176,
+   "placebo_dates": 2270,
+   "other_events_inside_window": [
+    "HOSE odd lots"
+   ]
+  },
+  {
+   "unit": "mean of 30 large stocks",
+   "outcome": "high-low range",
+   "days_each_side": 10,
+   "design": "jump with trend",
+   "change_at_reform": 0.0029733814715192453,
+   "placebo_p": 0.5979744605900484,
+   "smallest_change_distinguishable_5pct": 0.018416488131535076,
+   "placebo_dates": 2270,
+   "other_events_inside_window": [
+    "HOSE odd lots"
+   ]
+  },
+  {
+   "unit": "mean of 30 large stocks",
+   "outcome": "high-low range",
+   "days_each_side": 20,
+   "design": "before/after",
+   "change_at_reform": 0.003358018167689148,
+   "placebo_p": 0.4947987336047038,
+   "smallest_change_distinguishable_5pct": 0.01236343122305183,
+   "placebo_dates": 2210,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "mean of 30 large stocks",
+   "outcome": "high-low range",
+   "days_each_side": 20,
+   "design": "jump with trend",
+   "change_at_reform": 0.004076466399613422,
+   "placebo_p": 0.4730890999547716,
+   "smallest_change_distinguishable_5pct": 0.015857507707851045,
+   "placebo_dates": 2210,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "mean of 30 large stocks",
+   "outcome": "high-low range",
+   "days_each_side": 60,
+   "design": "before/after",
+   "change_at_reform": 0.0108803679069811,
+   "placebo_p": 0.0837138508371385,
+   "smallest_change_distinguishable_5pct": 0.012288256068590343,
+   "placebo_dates": 1970,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "mean of 30 large stocks",
+   "outcome": "high-low range",
+   "days_each_side": 60,
+   "design": "jump with trend",
+   "change_at_reform": 0.006201167206835443,
+   "placebo_p": 0.3181126331811263,
+   "smallest_change_distinguishable_5pct": 0.014562082839668077,
+   "placebo_dates": 1970,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "mean of 30 large stocks",
+   "outcome": "log illiquidity (Amihud)",
+   "days_each_side": 10,
+   "design": "before/after",
+   "change_at_reform": 0.19323033323305694,
+   "placebo_p": 0.5134302069572876,
+   "smallest_change_distinguishable_5pct": 0.6316278706411705,
+   "placebo_dates": 2270,
+   "other_events_inside_window": [
+    "HOSE odd lots"
+   ]
+  },
+  {
+   "unit": "mean of 30 large stocks",
+   "outcome": "log illiquidity (Amihud)",
+   "days_each_side": 10,
+   "design": "jump with trend",
+   "change_at_reform": -0.16207792141124722,
+   "placebo_p": 0.6966094231616028,
+   "smallest_change_distinguishable_5pct": 0.8861844508218564,
+   "placebo_dates": 2270,
+   "other_events_inside_window": [
+    "HOSE odd lots"
+   ]
+  },
+  {
+   "unit": "mean of 30 large stocks",
+   "outcome": "log illiquidity (Amihud)",
+   "days_each_side": 20,
+   "design": "before/after",
+   "change_at_reform": 0.39116171077540685,
+   "placebo_p": 0.182722749886929,
+   "smallest_change_distinguishable_5pct": 0.6481603039954752,
+   "placebo_dates": 2210,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "mean of 30 large stocks",
+   "outcome": "log illiquidity (Amihud)",
+   "days_each_side": 20,
+   "design": "jump with trend",
+   "change_at_reform": -0.04344119243218625,
+   "placebo_p": 0.8977838082315694,
+   "smallest_change_distinguishable_5pct": 0.8077815551009602,
+   "placebo_dates": 2210,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "mean of 30 large stocks",
+   "outcome": "log illiquidity (Amihud)",
+   "days_each_side": 60,
+   "design": "before/after",
+   "change_at_reform": 0.42451039821100167,
+   "placebo_p": 0.16235413495687467,
+   "smallest_change_distinguishable_5pct": 0.6416342658503024,
+   "placebo_dates": 1970,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  },
+  {
+   "unit": "mean of 30 large stocks",
+   "outcome": "log illiquidity (Amihud)",
+   "days_each_side": 60,
+   "design": "jump with trend",
+   "change_at_reform": 0.37559916049428904,
+   "placebo_p": 0.3115169964485033,
+   "smallest_change_distinguishable_5pct": 0.7314647269567033,
+   "placebo_dates": 1970,
+   "other_events_inside_window": [
+    "HOSE odd lots",
+    "Decree 65 on corporate bonds",
+    "policy rate +1 point"
+   ]
+  }
+ ]
+}
