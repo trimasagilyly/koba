@@ -73,7 +73,7 @@ function Page() {
       <Panel title="Built-in sources"><div className="stack">
         <Download />
         <div><Action disabled={have("sp500")} run={() => submitJob({ kind: "provider", provider: "arch-index", symbol: "sp500" })}>S&amp;P 500 daily, 1999 to 2018</Action><p className="muted small">Real index history shipped with the open-source arch package. Not Vietnamese.</p></div>
-        <div><Action disabled={have("legacy")} run={() => submitJob({ kind: "provider", provider: "legacy-snapshot" })}>Original PoliSim stock file</Action><p className="muted small">Undated, of unknown origin and internally inconsistent. Kept to show why it is not used.</p></div></div></Panel></div>}
+        <div><Action disabled={have("synthetic-snapshot")} run={() => submitJob({ kind: "provider", provider: "synthetic-snapshot" })}>Synthetic example with faults</Action><p className="muted small">Invented companies, not market data. Faults are planted so you can see what the checks report.</p></div></div></Panel></div>}
       right={id && s?.datasets.some((d) => d.dataset_id === id) ? <Detail key={id} id={id} /> : <Panel title="No dataset selected"><p className="empty">Vietnamese prices are not included, because no source with a clear licence was found. Import your own licensed file, or download a local copy from the broker service on the left and check its terms.</p></Panel>} /></>;
 }
 /** Broker chart service: real Vietnamese history with unverified terms, so it is fetched only on request and never bundled. */

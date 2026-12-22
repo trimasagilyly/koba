@@ -3,7 +3,7 @@
 A window belongs to a FAMILY (an index or security) and a MARKET, never to a dataset id. Renaming a file, importing it again, using another
 provider, or shifting the dates by a few days therefore changes nothing: any overlap with an earlier use makes a window dependent.
 
-Files (committed): windows.json (families, sealed windows), ledger.jsonl (append-only, hash-chained), fingerprints.json (short hashes of used
+Files (committed): windows.json (families, sealed windows), ledger.jsonl (append-only, hash-chained), fingerprints.json (one-digit hashes of used
 daily returns, to recognise a used series under another name).
 
 What this cannot do: it cannot stop someone who edits the files or reads the raw data with another program. It makes such an act visible in
@@ -62,9 +62,13 @@ def record(event: str, family: str, start, end, purpose: str, at: str | None = N
 
 # ------------------------------------------------------------------ fingerprints
 def _marks(close: pd.Series) -> dict[str, str]:
-    """date -> 6 hex digits of sha256(date, return in basis points). Not reversible to prices; robust to rescaling."""
+    """date -> ONE hex digit of sha256(date, return in basis points). Robust to rescaling.
+
+    Four bits leave about 90 possible returns for each day, so the public file does not disclose the source's data, while a match over
+    many days is still decisive. A longer hash would be reversible by trying every return.
+    """
     r = np.log(close.astype(float)).diff().dropna()
-    return {str(d)[:10]: hashlib.sha256(f"{str(d)[:10]}|{round(v * 1e4)}".encode()).hexdigest()[:6] for d, v in r.items()}
+    return {str(d)[:10]: hashlib.sha256(f"{str(d)[:10]}|{round(v * 1e4)}".encode()).hexdigest()[0] for d, v in r.items()}
 
 
 def fingerprints() -> dict:

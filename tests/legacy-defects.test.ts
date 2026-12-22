@@ -62,8 +62,8 @@ test("E: 1H, 1D and 1W all span ~5 simulated days", () => {
   for (const k of ["1H", "1D", "1W"] as const) assert.equal(TICK_LIMITS[k] / TICKS_PER_SIM_DAY[k], 5);
 });
 
-test("F: bundled dataset issues", () => {
-  const all = Object.values(JSON.parse(readFileSync(new URL("../data/sample/legacy_stocks.json", import.meta.url), "utf8"))) as Record<string, unknown>[];
+test("F: dataset issues of the original file, planted in its synthetic replacement", () => {
+  const all = Object.values(JSON.parse(readFileSync(new URL("../data/sample/synthetic_securities.json", import.meta.url), "utf8"))) as Record<string, unknown>[];
   assert.equal(all.length, 608);
   assert.ok(all.every((s) => s.exchange === "HOSE" && s.sector === "Unknown"));
   assert.equal(SIM_STOCKS.filter((s) => s.priceHistory?.length).length, 12);

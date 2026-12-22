@@ -128,3 +128,32 @@ def test_fit_recovers_a_known_parameter_and_reports_simulation_error(monkeypatch
     sd, other = f["parameters"]
     assert abs(sd["estimate"] / 0.012 - 1) < 0.12 and sd["identified"] and not other["identified"]
     assert len(f["confirmation"]["candidates"]) <= 4 and all(c["mc_se"] > 0 for c in f["confirmation"]["candidates"]) and f["runs"] <= 800 + 4 * 12
+
+
+# ---------------------------------------------------------------- backup
+def test_backup_restores_exactly_and_refuses_damage_and_overwriting(tmp_path, monkeypatch):
+    import zipfile
+    from polisim_research import backup, paths
+
+    home = tmp_path / "không gian"; monkeypatch.setattr(paths, "HOME", home)
+    for n, b in {"projects/dự án.json": b'{"a":1}', "datasets/x/data.parquet": bytes(range(256)), "cache/runs/zz.npz": b"skip"}.items():
+        (home / n).parent.mkdir(parents=True, exist_ok=True); (home / n).write_bytes(b)
+    f = tmp_path / "b.zip"
+    assert backup.backup(str(f))["files"] == 2
+    with pytest.raises(SystemExit, match="not empty"):
+        backup.restore(str(f))
+    new = tmp_path / "new"; backup.restore(str(f), str(new))
+    assert {p.relative_to(new).as_posix(): p.read_bytes() for p in new.rglob("*") if p.is_file()} == {"projects/dự án.json": b'{"a":1}', "datasets/x/data.parquet": bytes(range(256))}
+    with zipfile.ZipFile(f) as z:
+        items = {n: z.read(n) for n in z.namelist()}
+    for name, change in {"damaged": {"datasets/x/data.parquet": b"other"}, "extra": {"../evil.txt": b"x"}}.items():
+        g = tmp_path / f"{name}.zip"
+        with zipfile.ZipFile(g, "w") as z:
+            for n, b in {**items, **change}.items():
+                z.writestr(n, b)
+        with pytest.raises(SystemExit, match="Nothing was restored"):
+            backup.restore(str(g), str(tmp_path / name))
+        assert not (tmp_path / name).exists()
+    (home / "experiments/e").mkdir(parents=True); (home / "experiments/e/status.json").write_text('{"state":"running"}')
+    with pytest.raises(SystemExit, match="running"):
+        backup.backup(str(tmp_path / "c.zip"))

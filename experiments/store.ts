@@ -1,13 +1,14 @@
 /** On-disk experiment registry. Every write is atomic (temp file + rename), so a crash never leaves a half-written run. */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { RunResult } from "../core/sim.ts";
 import type { SimConfig } from "../core/config.ts";
 import { METRICS } from "../core/metricDefs.ts";
 import type { ExperimentSpec, Plan } from "./design.ts";
+import { replaceFile } from "./platform.ts";
 
 /** The interface sets POLISIM_REPO because bundlers rewrite import.meta.url. */
 export const REPO = process.env.POLISIM_REPO ?? resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -15,7 +16,7 @@ export const home = () => resolve(process.env.POLISIM_HOME ?? join(REPO, "worksp
 export const experimentsDir = () => join(home(), "experiments");
 export const expDir = (id: string) => { if (!/^[a-z0-9-]+$/.test(id)) throw new Error(`invalid experiment id "${id}"`); return join(experimentsDir(), id); };
 
-export function writeAtomic(path: string, data: string) { mkdirSync(dirname(path), { recursive: true }); const t = `${path}.${process.pid}.tmp`; writeFileSync(t, data); renameSync(t, path); }
+export function writeAtomic(path: string, data: string) { mkdirSync(dirname(path), { recursive: true }); const t = `${path}.${process.pid}.tmp`; writeFileSync(t, data); replaceFile(t, path); }
 export const writeJson = (p: string, v: unknown) => writeAtomic(p, JSON.stringify(v, null, 1));
 export const readJson = <T>(p: string): T => JSON.parse(readFileSync(p, "utf8")) as T;
 export const fileSha256 = (p: string) => createHash("sha256").update(readFileSync(p)).digest("hex");

@@ -12,7 +12,7 @@ import { computeVNIndex } from "./utils/computeVNIndex.ts";
 import { TICKS_PER_SIM_DAY } from "./constants/simulation.ts";
 
 export function loadLegacyStocks() {
-  initStockData(JSON.parse(readFileSync(new URL("../../data/sample/legacy_stocks.json", import.meta.url), "utf8")));
+  initStockData(JSON.parse(readFileSync(new URL("../../data/sample/synthetic_securities.json", import.meta.url), "utf8")));
 }
 
 /** Small PRNG used to replace Math.random so legacy runs can be compared. */

@@ -12,6 +12,7 @@ import { ENGINE_VERSION } from "../core/version.ts";
 import { BENCHMARKS } from "../experiments/benchmark-study.ts";
 import { buildPlan, type ExperimentSpec } from "../experiments/design.ts";
 import { defaultWorkers, runExperiment, runPool, verifyExperiment } from "../experiments/run.ts";
+import { pythonBin, pythonEnv } from "../experiments/platform.ts";
 import * as store from "../experiments/store.ts";
 
 const HELP = `PoliSim ${ENGINE_VERSION} - headless research CLI
@@ -30,6 +31,8 @@ const HELP = `PoliSim ${ENGINE_VERSION} - headless research CLI
   verify    <experiment-id> [--sample n]    independently re-run and compare every result hash
   analyze   <experiment-id>                 statistical analysis (Python)
   export    <experiment-id>                 build a replication package (Python)
+  backup    [file.zip]                      copy the workspace into one checked ZIP file (Python)
+  restore   <file.zip> [--to folder]        check a backup and unpack it into an empty folder (Python)
   batch     <configs.ndjson>                run many configurations, NDJSON to stdout
   data ...                                  dataset import and validation (Python)
   calibrate2 <plan.json> [--only MODEL]      calibration protocol 2: compare model variants on development data (Python)
@@ -40,15 +43,14 @@ const HELP = `PoliSim ${ENGINE_VERSION} - headless research CLI
 Benchmarks: ${Object.keys(BENCHMARKS).join(", ")}
 Workspace:  ${store.home()} (override with POLISIM_HOME)`;
 
-const { values: v, positionals: pos } = parseArgs({ args: process.argv.slice(2).filter((_, i, a) => !["data", "calibrate2", "registry"].includes(a[0]) || i === 0), allowPositionals: true, options: { set: { type: "string", multiple: true }, seed: { type: "string" }, out: { type: "string" }, log: { type: "string" }, workers: { type: "string" }, replications: { type: "string" }, sample: { type: "string" }, json: { type: "boolean" }, help: { type: "boolean", short: "h" } } });
+const { values: v, positionals: pos } = parseArgs({ args: process.argv.slice(2).filter((_, i, a) => !["data", "calibrate2", "registry", "backup", "restore"].includes(a[0]) || i === 0), allowPositionals: true, options: { set: { type: "string", multiple: true }, seed: { type: "string" }, out: { type: "string" }, log: { type: "string" }, workers: { type: "string" }, replications: { type: "string" }, sample: { type: "string" }, json: { type: "boolean" }, help: { type: "boolean", short: "h" } } });
 const [cmd, arg] = pos;
 const need = (x: string | undefined, what: string) => { if (!x) throw new Error(`missing argument: ${what}`); return x; };
 const int = (x: string | undefined, name: string) => { if (x === undefined) return undefined; const n = Number(x); if (!Number.isInteger(n) || n < 0) throw new Error(`--${name} must be a non-negative integer`); return n; };
 const overrides = () => Object.fromEntries((v.set ?? []).map((s) => { const i = s.indexOf("="); if (i < 1) throw new Error(`--set expects path=value, got "${s}"`); const raw = s.slice(i + 1); try { return [s.slice(0, i), JSON.parse(raw)]; } catch { return [s.slice(0, i), raw]; } }));
 const loadConfig = (x: string): SimConfig => { const c = withOverrides(existsSync(x) ? store.readJson<SimConfig>(x) : preset(x), overrides()); const seed = int(v.seed, "seed"); if (seed !== undefined) c.seed = seed; return c; };
 const loadExperiment = (x: string): ExperimentSpec => { const s = structuredClone(BENCHMARKS[x] ?? (existsSync(x) ? store.readJson<ExperimentSpec>(x) : existsSync(store.expDir(x)) ? store.loadSpec(x) : (() => { throw new Error(`no such experiment file, id or benchmark: ${x}`); })())); const r = int(v.replications, "replications"); if (r !== undefined) s.replications = r; return s; };
-export const pythonBin = () => process.env.POLISIM_PYTHON ?? (existsSync(join(store.REPO, ".venv/bin/python")) ? join(store.REPO, ".venv/bin/python") : "python3");
-const python = (...a: string[]) => { const r = spawnSync(pythonBin(), ["-m", "polisim_research", ...a], { stdio: "inherit", env: { ...process.env, PYTHONPATH: join(store.REPO, "research"), POLISIM_HOME: store.home() } }); if (r.error) throw new Error(`could not start Python (${r.error.message}). See OWNER_HANDOFF.md, "Install".`); process.exitCode = r.status ?? 1; };
+const python = (...a: string[]) => { const r = spawnSync(pythonBin(store.REPO), ["-m", "polisim_research", ...a], { stdio: "inherit", env: pythonEnv(store.REPO, store.home()) }); if (r.error) throw new Error(`could not start Python (${r.error.message}). See OWNER_HANDOFF.md, "Install".`); process.exitCode = r.status ?? 1; };
 const dur = (ms: number) => (ms < 60000 ? `${(ms / 1000).toFixed(1)}s` : `${Math.floor(ms / 60000)}m${Math.round((ms % 60000) / 1000)}s`);
 
 async function main() {
@@ -101,7 +103,7 @@ async function main() {
     case "cancel": { const id = need(arg, "experiment id"); if (store.readStatus(id)?.state !== "running") throw new Error("not running"); store.writeAtomic(join(store.expDir(id), "cancel"), ""); console.log("cancellation requested"); return; }
     case "verify": { const r = await verifyExperiment(need(arg, "experiment id"), int(v.sample, "sample") || Infinity); console.log(JSON.stringify(r, null, 2)); if (r.mismatches.length || r.missing.length || !r.specMatches) process.exitCode = 1; return; }
     case "analyze": case "export": case "calibrate": case "freeze": case "evaluate": return python(cmd, need(arg, "experiment id or file"));
-    case "calibrate2": case "registry": case "data": return python(...process.argv.slice(2));
+    case "calibrate2": case "registry": case "data": case "backup": case "restore": return python(...process.argv.slice(2));
     default: throw new Error(`unknown command "${cmd}"; try: node cli/polisim.ts help`);
   }
 }

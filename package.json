@@ -9,9 +9,12 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.ts",
-    "test:py": ".venv/bin/python -m pytest -q research/tests",
+    "test:py": "node cli/app.ts pytest",
     "test:ui": "node tests/ui/smoke.ts",
-    "sim": "node cli/polisim.ts"
+    "sim": "node cli/polisim.ts",
+    "setup": "node cli/app.ts setup",
+    "app": "node cli/app.ts start",
+    "doctor": "node cli/app.ts doctor"
   },
   "dependencies": {
     "@fontsource-variable/ibm-plex-sans": "^5.3.1",

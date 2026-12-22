@@ -2,6 +2,7 @@ import { execFile, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { NextResponse } from "next/server";
+import { pythonBin, pythonEnv } from "../../experiments/platform.ts";
 import * as store from "../../experiments/store.ts";
 import type { Job } from "./types.ts";
 
@@ -25,7 +26,7 @@ export function handle<C>(fn: (req: Request, ctx: C) => Promise<unknown> | unkno
   };
 }
 
-const PY = process.env.POLISIM_PYTHON ?? (existsSync(join(store.REPO, ".venv/bin/python")) ? join(store.REPO, ".venv/bin/python") : "python3");
+const PY = pythonBin(store.REPO);
 let pyState: { ok: boolean; detail: string } | null = null, checking = false;
 /** Checked in the background: importing the scientific packages takes a moment and must not hold up the page. */
 export function pythonState() {
@@ -36,7 +37,7 @@ export function pythonState() {
   return pyState ?? { ok: true, detail: "Checking Python" };
 }
 /** Short synchronous research commands that print JSON. */
-export const python = (args: string[]) => new Promise<unknown>((res, rej) => execFile(PY, ["-m", "polisim_research", ...args], { env: { ...process.env, PYTHONPATH: join(store.REPO, "research"), POLISIM_HOME: store.home() }, maxBuffer: 1 << 28, timeout: 120_000 }, (e, out, err) => {
+export const python = (args: string[]) => new Promise<unknown>((res, rej) => execFile(PY, ["-m", "polisim_research", ...args], { env: pythonEnv(store.REPO, store.home()), windowsHide: true, maxBuffer: 1 << 28, timeout: 120_000 }, (e, out, err) => {
   if (e) return rej(new HttpError(400, err.trim().split("\n").pop()?.replace(/^error: /, "") || e.message));
   try { res(JSON.parse(out)); } catch { res({ text: out }); }
 }));
@@ -48,7 +49,7 @@ export function readJob(id: string): Job | null {
 export const listJobs = () => (existsSync(dir("jobs")) ? readdirSync(dir("jobs")).filter((f) => f.endsWith(".json")).map((f) => readJob(f.slice(0, -5))).filter((j) => j !== null).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 40) : []);
 export const jobLog = (id: string) => { try { return readFileSync(dir("jobs", `${id}.log`), "utf8").slice(-20000); } catch { return ""; } };
 
-const HEAVY = ["run", "verify", "calibrate"];
+const HEAVY = ["run", "verify", "calibrate", "calibrate2"];
 export function startJob(kind: string, title: string, argv: string[], target: string | null): Job {
   const busy = HEAVY.includes(kind) && listJobs().find((j) => HEAVY.includes(j.kind) && (j.state === "running" || j.state === "queued"));
   if (busy) fail(409, `"${busy.title}" is still running. Simulations use all processor cores, so they run one at a time.`);
@@ -56,6 +57,6 @@ export function startJob(kind: string, title: string, argv: string[], target: st
   mkdirSync(dir("jobs"), { recursive: true });
   const job: Job = { id, kind, title, argv, target, log, state: "queued", createdAt: new Date().toISOString() };
   store.writeJson(file, job);
-  spawn(process.execPath, [join(store.REPO, "cli/job.ts"), file], { detached: true, stdio: "ignore", env: { ...process.env, POLISIM_REPO: store.REPO, POLISIM_PYTHON: PY } }).unref();
+  spawn(process.execPath, [join(store.REPO, "cli/job.ts"), file], { detached: true, windowsHide: true, stdio: "ignore", env: { ...process.env, POLISIM_REPO: store.REPO, POLISIM_PYTHON: PY } }).unref();
   return job;
 }

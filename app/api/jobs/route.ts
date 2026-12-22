@@ -22,7 +22,7 @@ export const POST = handle(async (req) => {
       if (!isId(id) || !existsSync(store.expDir(id))) fail(404, `no experiment ${id}`);
       return startJob(b.kind, `${{ analyze: "Analyse", export: "Export", verify: "Verify" }[b.kind]} ${store.loadSpec(id).title}`, [b.kind, id, ...(b.kind === "verify" && Number.isInteger(b.sample) ? ["--sample", String(b.sample)] : [])], id);
     case "provider":
-      if (b.provider === "legacy-snapshot") return startJob("provider", "Import the original PoliSim snapshot", ["data", "provider", "legacy-snapshot"], null);
+      if (b.provider === "synthetic-snapshot") return startJob("provider", "Import the synthetic example", ["data", "provider", "synthetic-snapshot"], null);
       if (b.provider === "arch-index" && ["sp500", "nasdaq"].includes(b.symbol ?? "")) return startJob("provider", `Import ${b.symbol} daily index`, ["data", "provider", "arch-index", `--symbol=${b.symbol}`], null);
       if (b.provider === "vndirect-daily" && /^[A-Z0-9]{2,12}$/.test(b.symbol ?? "")) return startJob("provider", `Download ${b.symbol} daily history`, ["data", "provider", "vndirect-daily", `--symbol=${b.symbol}`], null);
       return fail(400, "unknown provider");

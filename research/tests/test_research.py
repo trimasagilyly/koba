@@ -73,12 +73,12 @@ def test_fundamentals_look_ahead_and_staleness():
     assert {"look_ahead", "stale_fundamentals"} <= set(checks(f, "fundamentals"))
 
 
-def test_legacy_snapshot_reproduces_audit(home):
+def test_synthetic_snapshot_reproduces_the_audited_defects(home):
     from polisim_research import data
 
-    m = data.ingest(data.PROVIDERS["legacy-snapshot"].fetch())
+    m = data.ingest(data.PROVIDERS["synthetic-snapshot"].fetch())
     q = {f["id"]: f for f in json.loads((home / "datasets" / m["dataset_id"] / "quality.json").read_text())}
-    assert m["rows"] == 608 and q["exchange_uniform"]["count"] == 608 and q["undated_history"]["count"] == 379 and "market_cap_inconsistent" in q
+    assert m["rows"] == 608 and q["exchange_uniform"]["count"] == 608 and q["undated_history"]["count"] == 325 and "market_cap_inconsistent" in q
     with pytest.raises(SystemExit, match="cannot be marked"):
         data.attest(m["dataset_id"], "me", "x")
 

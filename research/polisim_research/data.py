@@ -95,17 +95,35 @@ class PackagedIndexProvider(DataProvider):
 
 
 class LegacySnapshotProvider(DataProvider):
-    """The stock file bundled with the original PoliSim. Undated and of unknown origin."""
+    """The stock file of the original PoliSim: undated, of unknown origin, therefore no longer distributed. Reads a private copy if there is one."""
 
     id = "legacy-snapshot"
+    name = "legacy-vn-snapshot"
+    provenance = Provenance(source="data/sample/legacy_stocks.json from the original PoliSim repository; upstream source not recorded (code refers to vnstock)", license="unknown", currency="VND", market_cap_unit=1e9, adjustment="unknown", notes="Market-cap unit of 1 billion VND is inferred from the majority of records, not documented.")
+
+    def path(self) -> Path:
+        return paths.HOME / "private" / "legacy_stocks.json"
 
     def fetch(self) -> RawDataset:
-        p = paths.REPO / "data/sample/legacy_stocks.json"
+        p = self.path()
+        if not p.exists():
+            raise SystemExit(f"error: {p} does not exist. The file is not distributed because its origin and licence are unknown; use the provider synthetic-snapshot.")
         rows = list(paths.read_json(p).values())
         hist = [r for r in rows if r.get("priceHistory")]
         df = pd.DataFrame([{ "symbol": r["symbol"], "name": r["name"], "exchange": r["exchange"], "sector": None if r["sector"] == "Unknown" else r["sector"], "price": r["initialPrice"], "shares_outstanding": r.get("sharesOutstanding"), "market_cap": r["marketCap"], "pe": r.get("pe"), "pb": r.get("pb"), "eps": r.get("eps"), "beta": r["beta"]} for r in rows])
         extra = [finding("undated_history", "error", len(hist), "Price histories carry no dates. They cannot be aligned, checked for corporate actions or used as empirical time series.", [r["symbol"] for r in hist[:5]])]
-        return RawDataset("legacy-vn-snapshot", "securities", df, Provenance(source="data/sample/legacy_stocks.json from the original PoliSim repository; upstream source not recorded (code refers to vnstock)", license="unknown", currency="VND", market_cap_unit=1e9, adjustment="unknown", notes="Market-cap unit of 1 billion VND is inferred from the majority of records, not documented."), p, extra)
+        return RawDataset(self.name, "securities", df, self.provenance, p, extra)
+
+
+class SyntheticSnapshotProvider(LegacySnapshotProvider):
+    """Invented companies with the same planted defects, made by scripts/synthetic-securities.ts."""
+
+    id = "synthetic-snapshot"
+    name = "synthetic-snapshot"
+    provenance = Provenance(source="SYNTHETIC: scripts/synthetic-securities.ts, seed 20261222. Invented companies, no market data", license="Original work of this project", currency="VND", market_cap_unit=1e9, adjustment="not applicable", notes="Synthetic test data with planted defects. Never use it as empirical evidence.")
+
+    def path(self) -> Path:
+        return paths.REPO / "data/sample/synthetic_securities.json"
 
 
 class VndirectProvider(DataProvider):
@@ -218,7 +236,7 @@ class YahooIndexProvider(DataProvider):
         return _slice("sp500-yahoo", df, start, to, sealed_for, Provenance(source=f"Yahoo Finance chart service, ^GSPC, {start} to {to}", license="Personal use only (Yahoo terms); do not redistribute", currency="USD", adjustment="index level; no adjustment", notes="United States index. Says nothing about Vietnamese equities."))
 
 
-PROVIDERS = {p.id: p for p in (FileProvider(), PackagedIndexProvider(), VndirectProvider(), CafefIndexProvider(), YahooIndexProvider(), LegacySnapshotProvider())}
+PROVIDERS = {p.id: p for p in (FileProvider(), PackagedIndexProvider(), VndirectProvider(), CafefIndexProvider(), YahooIndexProvider(), LegacySnapshotProvider(), SyntheticSnapshotProvider())}
 
 
 # ---------------------------------------------------------------- validation

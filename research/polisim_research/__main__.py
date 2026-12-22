@@ -22,6 +22,8 @@ def main():
     q = sub.add_parser("calibrate2", help="calibration protocol version 2, development data"); q.add_argument("plan"); q.add_argument("--only", action="append", metavar="MODEL")
     sub.add_parser("freeze", help="fix an evaluation protocol before opening a sealed window").add_argument("protocol")
     sub.add_parser("evaluate", help="open a sealed window once, for a frozen protocol").add_argument("protocol")
+    sub.add_parser("backup").add_argument("target", nargs="?")
+    q = sub.add_parser("restore"); q.add_argument("source"); q.add_argument("--to")
     q = sub.add_parser("registry", help="which windows have been used"); q.add_argument("--check", nargs=3, metavar=("FAMILY", "START", "END"))
     d = sub.add_parser("data").add_subparsers(dest="data", required=True)
     i = d.add_parser("import", help="import a CSV or Parquet file")
@@ -56,6 +58,14 @@ def main():
         from .calibrate2 import run_plan
 
         print(run_plan(a.plan, a.only, lambda x: print(x, flush=True))["id"])
+    elif a.cmd == "backup":
+        from .backup import backup
+
+        show(backup(a.target))
+    elif a.cmd == "restore":
+        from .backup import restore
+
+        show(restore(a.source, a.to))
     elif a.cmd == "freeze":
         from .registry import freeze
 
@@ -120,7 +130,7 @@ def main():
 try:
     main()
 except ModuleNotFoundError as e:
-    print(f"error: Python package {e.name!r} is not installed. Run: python3 -m venv .venv && .venv/bin/pip install -r research/requirements.txt", file=sys.stderr)
+    print(f"error: Python package {e.name!r} is not installed. Run: node cli/app.ts setup", file=sys.stderr)
     sys.exit(1)
 except (ValueError, OSError) as e:
     print(f"error: {e}", file=sys.stderr)
