@@ -1,0 +1,136 @@
+{
+ "ohlcv": {
+  "required": [
+   "symbol",
+   "date",
+   "open",
+   "high",
+   "low",
+   "close",
+   "volume"
+  ],
+  "optional": [
+   "adj_close",
+   "exchange"
+  ],
+  "key": [
+   "symbol",
+   "date"
+  ]
+ },
+ "index": {
+  "required": [
+   "symbol",
+   "date",
+   "close"
+  ],
+  "optional": [
+   "open",
+   "high",
+   "low",
+   "volume",
+   "adj_close"
+  ],
+  "key": [
+   "symbol",
+   "date"
+  ]
+ },
+ "securities": {
+  "required": [
+   "symbol",
+   "exchange"
+  ],
+  "optional": [
+   "name",
+   "sector",
+   "price",
+   "shares_outstanding",
+   "market_cap",
+   "pe",
+   "pb",
+   "eps",
+   "beta",
+   "listed_date",
+   "delisted_date"
+  ],
+  "key": [
+   "symbol"
+  ]
+ },
+ "fundamentals": {
+  "required": [
+   "symbol",
+   "period_end",
+   "published_at",
+   "item",
+   "value"
+  ],
+  "optional": [],
+  "key": [
+   "symbol",
+   "period_end",
+   "item",
+   "published_at"
+  ]
+ },
+ "corporate_actions": {
+  "required": [
+   "symbol",
+   "ex_date",
+   "action",
+   "ratio"
+  ],
+  "optional": [
+   "cash"
+  ],
+  "key": [
+   "symbol",
+   "ex_date",
+   "action"
+  ]
+ },
+ "calendar": {
+  "required": [
+   "exchange",
+   "date",
+   "is_open"
+  ],
+  "optional": [
+   "note"
+  ],
+  "key": [
+   "exchange",
+   "date"
+  ]
+ },
+ "trades": {
+  "required": [
+   "symbol",
+   "timestamp",
+   "price",
+   "quantity"
+  ],
+  "optional": [
+   "side"
+  ],
+  "key": []
+ },
+ "orderbook": {
+  "required": [
+   "symbol",
+   "timestamp",
+   "side",
+   "level",
+   "price",
+   "quantity"
+  ],
+  "optional": [],
+  "key": [
+   "symbol",
+   "timestamp",
+   "side",
+   "level"
+  ]
+ }
+}

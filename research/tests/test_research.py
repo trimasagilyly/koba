@@ -265,3 +265,9 @@ def test_unpaired_design_uses_welch(home, tmp_path):
     g = np.random.default_rng(9)
     r = two_sample(g.normal(0, 1, 200), g.normal(0.5, 2, 200))
     assert r["ci_low"] < 0.5 < r["ci_high"] and 0.1 < r["effect_size"] < 0.6
+
+
+def test_published_schema_file_matches_the_validator():
+    from polisim_research.data import SCHEMAS
+
+    assert json.loads((REPO / "data/schemas/datasets.json").read_text()) == SCHEMAS

@@ -1,4 +1,4 @@
-import { execFile, spawn, spawnSync } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { NextResponse } from "next/server";
@@ -26,11 +26,14 @@ export function handle<C>(fn: (req: Request, ctx: C) => Promise<unknown> | unkno
 }
 
 const PY = process.env.POLISIM_PYTHON ?? (existsSync(join(store.REPO, ".venv/bin/python")) ? join(store.REPO, ".venv/bin/python") : "python3");
-let pyState: { ok: boolean; detail: string } | null = null;
+let pyState: { ok: boolean; detail: string } | null = null, checking = false;
+/** Checked in the background: importing the scientific packages takes a moment and must not hold up the page. */
 export function pythonState() {
-  if (pyState?.ok) return pyState;
-  const r = spawnSync(PY, ["-c", "import sys, scipy, pandas, matplotlib, duckdb, statsmodels, arch; print(sys.version.split()[0])"], { encoding: "utf8" });
-  return (pyState = r.status === 0 ? { ok: true, detail: `Python ${r.stdout.trim()}` } : { ok: false, detail: r.error?.message ?? r.stderr.trim().split("\n").pop() ?? "unavailable" });
+  if (!pyState?.ok && !checking) {
+    checking = true;
+    execFile(PY, ["-c", "import sys, scipy, pandas, matplotlib, duckdb, statsmodels, arch; print(sys.version.split()[0])"], (e, out, err) => { checking = false; pyState = e ? { ok: false, detail: err.trim().split("\n").pop() || e.message } : { ok: true, detail: `Python ${out.trim()}` }; });
+  }
+  return pyState ?? { ok: true, detail: "Checking Python" };
 }
 /** Short synchronous research commands that print JSON. */
 export const python = (args: string[]) => new Promise<unknown>((res, rej) => execFile(PY, ["-m", "polisim_research", ...args], { env: { ...process.env, PYTHONPATH: join(store.REPO, "research"), POLISIM_HOME: store.home() }, maxBuffer: 1 << 28, timeout: 120_000 }, (e, out, err) => {

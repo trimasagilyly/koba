@@ -13,7 +13,7 @@ function useWidth() {
 export function ticks(lo: number, hi: number, n = 5): number[] {
   if (!(hi > lo)) return [lo];
   const raw = (hi - lo) / n, m = 10 ** Math.floor(Math.log10(raw)), s = [1, 2, 2.5, 5, 10].find((k) => k * m >= raw)! * m, out = [];
-  for (let v = Math.ceil(lo / s - 1e-9) * s; v <= hi + s * 1e-9; v += s) out.push(+v.toPrecision(12));
+  for (let i = Math.ceil(lo / s - 1e-9); i * s <= hi + s * 1e-9; i++) out.push(+(i * s).toPrecision(12));
   return out;
 }
 const pad = (lo: number, hi: number): [number, number] => { if (!Number.isFinite(lo)) return [0, 1]; const d = hi - lo || Math.abs(hi) * 0.02 || 1; return [lo - d * 0.05, hi + d * 0.05]; };
@@ -42,7 +42,7 @@ export interface Series { label: string; color: string; y: (number | null)[]; da
 export function LineChart({ x, series, height = 180, unit = "", title, file, marks, zero, fmt = (v: number) => num(v, 5), onPick }: { x: string[]; series: Series[]; height?: number; unit?: string; title: ReactNode; file: string; marks?: { i: number; label: string }[]; zero?: boolean; fmt?: (v: number) => string; onPick?: (i: number) => void }) {
   const [ref, w] = useWidth(), [hover, setHover] = useState<number | null>(null), n = x.length, L = 56, R = 10, T = 8, B = 20, W = w - L - R, H = height - T - B;
   const { d, lo, hi } = useMemo(() => {
-    const [a, b] = range((function* () { if (zero) yield 0; for (const s of series) for (const v of s.y) if (v !== null) yield v; })()), [lo, hi] = pad(a, b);
+    const [a, b] = range((function* () { if (zero) yield 0; for (const s of series) for (const v of s.y) if (v !== null) yield v; })()), [lo, hi] = zero && a === 0 ? [0, (b || 1) * 1.05] : pad(a, b);
     const px = (i: number) => L + (n < 2 ? W / 2 : (i / (n - 1)) * W), py = (v: number) => T + H - ((v - lo) / (hi - lo)) * H;
     const d = series.map((s) => {
       let out = "", pen = false; const step = Math.max(1, Math.floor(n / Math.max(1, W)));
@@ -72,14 +72,14 @@ export function LineChart({ x, series, height = 180, unit = "", title, file, mar
 export function DepthChart({ bids, asks, height = 190 }: { bids: { price: number; qty: number }[]; asks: { price: number; qty: number }[]; height?: number }) {
   const [ref, w] = useWidth(), L = 56, R = 10, T = 8, B = 20, W = w - L - R, H = height - T - B, [hover, setHover] = useState<number | null>(null);
   const cum = (l: { price: number; qty: number }[]) => { let q = 0; return l.slice(0, 25).map((x) => ({ p: x.price, q: (q += x.qty) })); }, b = cum(bids), a = cum(asks), all = [...b, ...a];
-  const [lo, hi] = range(all.map((x) => x.p)), top = Math.max(1, ...all.map((x) => x.q)) * 1.05, px = (p: number) => L + ((p - lo) / (hi - lo || 1)) * W, py = (q: number) => T + H - (q / top) * H;
-  const area = (l: { p: number; q: number }[]) => (l.length ? `M${px(l[0].p)} ${py(0)}` + l.map((x, i) => `L${px(x.p)} ${py(i ? l[i - 1].q : 0)}L${px(x.p)} ${py(x.q)}`).join("") + `L${px(l[l.length - 1].p)} ${py(0)}Z` : "");
+  const [lo, hi] = pad(...range(all.map((x) => x.p))), top = Math.max(1, ...all.map((x) => x.q)) * 1.05, px = (p: number) => L + ((p - lo) / (hi - lo || 1)) * W, py = (q: number) => T + H - (q / top) * H;
+  const area = (l: { p: number; q: number }[], edge: number) => (l.length ? `M${px(l[0].p)} ${py(0)}` + l.map((x, i) => `L${px(x.p)} ${py(i ? l[i - 1].q : 0)}L${px(x.p)} ${py(x.q)}`).join("") + `L${edge} ${py(l[l.length - 1].q)}L${edge} ${py(0)}Z` : "");
   const at = hover === null ? null : lo + ((hover - L) / W) * (hi - lo), hit = at === null ? null : [b.filter((x) => x.p >= at).pop(), a.filter((x) => x.p <= at).pop()];
   return <Frame title="Cumulative depth" file="depth" legend={[{ label: "Bids", color: "var(--buy)", square: true }, { label: "Asks", color: "var(--sell)", square: true }]} data={() => ({ head: ["side", "price", "cumulative shares"], rows: [...b.map((x) => ["bid", x.p, x.q]), ...a.map((x) => ["ask", x.p, x.q])] })}>
     <div ref={ref} style={{ position: "relative" }}>{all.length ? <svg className="plot" width={w} height={height} role="img" aria-label="Cumulative depth by price" onPointerMove={(e) => setHover(Math.max(L, Math.min(L + W, e.nativeEvent.offsetX)))} onPointerLeave={() => setHover(null)}>
       {ticks(0, top, 4).map((v) => <g key={v}><line x1={L} x2={L + W} y1={py(v)} y2={py(v)} stroke="var(--grid)" /><text x={L - 6} y={py(v) + 4} textAnchor="end">{num(v)}</text></g>)}
       {ticks(lo, hi, Math.max(2, Math.floor(W / 110))).map((v) => <text key={v} x={px(v)} y={height - 5} textAnchor="middle">{num(v, 6)}</text>)}
-      {([[b, "var(--buy)"], [a, "var(--sell)"]] as const).map(([l, c]) => <path key={c} d={area(l)} fill={c} fillOpacity={0.18} stroke={c} strokeWidth={2} />)}
+      {([[b, "var(--buy)", L], [a, "var(--sell)", L + W]] as const).map(([l, c, e]) => <path key={c} d={area(l, e)} fill={c} fillOpacity={0.18} stroke={c} strokeWidth={2} />)}
       {hover !== null && <line data-hover x1={hover} x2={hover} y1={T} y2={T + H} stroke="var(--ink-2)" />}
     </svg> : <p className="empty">The book is empty at this moment. It is cleared at the end of each day.</p>}
       {at !== null && hover !== null && hit && (hit[0] || hit[1]) && <div className="tip" style={{ top: 6, ...(hover > w / 2 ? { right: w - hover + 10 } : { left: hover + 10 }) }}><b>{num(Math.round(at), 7)}</b>{hit[0] && <div><span><i style={{ background: "var(--buy)" }} />Bids at or above</span><span>{num(hit[0].q, 6)}</span></div>}{hit[1] && <div><span><i style={{ background: "var(--sell)" }} />Asks at or below</span><span>{num(hit[1].q, 6)}</span></div>}</div>}
@@ -90,6 +90,7 @@ export function DepthChart({ bids, asks, height = 190 }: { bids: { price: number
 export function Forest({ rows, title }: { rows: { label: string; group: string; color: string; est: number; lo: number; hi: number; natural: string }[]; title: string }) {
   const [ref, w] = useWidth(), [hover, setHover] = useState<number | null>(null), L = Math.min(250, w * 0.42), R = 14, W = w - L - R, h = 20, H = rows.length * h + 30;
   const [a, b] = pad(...range([0, ...rows.flatMap((r) => [r.lo, r.hi])])), px = (v: number) => L + ((v - a) / (b - a)) * W, groups = [...new Map(rows.map((r) => [r.group, r.color]))];
+  if (!rows.length) return <p className="empty">No standardised effect can be drawn: the differences are identical in every replication. If they are all zero, the treatment never changed a trade in this design.</p>;
   return <Frame title={title} file="effects" legend={groups.map(([label, color]) => ({ label, color, square: true }))} data={() => ({ head: ["outcome", "arm", "estimate (SD)", "low", "high", "natural units"], rows: rows.map((r) => [r.label, r.group, r.est, r.lo, r.hi, r.natural]) })}>
     <div ref={ref} style={{ position: "relative" }}><svg className="plot" width={w} height={H} role="img" aria-label={title}>
       {ticks(a, b, Math.max(3, Math.floor(W / 80))).map((v) => <g key={v}><line x1={px(v)} x2={px(v)} y1={4} y2={H - 22} stroke={v === 0 ? "var(--ink-2)" : "var(--grid)"} /><text x={px(v)} y={H - 6} textAnchor="middle">{num(v, 3)}</text></g>)}
