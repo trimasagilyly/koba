@@ -9,7 +9,7 @@ The same engine version, configuration and seed give the same result, bit for bi
 - Money and shares are integers.
 - Results are hashed with SHA-256 over canonical JSON. An event digest covers every order, trade, cancellation and rejection.
 
-**Limit.** The engine uses `Math.exp`, `Math.log` and similar functions, whose last digit may differ between JavaScript engines. Everything here ran on V8 (Node 22.24 and Chromium) on Linux x64. Other platforms are untested; a difference would appear as a hash mismatch, not silently.
+**Limit.** The engine uses `Math.exp`, `Math.log` and similar functions, whose last digit may differ between JavaScript engines. All of it runs on V8. The golden event digests agree on Linux and on Windows Server (GitHub Actions, every push). macOS, ARM and other JavaScript engines are untested; a difference would appear as a hash mismatch, not silently.
 
 ## Check a study
 
@@ -52,7 +52,7 @@ The log holds every order and cancellation. Replay feeds them to the exchange wi
 
 The VN-Index calibration was also run twice with identical numbers.
 
-All on the machine that produced them. **Nobody else, and no other machine, has reproduced them yet.**
+In Phase II both calibrations were repeated from a clean copy of commit `f567225`, again with identical numbers. The full studies ran only on the machine that produced them; the test suite and a small package rebuild also run on GitHub's Linux and Windows machines. **No outside person has reproduced them yet.**
 
 ## Changing the science
 

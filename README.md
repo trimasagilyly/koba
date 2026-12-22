@@ -9,18 +9,14 @@ A research workbench for market-microstructure experiments with an agent-based, 
 Needs Node.js 22.18+ and Python 3.11+.
 
 ```bash
-npm install
+node cli/app.ts setup
 ```
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r research/requirements.txt
+node cli/app.ts start
 ```
 
-```bash
-npm run build && npm start
-```
-
-Open http://localhost:3000. For the command line:
+On Windows, double-click `PoliSim.cmd`. Open http://localhost:3000. For the command line:
 
 ```bash
 node cli/polisim.ts help

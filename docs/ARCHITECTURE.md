@@ -5,8 +5,11 @@ PoliSim 3 has one simulation engine. The command line, the experiment runner, th
 ```
 core/          simulation engine. Pure TypeScript: no React, no Node API, no wall clock, no Math.random
 experiments/   design, seeds, worker pool, run registry, resume, verification
-cli/           polisim.ts (command line), job.ts (background jobs started by the interface)
+cli/           app.ts (install, start, stop), polisim.ts (command line), job.ts (background jobs started by the interface)
 research/      Python: data import and checks, econometrics, inference, calibration, export
+  registry/    which data windows were used, and which are sealed
+  protocols/   frozen evaluation protocols
+  studies/     scripts behind the Phase II documents; results in benchmarks/phase2/
 app/           Next.js interface (pages, charts) and local HTTP routes under app/api
 tests/         engine, experiment, defect and browser tests; tests/legacy holds the frozen original engine
 workspace/     everything you produce (not in git): datasets, experiments, calibrations, exports, projects, jobs
@@ -22,6 +25,7 @@ workspace/     everything you produce (not in git): datasets, experiments, calib
 | `book.ts`, `exchange.ts` | Price-time order book, order checks, balance reservation, matching, auctions |
 | `ledger.ts` | Cash, shares, settlement claims, profit and loss, conservation audit |
 | `agents.ts` | The nine trading strategies |
+| `dynamics.ts` | Optional day-to-day mechanisms: news volatility, attention, switching, order flow, reacting makers |
 | `sim.ts` | The step loop, fundamentals, shocks, halts, event digest, replay |
 | `recorder.ts`, `stats.ts`, `metricDefs.ts` | Outcomes and their definitions |
 

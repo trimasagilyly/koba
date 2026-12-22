@@ -5,24 +5,18 @@
 You need Node.js 22.18 or newer and Python 3.11 or newer. In the project folder:
 
 ```bash
-npm install
+node cli/app.ts setup
 ```
 
-```bash
-python3 -m venv .venv && .venv/bin/pip install -r research/requirements.txt
-```
-
-```bash
-npm run build
-```
+On Windows, double-click `PoliSim.cmd` instead: it installs on first use and then starts. See [WINDOWS_COMPATIBILITY.md](WINDOWS_COMPATIBILITY.md).
 
 ## Start
 
 ```bash
-npm start
+node cli/app.ts start
 ```
 
-Open http://localhost:3000. Stop with Ctrl-C. Experiments already running continue in the background.
+The browser opens by itself. Stop with Ctrl-C. Experiments already running continue in the background.
 
 ## The sections
 
@@ -33,7 +27,7 @@ Open http://localhost:3000. Stop with Ctrl-C. Experiments already running contin
 | Market laboratory | Set market rules, run one market, step through the order book, see the source of every rule |
 | Agent laboratory | Set how many traders, how wealthy, how active, and how each strategy behaves |
 | Experiment studio | Define control, treatments, factors, replications and outcomes; run or resume |
-| Model validation | Run a calibration plan and see where the model fails |
+| Model validation | See what the model may be used for, which data are already spent, how the variants compare and where they fail |
 | Results workbench | Effects, conditions, distributions, trader groups, single runs, methods |
 | Research export | Tables, figures and the replication package |
 
