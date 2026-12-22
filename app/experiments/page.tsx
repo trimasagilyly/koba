@@ -23,10 +23,15 @@ function Changes({ set, onChange, options, base, label }: { set: Record<string, 
 }
 const ArmBox = ({ title, arm, onChange, onRemove, options, base }: { title: string; arm: Arm; onChange: (a: Arm) => void; onRemove?: () => void; options: string[]; base: SimConfig | null }) => <Panel title={title} actions={onRemove && <button type="button" className="btn small" onClick={onRemove}>Remove arm</button>}><div className="stack" style={{ gap: 8 }}><Field label="Label"><input value={arm.label} onChange={(e) => onChange({ ...arm, label: e.target.value })} /></Field><Changes label={title} set={arm.set} options={options} base={base} onChange={(set) => onChange({ ...arm, set })} /></div></Panel>;
 
+/** The market all arms start from, and the settings that can differ between arms. */
+function useBase(from: ExperimentSpec["base"]): { base: SimConfig | null; options: string[] } {
+  return useMemo(() => { try { const base = from.config ?? PRESETS[from.preset ?? "vn-baseline"].build(); return { base, options: [...new Set(paths(base))].filter((p) => p && !SKIP.test(p)) }; } catch { return { base: null, options: [] }; } }, [from]);
+}
+
 export default function Experiments() {
   const d = useStore(draft), { spec } = d, { data: s } = useAppState(), [tab, setTab] = useState<"design" | "json">("design"), [text, setText] = useState(""), [err, setErr] = useState<string | null>(null), usesDraft = !!spec.base.config;
   const plan = useMemo(() => { try { const small = buildPlan({ ...spec, replications: 1, hypothesis: spec.hypothesis.trim() || "-" }); return { ok: small, id: spec.hypothesis.trim() ? experimentId(spec) : null, error: null }; } catch (e) { return { ok: null, id: null, error: (e as Error).message }; } }, [spec]);
-  const base = useMemo(() => { try { return spec.base.config ?? PRESETS[spec.base.preset ?? "vn-baseline"].build(); } catch { return null; } }, [spec.base]), options = useMemo(() => (base ? [...new Set(paths(base))].filter((p) => p && !SKIP.test(p)) : []), [base]);
+  const { base, options } = useBase(spec.base);
   const running = s?.experiments.filter((e) => e.status && ["running", "interrupted", "cancelled"].includes(e.status.state)) ?? [], total = plan.ok ? plan.ok.runs.length * spec.replications : 0, same = s?.experiments.find((e) => e.id === plan.id), noHyp = !spec.hypothesis.trim();
   const outcomes = [...Object.keys(METRICS).filter((k) => k !== "tradingReturnBps" && METRICS[k].group !== "Integrity"), ...AGENT_TYPES.map((t) => `tradingReturnBps.${t}`)], role = (k: string) => (spec.primaryOutcomes.includes(k) ? "p" : spec.secondaryOutcomes?.includes(k) ? "s" : "");
   const setRole = (k: string, r: string) => setSpec({ primaryOutcomes: [...spec.primaryOutcomes.filter((x) => x !== k), ...(r === "p" ? [k] : [])], secondaryOutcomes: [...(spec.secondaryOutcomes ?? []).filter((x) => x !== k), ...(r === "s" ? [k] : [])] });

@@ -1,0 +1,84 @@
+{
+ "experiment_id": "settlement-only-5aee67f58fd6",
+ "title": "Settlement cycle, all else equal",
+ "hypothesis": "Shortening settlement from T+2 (13:00) to T+1 or T+0, with every other parameter fixed, changes liquidity, price efficiency, volatility or wealth inequality. Two-sided; the null of no effect may stand.",
+ "kind": "controlled",
+ "created_at": "2026-12-22T16:55:48.328Z",
+ "engine_version": "3.0.0",
+ "git_commit": "cb423e965ecb6bc6bf6a7b13d5d75bc982af080b",
+ "git_dirty": false,
+ "node_version": "v22.24.0",
+ "platform": "linux/x64",
+ "universe_status": "synthetic",
+ "dataset_id": null,
+ "dataset_checksum": null,
+ "design": {
+  "cells": 1,
+  "arms": [
+   "T+2 13:00",
+   "T+1",
+   "T+0"
+  ],
+  "replications": 200,
+  "total_runs": 600,
+  "paired": true,
+  "fraction": [],
+  "aliases": []
+ },
+ "differences": [
+  {
+   "path": "rules.settlement.cash.availableAt",
+   "control": "13:00",
+   "treatments": {
+    "T+1": "open",
+    "T+0": "open"
+   }
+  },
+  {
+   "path": "rules.settlement.cash.lagDays",
+   "control": 2,
+   "treatments": {
+    "T+1": 1,
+    "T+0": 0
+   }
+  },
+  {
+   "path": "rules.settlement.securities.availableAt",
+   "control": "13:00",
+   "treatments": {
+    "T+1": "open",
+    "T+0": "open"
+   }
+  },
+  {
+   "path": "rules.settlement.securities.lagDays",
+   "control": 2,
+   "treatments": {
+    "T+1": 1,
+    "T+0": 0
+   }
+  }
+ ],
+ "primary_outcomes": [
+  "quotedSpreadBps",
+  "depthMn",
+  "realizedVolDaily",
+  "pricingErrorBps",
+  "giniChange"
+ ],
+ "secondary_outcomes": [
+  "effectiveSpreadBps",
+  "priceImpactBps",
+  "turnoverDaily",
+  "varianceRatio30",
+  "downJumps",
+  "flashCrashes",
+  "settlementBlockedValueBn",
+  "theilBetweenChange",
+  "top10Share",
+  "tradingReturnBps.fundamentalist",
+  "tradingReturnBps.momentum",
+  "tradingReturnBps.noise",
+  "tradingReturnBps.marketMaker"
+ ]
+}

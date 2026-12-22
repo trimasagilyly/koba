@@ -1,0 +1,338 @@
+{
+ "quotedSpreadBps": {
+  "group": "Liquidity",
+  "label": "Quoted spread",
+  "unit": "bps",
+  "definition": "Time average over continuous-session steps with a two-sided book of (ask - bid) / mid. Mean across securities."
+ },
+ "quotedSpreadVnd": {
+  "group": "Liquidity",
+  "label": "Quoted spread (VND)",
+  "unit": "VND",
+  "definition": "As above without dividing by the midpoint."
+ },
+ "effectiveSpreadBps": {
+  "group": "Liquidity",
+  "label": "Effective spread",
+  "unit": "bps",
+  "definition": "Value-weighted 2 x direction x (trade price - arrival mid) / arrival mid, for liquidity-taking orders."
+ },
+ "realizedSpreadBps": {
+  "group": "Liquidity",
+  "label": "Realised spread (5 min)",
+  "unit": "bps",
+  "definition": "2 x direction x (trade price - mid 5 simulated minutes later) / arrival mid. Gross maker revenue."
+ },
+ "priceImpactBps": {
+  "group": "Liquidity",
+  "label": "Price impact (5 min)",
+  "unit": "bps",
+  "definition": "2 x direction x (mid 5 minutes later - arrival mid) / arrival mid."
+ },
+ "kyleLambda": {
+  "group": "Liquidity",
+  "label": "Kyle lambda",
+  "unit": "bps per bn VND",
+  "definition": "OLS slope of 5-minute log mid return on signed taker value in the same bar."
+ },
+ "depthMn": {
+  "group": "Liquidity",
+  "label": "Depth, best 5 levels",
+  "unit": "m VND",
+  "definition": "Time-average value resting in the best five price levels, both sides."
+ },
+ "bookImbalance": {
+  "group": "Liquidity",
+  "label": "Absolute book imbalance",
+  "unit": "0-1",
+  "definition": "Time average of |bid depth - ask depth| / total, best five levels."
+ },
+ "twoSidedShare": {
+  "group": "Liquidity",
+  "label": "Two-sided book share",
+  "unit": "0-1",
+  "definition": "Share of continuous-session steps with both a bid and an ask."
+ },
+ "spreadHalfLifeMin": {
+  "group": "Liquidity",
+  "label": "Spread half-life",
+  "unit": "minutes",
+  "definition": "ln(0.5)/ln(phi), phi = lag-1 autocorrelation of one-minute spreads. Resilience: lower is faster. Undefined if phi <= 0."
+ },
+ "turnoverDaily": {
+  "group": "Trading",
+  "label": "Daily turnover",
+  "unit": "fraction of float",
+  "definition": "Shares traded / shares held by all agents / trading days. Mean across securities."
+ },
+ "volumeShares": {
+  "group": "Trading",
+  "label": "Volume",
+  "unit": "shares",
+  "definition": "Shares traded (each trade counted once)."
+ },
+ "valueBn": {
+  "group": "Trading",
+  "label": "Traded value",
+  "unit": "bn VND",
+  "definition": "Sum of price x quantity over all trades and securities."
+ },
+ "trades": {
+  "group": "Trading",
+  "label": "Trades",
+  "unit": "count",
+  "definition": "Number of executions."
+ },
+ "ordersSubmitted": {
+  "group": "Trading",
+  "label": "Orders accepted",
+  "unit": "count",
+  "definition": "Orders accepted by the exchange, including maker requotes."
+ },
+ "ordersPerMinute": {
+  "group": "Trading",
+  "label": "Order rate",
+  "unit": "per minute",
+  "definition": "Accepted orders per simulated trading minute."
+ },
+ "fillRate": {
+  "group": "Trading",
+  "label": "Fill rate",
+  "unit": "0-1",
+  "definition": "Quantity filled / quantity submitted (both sides)."
+ },
+ "cancelRate": {
+  "group": "Trading",
+  "label": "Cancellation rate",
+  "unit": "per order",
+  "definition": "User cancellations / accepted orders."
+ },
+ "expiryRate": {
+  "group": "Trading",
+  "label": "Expiry rate",
+  "unit": "per order",
+  "definition": "Orders expired or cleared at day end / accepted orders."
+ },
+ "rejectRate": {
+  "group": "Trading",
+  "label": "Rejection rate",
+  "unit": "0-1",
+  "definition": "Rejected / all submissions. Strategies size orders to their balances, so this is normally near zero."
+ },
+ "meanFillLatencySec": {
+  "group": "Trading",
+  "label": "Time to first fill",
+  "unit": "simulated s",
+  "definition": "Mean simulated time from submission to first execution, filled orders only (survivor-biased)."
+ },
+ "implementationShortfallBps": {
+  "group": "Trading",
+  "label": "Implementation shortfall",
+  "unit": "bps",
+  "definition": "Value-weighted signed (fill price - arrival mid) / arrival mid, all fills. Excludes the opportunity cost of unfilled quantity."
+ },
+ "marketOrderSlippageBps": {
+  "group": "Trading",
+  "label": "Market-order slippage",
+  "unit": "bps",
+  "definition": "As implementation shortfall, market orders only."
+ },
+ "settlementBlockedValueBn": {
+  "group": "Trading",
+  "label": "Settlement-blocked value",
+  "unit": "bn VND",
+  "definition": "Value of desired orders cut back while unsettled assets existed. The direct mechanism of settlement lags; repeated attempts are counted each time."
+ },
+ "settlementBlockedEvents": {
+  "group": "Trading",
+  "label": "Settlement-blocked decisions",
+  "unit": "count",
+  "definition": "Number of such cut-back decisions."
+ },
+ "realizedVolDaily": {
+  "group": "Volatility",
+  "label": "Realised volatility",
+  "unit": "per trading day",
+  "definition": "sqrt(mean squared 5-minute log mid return x bars per day); overnight excluded. Includes microstructure noise."
+ },
+ "excessKurtosis5m": {
+  "group": "Volatility",
+  "label": "Excess kurtosis (5 min)",
+  "unit": "-",
+  "definition": "Fisher kurtosis of 5-minute log returns. 0 for a normal distribution."
+ },
+ "absReturnAcf1": {
+  "group": "Volatility",
+  "label": "|Return| autocorrelation",
+  "unit": "-",
+  "definition": "Lag-1 autocorrelation of absolute 5-minute returns: volatility clustering."
+ },
+ "crossCorrelation5m": {
+  "group": "Volatility",
+  "label": "Cross-asset correlation",
+  "unit": "-",
+  "definition": "Mean pairwise correlation of 5-minute returns."
+ },
+ "downJumps": {
+  "group": "Volatility",
+  "label": "Downward jumps",
+  "unit": "count",
+  "definition": "Falls of at least 3% from the 30-minute high (5-minute bars); 30-minute refractory window."
+ },
+ "upJumps": {
+  "group": "Volatility",
+  "label": "Upward jumps",
+  "unit": "count",
+  "definition": "Rises of at least 3% from the 30-minute low. Never counted as crashes."
+ },
+ "flashCrashes": {
+  "group": "Volatility",
+  "label": "Flash crashes",
+  "unit": "count",
+  "definition": "Downward jumps that recover at least half the fall within 60 minutes."
+ },
+ "halts": {
+  "group": "Volatility",
+  "label": "Trading halts",
+  "unit": "count",
+  "definition": "Security halts triggered by the configured rules."
+ },
+ "pricingErrorBps": {
+  "group": "Efficiency",
+  "label": "Pricing error (RMSE)",
+  "unit": "bps",
+  "definition": "Root mean square of ln(mid / latent fundamental value). Observable only inside the model."
+ },
+ "pricingBiasBps": {
+  "group": "Efficiency",
+  "label": "Pricing bias",
+  "unit": "bps",
+  "definition": "Mean of ln(mid / latent fundamental value)."
+ },
+ "varianceRatio30": {
+  "group": "Efficiency",
+  "label": "Variance ratio 30/5 min",
+  "unit": "-",
+  "definition": "Var(30-min return) / (6 x Var(5-min return)). 1 for a random walk; above 1 = trending, below 1 = reverting."
+ },
+ "returnAcf1": {
+  "group": "Efficiency",
+  "label": "Return autocorrelation",
+  "unit": "-",
+  "definition": "Lag-1 autocorrelation of 5-minute log mid returns, pooled within days."
+ },
+ "returnTotal": {
+  "group": "Risk",
+  "label": "Total return",
+  "unit": "fraction",
+  "definition": "Last price / initial price - 1."
+ },
+ "indexReturn": {
+  "group": "Risk",
+  "label": "Index return",
+  "unit": "fraction",
+  "definition": "Capitalisation-weighted index over the whole horizon."
+ },
+ "indexMaxDrawdown": {
+  "group": "Risk",
+  "label": "Index max drawdown",
+  "unit": "fraction",
+  "definition": "Largest peak-to-trough fall of daily index closes."
+ },
+ "indexVar95_5m": {
+  "group": "Risk",
+  "label": "Index VaR 95%, 5-min horizon",
+  "unit": "fraction",
+  "definition": "Historical-simulation VaR of 5-minute index log returns. NOT a daily VaR."
+ },
+ "indexEs95_5m": {
+  "group": "Risk",
+  "label": "Index ES 95%, 5-min horizon",
+  "unit": "fraction",
+  "definition": "Mean 5-minute loss at or beyond that VaR."
+ },
+ "indexDownsideDev5m": {
+  "group": "Risk",
+  "label": "Index downside deviation, 5-min",
+  "unit": "fraction",
+  "definition": "Root mean square of negative 5-minute index returns."
+ },
+ "giniStart": {
+  "group": "Distribution",
+  "label": "Gini at start",
+  "unit": "0-1",
+  "definition": "Gini of agent NAV at endowment. Set by configuration, not an outcome."
+ },
+ "giniEnd": {
+  "group": "Distribution",
+  "label": "Gini at end",
+  "unit": "0-1",
+  "definition": "Gini of agent NAV at final prices, every security valued at its own price."
+ },
+ "giniChange": {
+  "group": "Distribution",
+  "label": "Change in Gini",
+  "unit": "points",
+  "definition": "giniEnd - giniStart. The outcome; levels mostly reflect the endowment."
+ },
+ "top1Share": {
+  "group": "Distribution",
+  "label": "Top 1% wealth share",
+  "unit": "0-1",
+  "definition": "Share of final NAV held by the richest 1% of agents."
+ },
+ "top5Share": {
+  "group": "Distribution",
+  "label": "Top 5% wealth share",
+  "unit": "0-1",
+  "definition": "Richest 5%."
+ },
+ "top10Share": {
+  "group": "Distribution",
+  "label": "Top 10% wealth share",
+  "unit": "0-1",
+  "definition": "Richest 10%."
+ },
+ "theilTotal": {
+  "group": "Distribution",
+  "label": "Theil T",
+  "unit": "nats",
+  "definition": "Theil index of final NAV."
+ },
+ "theilBetween": {
+  "group": "Distribution",
+  "label": "Theil between groups",
+  "unit": "nats",
+  "definition": "Part of Theil T explained by differences between agent types."
+ },
+ "theilWithin": {
+  "group": "Distribution",
+  "label": "Theil within groups",
+  "unit": "nats",
+  "definition": "Remainder, within agent types."
+ },
+ "theilBetweenChange": {
+  "group": "Distribution",
+  "label": "Change in between-group Theil",
+  "unit": "nats",
+  "definition": "End minus start."
+ },
+ "tradingReturnBps": {
+  "group": "Distribution",
+  "label": "Trading return by group",
+  "unit": "bps of initial NAV",
+  "definition": "Final NAV minus the value at final prices of the untouched initial portfolio, per group, after fees. Isolates trading from market moves; sums to minus fees in VND."
+ },
+ "insolventAgents": {
+  "group": "Integrity",
+  "label": "Insolvent agents",
+  "unit": "count",
+  "definition": "Agents with NAV <= 0."
+ },
+ "feesBn": {
+  "group": "Integrity",
+  "label": "Fees and taxes",
+  "unit": "bn VND",
+  "definition": "Collected from all agents."
+ }
+}

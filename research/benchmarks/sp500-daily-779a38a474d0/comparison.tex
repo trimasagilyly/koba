@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\caption{Moment distance by model and window (lower is better; 95\% critical value 12.6). Models fitted on the training window only.}
+\label{tab:comparison}
+\begin{tabular}{lrrr}
+\hline
+Model & Train & Validation & Test \\
+\hline
+GARCH(1,1)-t & 18.3 & 13.5 & 39.0 \\
+Stochastic volatility (AR(1)) & 27.8 & 15.7 & 48.4 \\
+Historical resampling (i.i.d.) & 107.7 & 50.6 & 130.2 \\
+Geometric Brownian motion & 159.7 & 75.7 & 177.9 \\
+Random walk (zero mean) & 158.7 & 75.9 & 178.8 \\
+ABM (calibrated) & 28.7 & 72.4 & 188.2 \\
+\hline
+\end{tabular}
+\end{table}

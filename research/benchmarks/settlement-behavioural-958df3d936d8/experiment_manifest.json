@@ -1,0 +1,109 @@
+{
+ "experiment_id": "settlement-behavioural-958df3d936d8",
+ "title": "Settlement with assumed behavioural responses",
+ "hypothesis": "If traders ALSO became more active and makers quoted tighter under T+0 (assumed, not estimated), outcomes would differ from the settlement-only effect. Decomposes the bundle hidden inside the original PoliSim comparison.",
+ "kind": "behavioural",
+ "created_at": "2026-12-22T16:56:19.536Z",
+ "engine_version": "3.0.0",
+ "git_commit": "cb423e965ecb6bc6bf6a7b13d5d75bc982af080b",
+ "git_dirty": false,
+ "node_version": "v22.24.0",
+ "platform": "linux/x64",
+ "universe_status": "synthetic",
+ "dataset_id": null,
+ "dataset_checksum": null,
+ "design": {
+  "cells": 1,
+  "arms": [
+   "T+2 13:00",
+   "T+0 only",
+   "Behaviour only",
+   "T+0 and behaviour"
+  ],
+  "replications": 200,
+  "total_runs": 800,
+  "paired": true,
+  "fraction": [],
+  "aliases": []
+ },
+ "differences": [
+  {
+   "path": "rules.settlement.cash.availableAt",
+   "control": "13:00",
+   "treatments": {
+    "T+0 only": "open",
+    "T+0 and behaviour": "open"
+   }
+  },
+  {
+   "path": "rules.settlement.cash.lagDays",
+   "control": 2,
+   "treatments": {
+    "T+0 only": 0,
+    "T+0 and behaviour": 0
+   }
+  },
+  {
+   "path": "rules.settlement.securities.availableAt",
+   "control": "13:00",
+   "treatments": {
+    "T+0 only": "open",
+    "T+0 and behaviour": "open"
+   }
+  },
+  {
+   "path": "rules.settlement.securities.lagDays",
+   "control": 2,
+   "treatments": {
+    "T+0 only": 0,
+    "T+0 and behaviour": 0
+   }
+  },
+  {
+   "path": "participation.noise",
+   "control": 0.03,
+   "treatments": {
+    "Behaviour only": 0.06,
+    "T+0 and behaviour": 0.06
+   }
+  },
+  {
+   "path": "strategies.marketMaker.spreadMultiplier",
+   "control": 1,
+   "treatments": {
+    "Behaviour only": 0.8,
+    "T+0 and behaviour": 0.8
+   }
+  },
+  {
+   "path": "strategies.momentum.aggressivenessTicks",
+   "control": 1,
+   "treatments": {
+    "Behaviour only": 2,
+    "T+0 and behaviour": 2
+   }
+  }
+ ],
+ "primary_outcomes": [
+  "quotedSpreadBps",
+  "depthMn",
+  "realizedVolDaily",
+  "pricingErrorBps",
+  "giniChange"
+ ],
+ "secondary_outcomes": [
+  "effectiveSpreadBps",
+  "priceImpactBps",
+  "turnoverDaily",
+  "varianceRatio30",
+  "downJumps",
+  "flashCrashes",
+  "settlementBlockedValueBn",
+  "theilBetweenChange",
+  "top10Share",
+  "tradingReturnBps.fundamentalist",
+  "tradingReturnBps.momentum",
+  "tradingReturnBps.noise",
+  "tradingReturnBps.marketMaker"
+ ]
+}

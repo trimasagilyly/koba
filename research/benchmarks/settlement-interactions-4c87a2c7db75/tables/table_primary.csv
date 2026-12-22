@@ -1,0 +1,6 @@
+Outcome,Arm,Control mean,Difference,95% CI,dz,p (adj.),n
+Quoted spread,T+0,45,-0.321,"[-0.408, -0.235]",-1.1,<0.001,40
+"Depth, best 5 levels",T+0,4.67e+03,246,"[218, 274]",2.7,<0.001,40
+Realised volatility,T+0,0.0209,-0.000905,"[-0.00114, -0.00069]",-1.2,<0.001,40
+Pricing error (RMSE),T+0,101,-1.48,"[-2.27, -0.743]",-0.59,0.001,40
+Change in Gini,T+0,-0.000178,-8.3e-06,"[-1.94e-05, 1.63e-06]",-0.24,0.136,40

@@ -1,0 +1,41 @@
+# Known limitations
+
+## Critical: read before citing any result
+
+1. **Not validated against any market.** The one calibration (S&P 500 daily) failed on held-out data, behind a random walk. See [CALIBRATION_METHODOLOGY.md](CALIBRATION_METHODOLOGY.md).
+2. **No Vietnamese evidence.** No licensed, dated Vietnamese price history could be reached. The bundled stock list has no date and fails four checks, so the software refuses to build a market from it. All settlement results use synthetic securities.
+3. **Default parameters are assumptions.** Wealth shares, activity rates, order sizes and thresholds were not estimated.
+4. **The model starts from an artificial state.** There is no burn-in. Volatility is higher early in a run. In the robustness study the effects of T+0 on spread, volatility and depth more than halve between a 10-day and a 30-day horizon, so effect sizes depend on the horizon.
+5. **Traders do not adapt.** A real rule change would alter who trades and how. The behavioural study shows that such assumptions matter far more than the settlement rule.
+6. **Market makers lose money** (about 59 basis points of wealth in ten days in the baseline). Real makers would withdraw or widen their quotes. Results on liquidity supply should be read with this in mind.
+
+## Model
+
+- One-minute steps by default. No latency, queue strategy or high-frequency trading.
+- Fundamental value is exogenous with constant volatility. Trading never feeds back into it.
+- One asset class. No derivatives, foreign investors, news text, credit or forced liquidation.
+- Settlement is netted at a clearing house that never fails.
+- Shorts and leverage were tested for accounting, not studied.
+
+## Rules
+
+- No primary regulation was read. The tick schedule and auction order priority are unverified. See [MARKET_RULES.md](MARKET_RULES.md).
+
+## Data
+
+- No live provider for Vietnam. The interfaces tried were blocked or refused access from the build environment. Data enters by file import.
+- The checks find suspicious records; they cannot prove that a dataset is right. Attesting a dataset records who vouched for it and why, nothing more.
+- Whether prices are adjusted for corporate actions is only what the importer states.
+
+## Statistics
+
+- The calibration distance ignores correlation between moments.
+- The interaction study is a fraction (16 of 128 combinations): interactions of the treatment with single factors may be mixed with higher-order terms.
+- The robustness study was designed after seeing the main result. It is exploratory.
+
+## Software
+
+- Local, single-user. No accounts, no encryption. Do not expose it to a network.
+- Tested on Linux with Node 22 and Chromium only. Windows, macOS, Firefox and Safari are untested.
+- Accessibility was built in (keyboard, labels, tables behind charts) but not tested with a screen reader.
+- No continuous-integration service is configured. Run the tests by hand.

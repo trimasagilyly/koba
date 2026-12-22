@@ -95,6 +95,9 @@ def main():
 
 try:
     main()
+except ModuleNotFoundError as e:
+    print(f"error: Python package {e.name!r} is not installed. Run: python3 -m venv .venv && .venv/bin/pip install -r research/requirements.txt", file=sys.stderr)
+    sys.exit(1)
 except (ValueError, OSError) as e:
     print(f"error: {e}", file=sys.stderr)
     sys.exit(1)

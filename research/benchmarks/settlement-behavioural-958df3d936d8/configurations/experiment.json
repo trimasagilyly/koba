@@ -1,0 +1,100 @@
+{
+ "schema": "polisim.experiment/1",
+ "base": {
+  "preset": "vn-baseline"
+ },
+ "masterSeed": 20260107,
+ "commonRandomNumbers": true,
+ "primaryOutcomes": [
+  "quotedSpreadBps",
+  "depthMn",
+  "realizedVolDaily",
+  "pricingErrorBps",
+  "giniChange"
+ ],
+ "secondaryOutcomes": [
+  "effectiveSpreadBps",
+  "priceImpactBps",
+  "turnoverDaily",
+  "varianceRatio30",
+  "downJumps",
+  "flashCrashes",
+  "settlementBlockedValueBn",
+  "theilBetweenChange",
+  "top10Share",
+  "tradingReturnBps.fundamentalist",
+  "tradingReturnBps.momentum",
+  "tradingReturnBps.noise",
+  "tradingReturnBps.marketMaker"
+ ],
+ "slug": "settlement-behavioural",
+ "kind": "behavioural",
+ "title": "Settlement with assumed behavioural responses",
+ "hypothesis": "If traders ALSO became more active and makers quoted tighter under T+0 (assumed, not estimated), outcomes would differ from the settlement-only effect. Decomposes the bundle hidden inside the original PoliSim comparison.",
+ "control": {
+  "label": "T+2 13:00",
+  "set": {
+   "rules.settlement": {
+    "securities": {
+     "lagDays": 2,
+     "availableAt": "13:00"
+    },
+    "cash": {
+     "lagDays": 2,
+     "availableAt": "13:00"
+    }
+   }
+  }
+ },
+ "treatments": [
+  {
+   "label": "T+0 only",
+   "set": {
+    "rules.settlement": {
+     "securities": {
+      "lagDays": 0,
+      "availableAt": "open"
+     },
+     "cash": {
+      "lagDays": 0,
+      "availableAt": "open"
+     }
+    }
+   }
+  },
+  {
+   "label": "Behaviour only",
+   "set": {
+    "participation.noise": 0.06,
+    "strategies.marketMaker.spreadMultiplier": 0.8,
+    "strategies.momentum.aggressivenessTicks": 2
+   }
+  },
+  {
+   "label": "T+0 and behaviour",
+   "set": {
+    "rules.settlement": {
+     "securities": {
+      "lagDays": 0,
+      "availableAt": "open"
+     },
+     "cash": {
+      "lagDays": 0,
+      "availableAt": "open"
+     }
+    },
+    "participation.noise": 0.06,
+    "strategies.marketMaker.spreadMultiplier": 0.8,
+    "strategies.momentum.aggressivenessTicks": 2
+   }
+  }
+ ],
+ "treatmentVariables": [
+  "rules.settlement",
+  "participation.noise",
+  "strategies.marketMaker.spreadMultiplier",
+  "strategies.momentum.aggressivenessTicks"
+ ],
+ "factors": [],
+ "replications": 200
+}

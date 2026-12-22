@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PoliSim
 
-## Getting Started
+A research workbench for market-microstructure experiments with an agent-based, order-driven market. The first application is the settlement cycle of Vietnamese equities.
 
-First, run the development server:
+**Status: the mechanics are tested; the model is not validated against any real market.** Results describe a simulated market under stated assumptions.
+
+## Start
+
+Needs Node.js 22.18+ and Python 3.11+.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r research/requirements.txt
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build && npm start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open http://localhost:3000. For the command line:
 
-## Learn More
+```bash
+node cli/polisim.ts help
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Documentation
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Read | For |
+|---|---|
+| [OWNER_HANDOFF.md](OWNER_HANDOFF.md), [tiếng Việt](docs/HUONG_DAN_CHU_DU_AN.md) | Plain-language overview |
+| [USER_GUIDE](docs/USER_GUIDE.md) | How to use every section |
+| [SCIENTIFIC_MODEL](docs/SCIENTIFIC_MODEL.md) | Assumptions, trader rules, statistics |
+| [KNOWN_LIMITATIONS](docs/KNOWN_LIMITATIONS.md) | Read before citing a result |
+| [VALIDATION_REPORT](docs/VALIDATION_REPORT.md), [CALIBRATION](docs/CALIBRATION_METHODOLOGY.md) | Evidence, including what failed |
+| [MARKET_RULES](docs/MARKET_RULES.md), [DATA_DICTIONARY](docs/DATA_DICTIONARY.md) | Rules with sources; every setting and outcome |
+| [ARCHITECTURE](docs/ARCHITECTURE.md), [REPRODUCIBILITY](docs/REPRODUCIBILITY.md), [PERFORMANCE](docs/PERFORMANCE_REPORT.md) | For developers |
+| [ASSESSMENT](docs/ASSESSMENT.md) | Critical self-assessment |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Checks
 
-## Deploy on Vercel
+```bash
+npm run typecheck && npm run lint && npm test && npm run test:py
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The browser test needs a build and Playwright (`npm run build && npm run test:ui`).

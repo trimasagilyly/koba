@@ -1,0 +1,152 @@
+{
+ "measuredAt": "2026-12-22T17:06:43.511Z",
+ "engine": "3.0.0",
+ "node": "v22.24.0",
+ "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+ "logicalCpus": 4,
+ "memoryGb": 17,
+ "cases": [
+  {
+   "name": "Tiny (60 agents, 1 security, 2 days)",
+   "steps": 510,
+   "medianMs": 9.928978,
+   "minMs": 8.025337000000007,
+   "maxMs": 30.170851999999996,
+   "eventsPerSecond": 723337,
+   "events": 6981,
+   "peakRssMb": 89
+  },
+  {
+   "name": "Vietnam-style baseline (500 agents, 3 securities, 10 days)",
+   "steps": 2550,
+   "medianMs": 151.24649799999997,
+   "minMs": 125.27659399999993,
+   "maxMs": 178.38037000000003,
+   "eventsPerSecond": 1105771,
+   "events": 166648,
+   "peakRssMb": 144
+  },
+  {
+   "name": "All nine strategies (500 agents, 3 securities, 10 days)",
+   "steps": 2550,
+   "medianMs": 121.81000800000004,
+   "minMs": 116.65143899999998,
+   "maxMs": 150.547979,
+   "eventsPerSecond": 1174000,
+   "events": 145907,
+   "peakRssMb": 139
+  },
+  {
+   "name": "Legacy dimensions (1,000 agents, 50 securities, 2 days)",
+   "steps": 510,
+   "medianMs": 99.12325899999996,
+   "minMs": 77.88916600000005,
+   "maxMs": 137.50662700000004,
+   "eventsPerSecond": 585059,
+   "events": 57034,
+   "peakRssMb": 152
+  },
+  {
+   "name": "250 agents, 50 securities",
+   "steps": 510,
+   "medianMs": 43.560452,
+   "minMs": 33.746623,
+   "maxMs": 76.28113399999998,
+   "eventsPerSecond": 384500,
+   "events": 16277,
+   "peakRssMb": 112
+  },
+  {
+   "name": "500 agents, 50 securities",
+   "steps": 510,
+   "medianMs": 69.873468,
+   "minMs": 56.63606400000003,
+   "maxMs": 92.11850699999997,
+   "eventsPerSecond": 416968,
+   "events": 30023,
+   "peakRssMb": 135
+  },
+  {
+   "name": "2,000 agents, 50 securities",
+   "steps": 510,
+   "medianMs": 220.050022,
+   "minMs": 200.87645599999996,
+   "maxMs": 273.04949,
+   "eventsPerSecond": 514160,
+   "events": 117786,
+   "peakRssMb": 184
+  },
+  {
+   "name": "4,000 agents, 50 securities",
+   "steps": 510,
+   "medianMs": 447.4311010000001,
+   "minMs": 439.70855700000016,
+   "maxMs": 498.17896899999994,
+   "eventsPerSecond": 519032,
+   "events": 234985,
+   "peakRssMb": 210
+  },
+  {
+   "name": "1,000 agents, 10 securities",
+   "steps": 510,
+   "medianMs": 67.82986599999992,
+   "minMs": 64.36158899999998,
+   "maxMs": 102.95698899999996,
+   "eventsPerSecond": 897017,
+   "events": 60130,
+   "peakRssMb": 137
+  },
+  {
+   "name": "1,000 agents, 25 securities",
+   "steps": 510,
+   "medianMs": 83.01911100000007,
+   "minMs": 73.84493100000009,
+   "maxMs": 113.02276,
+   "eventsPerSecond": 739626,
+   "events": 57542,
+   "peakRssMb": 145
+  }
+ ],
+ "legacy": {
+  "name": "Original engine, 510 ticks",
+  "steps": 510,
+  "medianMs": 5366.5898099999995,
+  "minMs": 5072.741714999998,
+  "maxMs": 5749.1678059999995,
+  "peakRssMb": 181
+ },
+ "batch": [
+  {
+   "workers": 1,
+   "runs": 90,
+   "seconds": 16.930822703999997,
+   "runsPerSecond": 5.31574877213362,
+   "failed": 0,
+   "peakRssMb": 186
+  },
+  {
+   "workers": 2,
+   "runs": 90,
+   "seconds": 8.817441215,
+   "runsPerSecond": 10.207042814971576,
+   "failed": 0,
+   "peakRssMb": 291
+  },
+  {
+   "workers": 3,
+   "runs": 90,
+   "seconds": 5.9568854700000005,
+   "runsPerSecond": 15.108566456960938,
+   "failed": 0,
+   "peakRssMb": 384
+  },
+  {
+   "workers": 4,
+   "runs": 90,
+   "seconds": 5.45898623,
+   "runsPerSecond": 16.48657758200647,
+   "failed": 0,
+   "peakRssMb": 458
+  }
+ ]
+}
