@@ -61,4 +61,21 @@ Each fitted variant was simulated again (16 paths of 1,088 days) with and withou
 - Changes in news explain only a fifth to a third of the variance of daily returns.
 - Clustering of order imbalance is weak everywhere (at most 0.07). Absolute returns and volume are correlated at about 0.4 in every variant, also the rejected ones, so this statistic does not separate them.
 
-<!-- multi -->
+## One index security or ten shares?
+
+The index was represented by one synthetic security. The alternative: ten shares with correlated news and ten times the traders and money. The volatility of each share comes from the data; nothing was fitted again. Compared with an equal-weight index of the ten most traded Vietnamese shares with a complete history, August 2017 to 2021. These were chosen with today's knowledge, so companies that disappeared are missing. 16 paths, mean and 90% range. Script: `research/studies/multi_asset.py`.
+
+| Statistic | Observed | One security | Ten shares, each trader follows one |
+|---|---|---|---|
+| Daily volatility | 0.015 | 0.013 | 0.010 |
+| Autocorrelation, lag 1 | 0.01 | -0.04 [-0.09, 0.04] | **0.17** [0.07, 0.26] |
+| Clustering, lags 1-5 | 0.21 | 0.19 | 0.27 |
+| Clustering, lags 6-20 | 0.12 | 0.07 | 0.12 |
+| Inverse tail index | 0.29 | 0.31 | 0.30 |
+| Mean correlation between shares | 0.41 | - | **0.25** [0.20, 0.33] |
+| Share of the first factor | 0.49 | - | 0.33 |
+
+**More shares did not make the index better without new calibration.** Clustering at long lags comes closer, volatility and autocorrelation move away. The shares take up common news at different speeds, which leaves them too weakly correlated and gives the index a momentum that the data do not have. When every trader follows all ten shares, this gets worse, and prices stay 7% away from value on average.
+
+So the one-security market remains the tested one. It is a model of an index, not of shares.
+

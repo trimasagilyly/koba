@@ -159,6 +159,294 @@
     ],
     "covered": true,
     "error_share_of_box": 0.013670587545506718
+   },
+   {
+    "dataset": 4,
+    "parameter": "Fundamental daily volatility",
+    "truth": 0.013440726822564949,
+    "estimate": 0.013749140688639498,
+    "interval_90": [
+     0.012021320930334787,
+     0.013746810235919067
+    ],
+    "covered": true,
+    "error_share_of_box": 0.017134103670808292
+   },
+   {
+    "dataset": 4,
+    "parameter": "Log-variance standard deviation",
+    "truth": 1.200609872234514,
+    "estimate": 0.9877660912945537,
+    "interval_90": [
+     0.9661694895193906,
+     1.2044280824694755
+    ],
+    "covered": true,
+    "error_share_of_box": 0.10642189046998013
+   },
+   {
+    "dataset": 4,
+    "parameter": "Volatility persistence",
+    "truth": 0.9346740784921462,
+    "estimate": 0.9546047861656173,
+    "interval_90": [
+     0.9118102094942835,
+     0.9794249192272643
+    ],
+    "covered": true,
+    "error_share_of_box": 0.04026405590600212
+   },
+   {
+    "dataset": 5,
+    "parameter": "Fundamental daily volatility",
+    "truth": 0.013440726822564949,
+    "estimate": 0.017202905465944326,
+    "interval_90": [
+     0.016931461150073823,
+     0.01823438339961256
+    ],
+    "covered": false,
+    "error_share_of_box": 0.2090099246321876
+   },
+   {
+    "dataset": 5,
+    "parameter": "Log-variance standard deviation",
+    "truth": 1.200609872234514,
+    "estimate": 1.4456329481908128,
+    "interval_90": [
+     1.1972933441945657,
+     1.4453328188948023
+    ],
+    "covered": true,
+    "error_share_of_box": 0.1225115379781494
+   },
+   {
+    "dataset": 5,
+    "parameter": "Volatility persistence",
+    "truth": 0.9346740784921462,
+    "estimate": 0.9645314975478764,
+    "interval_90": [
+     0.9589476908976923,
+     0.9735318458609793
+    ],
+    "covered": false,
+    "error_share_of_box": 0.06031801829440432
+   },
+   {
+    "dataset": 6,
+    "parameter": "Fundamental daily volatility",
+    "truth": 0.013440726822564949,
+    "estimate": 0.009468431736823704,
+    "interval_90": [
+     0.007590075566270331,
+     0.009461923701526211
+    ],
+    "covered": false,
+    "error_share_of_box": 0.220683060318958
+   },
+   {
+    "dataset": 6,
+    "parameter": "Log-variance standard deviation",
+    "truth": 1.200609872234514,
+    "estimate": 0.8906792571889708,
+    "interval_90": [
+     0.7533664776033638,
+     1.060115586743829
+    ],
+    "covered": false,
+    "error_share_of_box": 0.1549653075227716
+   },
+   {
+    "dataset": 6,
+    "parameter": "Volatility persistence",
+    "truth": 0.9346740784921462,
+    "estimate": 0.8803134970780226,
+    "interval_90": [
+     0.815527796894662,
+     0.9132370071983298
+    ],
+    "covered": false,
+    "error_share_of_box": 0.10981935639216886
+   },
+   {
+    "dataset": 7,
+    "parameter": "Fundamental daily volatility",
+    "truth": 0.013440726822564949,
+    "estimate": 0.015004071033626372,
+    "interval_90": [
+     0.013042909678879623,
+     0.0166257947788606
+    ],
+    "covered": true,
+    "error_share_of_box": 0.08685245617007904
+   },
+   {
+    "dataset": 7,
+    "parameter": "Log-variance standard deviation",
+    "truth": 1.200609872234514,
+    "estimate": 1.1612622484470274,
+    "interval_90": [
+     1.106161917217105,
+     1.4183833009291211
+    ],
+    "covered": true,
+    "error_share_of_box": 0.019673811893743287
+   },
+   {
+    "dataset": 7,
+    "parameter": "Volatility persistence",
+    "truth": 0.9346740784921462,
+    "estimate": 0.935879900327242,
+    "interval_90": [
+     0.7783046455567091,
+     0.9348455854164515
+    ],
+    "covered": true,
+    "error_share_of_box": 0.002436003707264174
+   },
+   {
+    "dataset": 8,
+    "parameter": "Fundamental daily volatility",
+    "truth": 0.013440726822564949,
+    "estimate": 0.015280080329985948,
+    "interval_90": [
+     0.01311397777223952,
+     0.016655206499789566
+    ],
+    "covered": true,
+    "error_share_of_box": 0.10218630596783329
+   },
+   {
+    "dataset": 8,
+    "parameter": "Log-variance standard deviation",
+    "truth": 1.200609872234514,
+    "estimate": 1.288692404744373,
+    "interval_90": [
+     0.9396873082045913,
+     1.457155363419022
+    ],
+    "covered": true,
+    "error_share_of_box": 0.044041266254929545
+   },
+   {
+    "dataset": 8,
+    "parameter": "Volatility persistence",
+    "truth": 0.9346740784921462,
+    "estimate": 0.8888981997102448,
+    "interval_90": [
+     0.8233517424699602,
+     0.9037472655267629
+    ],
+    "covered": false,
+    "error_share_of_box": 0.09247652279172017
+   },
+   {
+    "dataset": 9,
+    "parameter": "Fundamental daily volatility",
+    "truth": 0.013440726822564949,
+    "estimate": 0.013141011820735436,
+    "interval_90": [
+     0.010317934994993096,
+     0.014360483341643191
+    ],
+    "covered": true,
+    "error_share_of_box": 0.01665083343497294
+   },
+   {
+    "dataset": 9,
+    "parameter": "Log-variance standard deviation",
+    "truth": 1.200609872234514,
+    "estimate": 1.3375680281870883,
+    "interval_90": [
+     0.9545601051977131,
+     1.5149954858479584
+    ],
+    "covered": true,
+    "error_share_of_box": 0.06847907797628716
+   },
+   {
+    "dataset": 9,
+    "parameter": "Volatility persistence",
+    "truth": 0.9346740784921462,
+    "estimate": 0.9101642382486819,
+    "interval_90": [
+     0.7046185942175733,
+     0.9279403824541905
+    ],
+    "covered": false,
+    "error_share_of_box": 0.04951482877467549
+   },
+   {
+    "dataset": 10,
+    "parameter": "Fundamental daily volatility",
+    "truth": 0.013440726822564949,
+    "estimate": 0.010484607253688251,
+    "interval_90": [
+     0.009115640356022046,
+     0.011966047265480229
+    ],
+    "covered": false,
+    "error_share_of_box": 0.16422886493759428
+   },
+   {
+    "dataset": 10,
+    "parameter": "Log-variance standard deviation",
+    "truth": 1.200609872234514,
+    "estimate": 0.8906792571889708,
+    "interval_90": [
+     0.8685695331860573,
+     1.2676082478787383
+    ],
+    "covered": true,
+    "error_share_of_box": 0.1549653075227716
+   },
+   {
+    "dataset": 10,
+    "parameter": "Volatility persistence",
+    "truth": 0.9346740784921462,
+    "estimate": 0.9395024214753374,
+    "interval_90": [
+     0.8958261394431194,
+     0.9925037360732216
+    ],
+    "covered": true,
+    "error_share_of_box": 0.00975422824887096
+   },
+   {
+    "dataset": 11,
+    "parameter": "Fundamental daily volatility",
+    "truth": 0.013440726822564949,
+    "estimate": 0.019175201950203693,
+    "interval_90": [
+     0.012523915250118232,
+     0.01916379803788385
+    ],
+    "covered": true,
+    "error_share_of_box": 0.31858195153548574
+   },
+   {
+    "dataset": 11,
+    "parameter": "Log-variance standard deviation",
+    "truth": 1.200609872234514,
+    "estimate": 1.536433291650674,
+    "interval_90": [
+     1.0958989399867078,
+     1.5347632836178993
+    ],
+    "covered": true,
+    "error_share_of_box": 0.16791170970808
+   },
+   {
+    "dataset": 11,
+    "parameter": "Volatility persistence",
+    "truth": 0.9346740784921462,
+    "estimate": 0.9509905381660205,
+    "interval_90": [
+     0.7024938166909921,
+     0.9499043382520181
+    ],
+    "covered": true,
+    "error_share_of_box": 0.032962544795705644
    }
   ],
   "C2 strategy switching": [
