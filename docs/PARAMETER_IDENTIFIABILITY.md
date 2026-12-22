@@ -48,10 +48,10 @@ Data were simulated from known parameters on the real engine and then fitted lik
 
 | Variant | Design points within 4 units of the best objective | How far they spread |
 |---|---|---|
-| B1 | 13 | a connected region; volatility and persistence each constrained |
+| B1 | 13 | 22% to 36% of the search range per parameter |
 | B3 | 3 | share of turbulent days and contrast compensate each other |
-| C1 | 11 | almost the whole range of attention strength and half-life |
-| C2 | 6 | most of the range of herding |
+| C1 | 11 | 88% of the range of the half-life, 66% of noise activity, 35% of attention strength |
+| C2 | 6 | 57% to 58% of the range of order size and reaction to mispricing, 34% of herding |
 
 B1 and B3 are different processes with nearly the same objective (11.0 and 11.1) and the same check p. Daily data cannot separate them.
 
