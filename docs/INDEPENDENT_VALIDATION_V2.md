@@ -13,6 +13,6 @@ Written when only the Phase I baseline had complete results and the first news-v
 ## Evaluation
 
 - One model, once per window. Parameters come from the fitting window and are not changed.
-- First window: **VN-Index, 16 January 2013 to 23 August 2017**. Second: **S&P 500, 2019 to 22 December 2026**, same structure, parameters estimated on 1999-2014 with the same procedure.
+- First window: **VN-Index, 16 January 2013 to 23 August 2017**. Second: **S&P 500, 2019 to 21 December 2026** (22 December was cut before opening, because its session was not over), same structure, parameters estimated on 1999-2014 with the same procedure.
 - Passed means joint p of at least 0.05. The Phase I model and the five statistical baselines are scored on the same windows.
 - The result is reported whatever it is.
