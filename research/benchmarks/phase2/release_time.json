@@ -1,0 +1,156 @@
+{
+ "schema": "polisim.study/1",
+ "study": "settlement lag against release time",
+ "data": "synthetic",
+ "control": "T+2 13:00",
+ "replications": 12,
+ "days": 15,
+ "warmup": 20,
+ "masterSeed": 20261227,
+ "rows": [
+  {
+   "arm": "T+2 open",
+   "outcome": "depthMn",
+   "relative_pct": 0.7507756653811963,
+   "relative_se": 0.3338039106853129
+  },
+  {
+   "arm": "T+2 open",
+   "outcome": "quotedSpreadBps",
+   "relative_pct": 0.6193387583210395,
+   "relative_se": 0.6577348465249302
+  },
+  {
+   "arm": "T+2 open",
+   "outcome": "realizedVolDaily",
+   "relative_pct": -0.07410785147677106,
+   "relative_se": 2.076330273381529
+  },
+  {
+   "arm": "T+2 open",
+   "outcome": "valueBn",
+   "relative_pct": -2.30638680506941,
+   "relative_se": 2.4256110551196084
+  },
+  {
+   "arm": "T+1 13:00",
+   "outcome": "depthMn",
+   "relative_pct": 0.39889327475798775,
+   "relative_se": 0.20512198026412942
+  },
+  {
+   "arm": "T+1 13:00",
+   "outcome": "quotedSpreadBps",
+   "relative_pct": -0.6042583172686306,
+   "relative_se": 0.6069599085775599
+  },
+  {
+   "arm": "T+1 13:00",
+   "outcome": "realizedVolDaily",
+   "relative_pct": -3.3654425757004676,
+   "relative_se": 1.3344133803423832
+  },
+  {
+   "arm": "T+1 13:00",
+   "outcome": "valueBn",
+   "relative_pct": -0.8795928174523706,
+   "relative_se": 1.7742462676844721
+  },
+  {
+   "arm": "T+1 open",
+   "outcome": "depthMn",
+   "relative_pct": 0.7557397715146177,
+   "relative_se": 0.2818208569559037
+  },
+  {
+   "arm": "T+1 open",
+   "outcome": "quotedSpreadBps",
+   "relative_pct": 1.2453076932534035,
+   "relative_se": 0.556625468155727
+  },
+  {
+   "arm": "T+1 open",
+   "outcome": "realizedVolDaily",
+   "relative_pct": -1.5092636204470982,
+   "relative_se": 1.7438946384785403
+  },
+  {
+   "arm": "T+1 open",
+   "outcome": "valueBn",
+   "relative_pct": -3.662117364134215,
+   "relative_se": 1.3986177427006001
+  },
+  {
+   "arm": "T+3 13:00",
+   "outcome": "depthMn",
+   "relative_pct": 0.2150196416182492,
+   "relative_se": 0.24011956078973803
+  },
+  {
+   "arm": "T+3 13:00",
+   "outcome": "quotedSpreadBps",
+   "relative_pct": -0.3487962415919925,
+   "relative_se": 0.5016192509973273
+  },
+  {
+   "arm": "T+3 13:00",
+   "outcome": "realizedVolDaily",
+   "relative_pct": -0.7371218679232673,
+   "relative_se": 1.281977598845648
+  },
+  {
+   "arm": "T+3 13:00",
+   "outcome": "valueBn",
+   "relative_pct": -0.0002615513631470113,
+   "relative_se": 2.4487544275544306
+  },
+  {
+   "arm": "T+3 open",
+   "outcome": "depthMn",
+   "relative_pct": 0.4284521518426892,
+   "relative_se": 0.3051168044779743
+  },
+  {
+   "arm": "T+3 open",
+   "outcome": "quotedSpreadBps",
+   "relative_pct": 0.8573440566885978,
+   "relative_se": 0.5457692288530914
+  },
+  {
+   "arm": "T+3 open",
+   "outcome": "realizedVolDaily",
+   "relative_pct": 0.27759221830220976,
+   "relative_se": 1.9859499482369156
+  },
+  {
+   "arm": "T+3 open",
+   "outcome": "valueBn",
+   "relative_pct": -0.08276257109660175,
+   "relative_se": 2.148219715106336
+  },
+  {
+   "arm": "T+0",
+   "outcome": "depthMn",
+   "relative_pct": 0.7698635602393967,
+   "relative_se": 0.3066982269165988
+  },
+  {
+   "arm": "T+0",
+   "outcome": "quotedSpreadBps",
+   "relative_pct": 0.7493888136114689,
+   "relative_se": 0.5249211118249417
+  },
+  {
+   "arm": "T+0",
+   "outcome": "realizedVolDaily",
+   "relative_pct": -3.5797724882735524,
+   "relative_se": 1.9943582623569494
+  },
+  {
+   "arm": "T+0",
+   "outcome": "valueBn",
+   "relative_pct": -5.92894289323256,
+   "relative_se": 2.4316987264474994
+  }
+ ]
+}

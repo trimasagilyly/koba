@@ -34,8 +34,8 @@ node cli/app.ts stop
 |---|---|---|
 | Installation, build, start and stop | this environment and GitHub Actions | GitHub Actions, `windows-latest` (Windows Server) |
 | Engine, experiment and platform tests | yes | yes, with the same event digests |
-| Python tests | yes | see the last run |
-| Interface test in a real browser | yes | see the last run |
+| Python tests | yes | yes |
+| Interface test in a real browser | yes | yes |
 | Double-click on `PoliSim.cmd`, automatic opening of the browser | n/a | **not verified**: needs a person at a desktop |
 | Windows 10 or 11 on a home computer, other languages, virus scanners | n/a | **not verified** |
 | macOS | **not verified** | |
@@ -72,3 +72,16 @@ Every file is stored with its checksum. Restoring checks all of them first and n
 - **A job failed.** Research home, Jobs: click its name to read the message. Nothing else is affected.
 - **The computer was switched off during an experiment.** Start PoliSim and run the experiment again: finished runs are kept.
 - **Port 3000 is taken.** The next free port is used and shown.
+
+## Recorded runs
+
+Each run installs from scratch, then does type check, lint, Node tests, Python tests, build and the browser test on both systems.
+
+| Commit | Ubuntu | Windows | |
+|---|---|---|---|
+| [fd8001d](https://github.com/trimasagilyly/koba/actions/runs/51129219930) | passed | **failed** | the package rebuild needed bash; replaced |
+| [6c893c1](https://github.com/trimasagilyly/koba/actions/runs/51130148617) | **failed** | **failed** | one outdated test, fixed in the next commit |
+| [c563d8a](https://github.com/trimasagilyly/koba/actions/runs/51130337547) | passed | passed | |
+| [e850d68](https://github.com/trimasagilyly/koba/actions/runs/51131135194) | passed | passed | |
+| [bea5053](https://github.com/trimasagilyly/koba/actions/runs/51132260539) | passed | passed | |
+| [e9cf888](https://github.com/trimasagilyly/koba/actions/runs/51133242005) | passed | passed | |
