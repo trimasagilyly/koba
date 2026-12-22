@@ -29,11 +29,24 @@ def extra(r: np.ndarray) -> np.ndarray:
 
 
 # ------------------------------------------------------------------ inference
-def bootstrap_moments(r: np.ndarray, reps: int, rng, block: int = 60, f=moments) -> np.ndarray:
+def moments_many(X: np.ndarray) -> np.ndarray:
+    """`moments` for every row of X at once (same definitions; equality is tested)."""
+    n = X.shape[1]
+    c = X - X.mean(1, keepdims=True); v = (c * c).sum(1)
+    k = n * (c**4).sum(1) / v**2 - 3
+    a = np.abs(X); s = -np.partition(-a, m := max(5, int(n * 0.05)), axis=1)[:, : m + 1]; s = -np.sort(-s, axis=1)
+    hill = 1 / np.mean(np.log(s[:, :m] / s[:, m : m + 1]), axis=1)
+    a = a - a.mean(1, keepdims=True); d = (a * a).sum(1)
+    ac = np.stack([np.einsum("ij,ij->i", a[:, h:], a[:, :-h]) / d for h in range(1, 21)])
+    return np.column_stack([np.sqrt(v / (n - 1)), np.sign(k) * np.log1p(np.abs(k)), 1 / hill, np.einsum("ij,ij->i", c[:, 1:], c[:, :-1]) / v, ac[:5].mean(0), ac[5:].mean(0)])
+
+
+def bootstrap_moments(r: np.ndarray, reps: int, rng, block: int = 60) -> np.ndarray:
     """Circular block bootstrap. Blocks are longer than the longest lag used (20), so clustering survives inside a block."""
     n, x = len(r), np.concatenate([r, r])
     k = n // block + 1
-    return np.array([f(x[(rng.integers(0, n, k)[:, None] + np.arange(block)).ravel()[:n]]) for _ in range(reps)])
+    i = (rng.integers(0, n, (reps, k))[:, :, None] + np.arange(block)).reshape(reps, -1)[:, :n]
+    return np.concatenate([moments_many(x[q]) for q in np.array_split(i, max(1, reps // 100))])
 
 
 def regularise(C: np.ndarray, shrink: float = SHRINK) -> np.ndarray:
@@ -212,6 +225,7 @@ def assess(sim: list[np.ndarray], obs: np.ndarray, seed: int) -> dict:
     E, e = np.array([extra(p) for p in sim]), extra(obs)
     x = mahalanobis_reference(E, e)
     return {
+        "joint_p": min(1.0, 2 * min(a["p"], b["p"])),  # Bonferroni: 5% error for the pair of tests
         "predictive": {**a, "p_single": dict(zip(MOMENTS, a["p_single"]))}, "data_covariance": b, "observed": dict(zip(MOMENTS, m)), "simulated_mean": dict(zip(MOMENTS, M.mean(0))), "simulated_90": {k: np.quantile(M[:, i], [0.05, 0.95]).tolist() for i, k in enumerate(MOMENTS)},
         "untargeted": {k: {"observed": e[i], "simulated_mean": E[:, i].mean(), "simulated_90": np.quantile(E[:, i], [0.05, 0.95]).tolist(), "p": x["p_single"][i]} for i, k in enumerate(EXTRA)},
     }
@@ -244,14 +258,14 @@ def run_plan(plan_path: str, only: list[str] | None = None, log=print) -> dict:
         for j, (k, (a, b)) in enumerate(win.items()):
             x = r[a:b].to_numpy()
             tests[k][name] = assess(model_paths(plan, fits[name], len(x), count, plan["seed"] + 100 + j), x, plan["seed"] + j)
-        log(f"{name:28} " + "  ".join(f"{k}: p {tests[k][name]['predictive']['p']:.3f} / {tests[k][name]['data_covariance']['p']:.3f}, distance {tests[k][name]['data_covariance']['statistic']:.1f}" for k in win))
+        log(f"{name:28} " + "  ".join(f"{k}: joint p {tests[k][name]['joint_p']:.3f}, distance {tests[k][name]['data_covariance']['statistic']:.1f}" for k in win))
     pars = {}
     for name in BASELINES:
         for j, (k, (a, b)) in enumerate(win.items()):
             x = r[a:b].to_numpy()
             pars[name], sim = baseline_paths(name, train, len(x), 200, plan["seed"])
             tests[k][name] = assess(sim, x, plan["seed"] + j)
-        log(f"{name:28} " + "  ".join(f"{k}: p {tests[k][name]['predictive']['p']:.3f} / {tests[k][name]['data_covariance']['p']:.3f}, distance {tests[k][name]['data_covariance']['statistic']:.1f}" for k in win))
+        log(f"{name:28} " + "  ".join(f"{k}: joint p {tests[k][name]['joint_p']:.3f}, distance {tests[k][name]['data_covariance']['statistic']:.1f}" for k in win))
     res = {
         "schema": "polisim.calibration/2", "id": id, "created_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "engine_hash": abm.engine_hash(), "plan": plan, "family": fam,
         "dataset": {k: man[k] for k in ("dataset_id", "source", "checksum_sha256", "first_observation", "last_observation", "notes")}, "role": "development",
@@ -284,7 +298,7 @@ def evaluate(protocol_path: str, log=print) -> dict:
     for name in BASELINES:
         out[name] = assess(baseline_paths(name, train, len(x), p["paths"], p["seed"])[1], x, p["seed"])
     a = out[p["selected_model"]]
-    ok = a["predictive"]["p"] >= p["criteria"]["p_min"] and a["data_covariance"]["p"] >= p["criteria"]["p_min"]
+    ok = a["joint_p"] >= p["criteria"]["joint_p_min"]
     res = {"schema": "polisim.evaluation/2", "protocol": p, "opened": opened, "created_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "engine_hash": abm.engine_hash(), "n": len(x), "first": str(r.index[0].date()), "last": str(r.index[-1].date()), "data_findings": findings,
            "verdict": {"passed": bool(ok), "status": "not rejected on this window for these six daily-return moments" if ok else "rejected on this window", "scope": f"Daily close-to-close returns of {w['family']}, {w['start']} to {w['end']}. Says nothing about spreads, depth, intraday behaviour, single securities or settlement policy."}, "tests": out}
     paths.write_json(paths.HOME / "evaluations" / f"{p['name']}.json", res)

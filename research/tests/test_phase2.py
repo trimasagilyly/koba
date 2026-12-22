@@ -109,6 +109,14 @@ def test_joint_tests_accept_a_true_model_and_reject_a_wrong_one():
     assert r["p"] > 0.01 and 0 <= r["chi_square_rejection_rate_under_model"] <= 1
 
 
+def test_fast_moments_equal_the_reference_definition():
+    from polisim_research.calibrate import moments
+    from polisim_research.calibrate2 import moments_many
+
+    X = 0.01 * np.random.default_rng(1).standard_t(4, (7, 611))
+    assert np.allclose(moments_many(X), [moments(x) for x in X], rtol=1e-10)
+
+
 def test_fit_recovers_a_known_parameter_and_reports_simulation_error(monkeypatch, tmp_path):
     """The search is run on a cheap stand-in for the engine whose truth is known."""
     from polisim_research import abm, calibrate2

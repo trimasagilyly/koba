@@ -63,7 +63,7 @@ def main():
     elif a.cmd == "evaluate":
         from .calibrate2 import evaluate
 
-        r = evaluate(a.protocol); show({"opened": r["opened"], "verdict": r["verdict"], "p": {m: [t["predictive"]["p"], t["data_covariance"]["p"]] for m, t in r["tests"].items()}})
+        r = evaluate(a.protocol); show({"opened": r["opened"], "verdict": r["verdict"], "p": {m: {"joint": t["joint_p"], "predictive": t["predictive"]["p"], "data_covariance": t["data_covariance"]["p"]} for m, t in r["tests"].items()}})
     elif a.cmd == "registry":
         from . import registry
 

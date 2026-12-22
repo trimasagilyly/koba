@@ -1,0 +1,589 @@
+{
+ "schema": "polisim.study/1",
+ "study": "market-maker economics",
+ "data": "synthetic (preset vn-baseline)",
+ "warmup_days": 20,
+ "observation_days": 20,
+ "replications": 8,
+ "masterSeed": 20261224,
+ "units": "bps of the makers' wealth at the start of the observation window",
+ "table": [
+  {
+   "variant": "Phase I",
+   "set": {},
+   "tradingReturnBps.marketMaker": {
+    "mean": -154.32812956155976,
+    "se": 24.335912032172402
+   },
+   "spreadCaptureBps.marketMaker": {
+    "mean": 39.58794793876839,
+    "se": 4.1419309408354
+   },
+   "adverseSelectionBps.marketMaker": {
+    "mean": -22.020931745295897,
+    "se": 2.1659214365162875
+   },
+   "inventoryResultBps.marketMaker": {
+    "mean": -141.7134088314265,
+    "se": 23.354891910168387
+   },
+   "feesPaidBps.marketMaker": {
+    "mean": 30.181736923605737,
+    "se": 3.0922737888622835
+   },
+   "makerPausedShare": {
+    "mean": 0,
+    "se": 0
+   },
+   "quotedSpreadBps": {
+    "mean": 44.36369140931687,
+    "se": 0.9844096947334122
+   },
+   "depthMn": {
+    "mean": 5223.261086659047,
+    "se": 45.477636951240164
+   },
+   "twoSidedShare": {
+    "mean": 0.9996481481481482,
+    "se": 0.0002561223681183002
+   },
+   "realizedVolDaily": {
+    "mean": 0.015900696834128057,
+    "se": 0.000664869670116755
+   },
+   "valueBn": {
+    "mean": 299.335971375,
+    "se": 18.953613919059094
+   },
+   "inventoryRisk": {
+    "mean": 0.04170098639652553,
+    "se": 0.002387555580212519
+   }
+  },
+  {
+   "variant": "exchange fee only (3 bps, no tax)",
+   "set": {
+    "rules.fees.makerRate": 0.0003
+   },
+   "tradingReturnBps.marketMaker": {
+    "mean": -111.47430748533955,
+    "se": 16.41402456848107
+   },
+   "spreadCaptureBps.marketMaker": {
+    "mean": 37.38657936652488,
+    "se": 2.9319569023437912
+   },
+   "adverseSelectionBps.marketMaker": {
+    "mean": -20.656474050210857,
+    "se": 0.8417688696702867
+   },
+   "inventoryResultBps.marketMaker": {
+    "mean": -124.03127228495691,
+    "se": 17.669723851168147
+   },
+   "feesPaidBps.marketMaker": {
+    "mean": 4.173140516696655,
+    "se": 0.3250150883444297
+   },
+   "makerPausedShare": {
+    "mean": 0,
+    "se": 0
+   },
+   "quotedSpreadBps": {
+    "mean": 44.79661029249024,
+    "se": 1.1249212047631216
+   },
+   "depthMn": {
+    "mean": 5278.427140551327,
+    "se": 42.09200366919801
+   },
+   "twoSidedShare": {
+    "mean": 0.9996666666666667,
+    "se": 0.0002416547565432439
+   },
+   "realizedVolDaily": {
+    "mean": 0.01574785891168167,
+    "se": 0.00030366450685245485
+   },
+   "valueBn": {
+    "mean": 286.82690049999997,
+    "se": 12.435140429156407
+   },
+   "inventoryRisk": {
+    "mean": 0.04271380984810161,
+    "se": 0.0037668848989882895
+   }
+  },
+  {
+   "variant": "widening with volatility",
+   "set": {
+    "maker": {
+     "volatilityWidening": 1,
+     "adverseSelectionWeight": 0,
+     "inventoryLimit": 0,
+     "lossLimit": 0,
+     "lossHalfLifeDays": 5,
+     "pauseDays": 5,
+     "minCapital": 0
+    }
+   },
+   "tradingReturnBps.marketMaker": {
+    "mean": 6.330007413621288,
+    "se": 1.5333275379304794
+   },
+   "spreadCaptureBps.marketMaker": {
+    "mean": 3.8148870284563734,
+    "se": 0.4439138577366176
+   },
+   "adverseSelectionBps.marketMaker": {
+    "mean": 0.30585714981075784,
+    "se": 0.22679686024971404
+   },
+   "inventoryResultBps.marketMaker": {
+    "mean": 3.630780910464792,
+    "se": 1.5649515011709518
+   },
+   "feesPaidBps.marketMaker": {
+    "mean": 1.4215176751106358,
+    "se": 0.12790207620653776
+   },
+   "makerPausedShare": {
+    "mean": 0,
+    "se": 0
+   },
+   "quotedSpreadBps": {
+    "mean": 54.78452976831797,
+    "se": 1.7164408305514023
+   },
+   "depthMn": {
+    "mean": 1399.080319703863,
+    "se": 89.67391814167422
+   },
+   "twoSidedShare": {
+    "mean": 0.9966574074074073,
+    "se": 0.0006257955939573537
+   },
+   "realizedVolDaily": {
+    "mean": 0.03366116819152027,
+    "se": 0.0020402134801236873
+   },
+   "valueBn": {
+    "mean": 217.04335937499997,
+    "se": 8.405432908247786
+   },
+   "inventoryRisk": {
+    "mean": 0.01992788915428286,
+    "se": 0.001396156417940798
+   }
+  },
+  {
+   "variant": "adverse-selection premium",
+   "set": {
+    "maker": {
+     "volatilityWidening": 0,
+     "adverseSelectionWeight": 1,
+     "inventoryLimit": 0,
+     "lossLimit": 0,
+     "lossHalfLifeDays": 5,
+     "pauseDays": 5,
+     "minCapital": 0
+    }
+   },
+   "tradingReturnBps.marketMaker": {
+    "mean": -17.894085599543025,
+    "se": 5.037572949774678
+   },
+   "spreadCaptureBps.marketMaker": {
+    "mean": 21.017329324092486,
+    "se": 1.5827641316306333
+   },
+   "adverseSelectionBps.marketMaker": {
+    "mean": -10.167793926990552,
+    "se": 0.4008720766347937
+   },
+   "inventoryResultBps.marketMaker": {
+    "mean": -17.929014068572883,
+    "se": 5.858517270252375
+   },
+   "feesPaidBps.marketMaker": {
+    "mean": 10.814606928072074,
+    "se": 0.6901362040645376
+   },
+   "makerPausedShare": {
+    "mean": 0,
+    "se": 0
+   },
+   "quotedSpreadBps": {
+    "mean": 52.282538087292764,
+    "se": 1.4308966500133418
+   },
+   "depthMn": {
+    "mean": 2913.719902196306,
+    "se": 112.38721078683572
+   },
+   "twoSidedShare": {
+    "mean": 0.9998611111111111,
+    "se": 0.0000797280061688917
+   },
+   "realizedVolDaily": {
+    "mean": 0.022108507701930184,
+    "se": 0.0007842615600360211
+   },
+   "valueBn": {
+    "mean": 240.9849215,
+    "se": 7.608723428398806
+   },
+   "inventoryRisk": {
+    "mean": 0.03438094174587771,
+    "se": 0.001875988805197047
+   }
+  },
+  {
+   "variant": "position limit (5 quotes)",
+   "set": {
+    "maker": {
+     "volatilityWidening": 0,
+     "adverseSelectionWeight": 0,
+     "inventoryLimit": 5,
+     "lossLimit": 0,
+     "lossHalfLifeDays": 5,
+     "pauseDays": 5,
+     "minCapital": 0
+    }
+   },
+   "tradingReturnBps.marketMaker": {
+    "mean": -154.32812956155976,
+    "se": 24.335912032172402
+   },
+   "spreadCaptureBps.marketMaker": {
+    "mean": 39.58794793876839,
+    "se": 4.1419309408354
+   },
+   "adverseSelectionBps.marketMaker": {
+    "mean": -22.020931745295897,
+    "se": 2.1659214365162875
+   },
+   "inventoryResultBps.marketMaker": {
+    "mean": -141.7134088314265,
+    "se": 23.354891910168387
+   },
+   "feesPaidBps.marketMaker": {
+    "mean": 30.181736923605737,
+    "se": 3.0922737888622835
+   },
+   "makerPausedShare": {
+    "mean": 0,
+    "se": 0
+   },
+   "quotedSpreadBps": {
+    "mean": 44.36369140931687,
+    "se": 0.9844096947334122
+   },
+   "depthMn": {
+    "mean": 5223.261086659047,
+    "se": 45.477636951240164
+   },
+   "twoSidedShare": {
+    "mean": 0.9996481481481482,
+    "se": 0.0002561223681183002
+   },
+   "realizedVolDaily": {
+    "mean": 0.015900696834128057,
+    "se": 0.000664869670116755
+   },
+   "valueBn": {
+    "mean": 299.335971375,
+    "se": 18.953613919059094
+   },
+   "inventoryRisk": {
+    "mean": 0.04170098639652553,
+    "se": 0.002387555580212519
+   }
+  },
+  {
+   "variant": "pause after losses",
+   "set": {
+    "maker": {
+     "volatilityWidening": 0,
+     "adverseSelectionWeight": 0,
+     "inventoryLimit": 0,
+     "lossLimit": 0.005,
+     "lossHalfLifeDays": 5,
+     "pauseDays": 5,
+     "minCapital": 0
+    }
+   },
+   "tradingReturnBps.marketMaker": {
+    "mean": -102.46704079922313,
+    "se": 7.487299769001375
+   },
+   "spreadCaptureBps.marketMaker": {
+    "mean": 34.708536119982035,
+    "se": 2.2253674041884794
+   },
+   "adverseSelectionBps.marketMaker": {
+    "mean": -18.881992055079763,
+    "se": 1.5038093677552675
+   },
+   "inventoryResultBps.marketMaker": {
+    "mean": -94.11553034046085,
+    "se": 6.905506125006256
+   },
+   "feesPaidBps.marketMaker": {
+    "mean": 24.17805452366457,
+    "se": 1.2986275141604695
+   },
+   "makerPausedShare": {
+    "mean": 0.258125,
+    "se": 0.043207736369114
+   },
+   "quotedSpreadBps": {
+    "mean": 45.62539029770027,
+    "se": 1.0767481831060546
+   },
+   "depthMn": {
+    "mean": 4016.832424641068,
+    "se": 192.2747726839003
+   },
+   "twoSidedShare": {
+    "mean": 0.9993611111111111,
+    "se": 0.00031580532008812604
+   },
+   "realizedVolDaily": {
+    "mean": 0.01827492071533167,
+    "se": 0.0009679162460271884
+   },
+   "valueBn": {
+    "mean": 278.288093,
+    "se": 8.525672013566174
+   },
+   "inventoryRisk": {
+    "mean": 0.04344025543590998,
+    "se": 0.002655089849999602
+   }
+  },
+  {
+   "variant": "all reactions",
+   "set": {
+    "maker": {
+     "volatilityWidening": 1,
+     "adverseSelectionWeight": 1,
+     "inventoryLimit": 5,
+     "lossLimit": 0.005,
+     "lossHalfLifeDays": 5,
+     "pauseDays": 5,
+     "minCapital": 0
+    }
+   },
+   "tradingReturnBps.marketMaker": {
+    "mean": 3.2431560051424677,
+    "se": 1.5466945495192512
+   },
+   "spreadCaptureBps.marketMaker": {
+    "mean": 2.7210184311536327,
+    "se": 0.2981287420923643
+   },
+   "adverseSelectionBps.marketMaker": {
+    "mean": 0.9242850538698537,
+    "se": 0.26835442281260824
+   },
+   "inventoryResultBps.marketMaker": {
+    "mean": 0.5298324985092354,
+    "se": 1.2616432141015737
+   },
+   "feesPaidBps.marketMaker": {
+    "mean": 0.9319799783902534,
+    "se": 0.06451258918807594
+   },
+   "makerPausedShare": {
+    "mean": 0.0003125,
+    "se": 0.0003125
+   },
+   "quotedSpreadBps": {
+    "mean": 54.78488303830381,
+    "se": 1.409147978491935
+   },
+   "depthMn": {
+    "mean": 1008.4310799278962,
+    "se": 65.61550856685511
+   },
+   "twoSidedShare": {
+    "mean": 0.9967962962962964,
+    "se": 0.0005754378748356808
+   },
+   "realizedVolDaily": {
+    "mean": 0.033553574692760324,
+    "se": 0.0016261645838504572
+   },
+   "valueBn": {
+    "mean": 215.1124995,
+    "se": 6.725756938062744
+   },
+   "inventoryRisk": {
+    "mean": 0.018265944891953552,
+    "se": 0.0017119231274329981
+   }
+  },
+  {
+   "variant": "all reactions, exchange fee only",
+   "set": {
+    "rules.fees.makerRate": 0.0003,
+    "maker": {
+     "volatilityWidening": 1,
+     "adverseSelectionWeight": 1,
+     "inventoryLimit": 5,
+     "lossLimit": 0.005,
+     "lossHalfLifeDays": 5,
+     "pauseDays": 5,
+     "minCapital": 0
+    }
+   },
+   "tradingReturnBps.marketMaker": {
+    "mean": 4.235452479502332,
+    "se": 1.4521682585499691
+   },
+   "spreadCaptureBps.marketMaker": {
+    "mean": 2.735591179305686,
+    "se": 0.29031090984457286
+   },
+   "adverseSelectionBps.marketMaker": {
+    "mean": 0.9287329282693467,
+    "se": 0.2678931839759319
+   },
+   "inventoryResultBps.marketMaker": {
+    "mean": 0.7141402793106313,
+    "se": 1.1893227845577419
+   },
+   "feesPaidBps.marketMaker": {
+    "mean": 0.14301190738333266,
+    "se": 0.009809340338834132
+   },
+   "makerPausedShare": {
+    "mean": 0.0003125,
+    "se": 0.0003125
+   },
+   "quotedSpreadBps": {
+    "mean": 54.79356829264239,
+    "se": 1.4034115397875564
+   },
+   "depthMn": {
+    "mean": 1008.180314182857,
+    "se": 65.47010447103592
+   },
+   "twoSidedShare": {
+    "mean": 0.9967962962962964,
+    "se": 0.0005754378748356808
+   },
+   "realizedVolDaily": {
+    "mean": 0.03352850513851358,
+    "se": 0.0016389206708419533
+   },
+   "valueBn": {
+    "mean": 215.10705324999998,
+    "se": 6.728944006398603
+   },
+   "inventoryRisk": {
+    "mean": 0.01824763767642238,
+    "se": 0.0017158253544464358
+   }
+  },
+  {
+   "variant": "makers leave after 0.5% loss of wealth",
+   "set": {
+    "maker": {
+     "volatilityWidening": 0,
+     "adverseSelectionWeight": 0,
+     "inventoryLimit": 0,
+     "lossLimit": 0,
+     "lossHalfLifeDays": 5,
+     "pauseDays": 5,
+     "minCapital": 0.995
+    }
+   },
+   "tradingReturnBps.marketMaker": {
+    "mean": -23.659863732938,
+    "se": 15.959216829011355
+   },
+   "spreadCaptureBps.marketMaker": {
+    "mean": 4.984673310115044,
+    "se": 3.5878364591030536
+   },
+   "adverseSelectionBps.marketMaker": {
+    "mean": -2.7805081186850042,
+    "se": 2.2507960390821573
+   },
+   "inventoryResultBps.marketMaker": {
+    "mean": -22.260747535074863,
+    "se": 14.852087633265976
+   },
+   "feesPaidBps.marketMaker": {
+    "mean": 3.6032813892931785,
+    "se": 2.6231849867198482
+   },
+   "makerPausedShare": {
+    "mean": 0.833125,
+    "se": 0.12602769501468428
+   },
+   "quotedSpreadBps": {
+    "mean": 52.863702334067234,
+    "se": 2.3204976151273584
+   },
+   "depthMn": {
+    "mean": 1257.7163218753526,
+    "se": 631.7832930723165
+   },
+   "twoSidedShare": {
+    "mean": 0.9939166666666666,
+    "se": 0.0011846425262297426
+   },
+   "realizedVolDaily": {
+    "mean": 0.032192727292362555,
+    "se": 0.003123240525564751
+   },
+   "valueBn": {
+    "mean": 222.71542900000003,
+    "se": 7.403594276211744
+   },
+   "inventoryRisk": {
+    "mean": 0.012192219238606361,
+    "se": 0.008013940166057302
+   }
+  },
+  {
+   "variant": "no market makers",
+   "set": {
+    "population.marketMaker": 0
+   },
+   "tradingReturnBps.marketMaker": null,
+   "spreadCaptureBps.marketMaker": null,
+   "adverseSelectionBps.marketMaker": null,
+   "inventoryResultBps.marketMaker": null,
+   "feesPaidBps.marketMaker": null,
+   "makerPausedShare": {
+    "mean": 0,
+    "se": 0
+   },
+   "quotedSpreadBps": {
+    "mean": 53.751468583631,
+    "se": 1.5486435196272113
+   },
+   "depthMn": {
+    "mean": 471.2843051083777,
+    "se": 11.57601486408409
+   },
+   "twoSidedShare": {
+    "mean": 0.9920555555555555,
+    "se": 0.0009525021968679376
+   },
+   "realizedVolDaily": {
+    "mean": 0.034508625034016215,
+    "se": 0.0014518221230062855
+   },
+   "valueBn": {
+    "mean": 238.64195675000005,
+    "se": 7.785821517841432
+   },
+   "inventoryRisk": null
+  }
+ ]
+}

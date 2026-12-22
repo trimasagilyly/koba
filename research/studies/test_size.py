@@ -8,7 +8,7 @@ from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from polisim_research.calibrate import MOMENTS, block_bootstrap, moments, score
-from polisim_research.calibrate2 import bootstrap_moments, data_covariance_reference, mahalanobis_reference, regularise
+from polisim_research.calibrate2 import bootstrap_moments, moments_many, regularise
 
 
 def sv(n, g, phi=0.95, s=1.2, sd=0.012):
@@ -36,7 +36,7 @@ def one(a):
     g = np.random.default_rng([k, n, list(DGP).index(model), list(DGP).index(truth)])
     x = DGP[truth](n, g); m = moments(x)
     sims = np.array([moments(DGP[model](n, g)) for _ in range(24)])
-    se = np.std([moments(b) for b in block_bootstrap(x, n, 200, g)], axis=0, ddof=1)
+    se = np.std(moments_many(np.array(list(block_bootstrap(x, n, 200, g)))), axis=0, ddof=1)
     v1 = score(sims.mean(0), m, np.sqrt(se**2 + sims.var(0, ddof=1) / 24))[0]
     boot = bootstrap_moments(x, 300, g)
     return m, v1, np.cov(boot.T)
@@ -51,7 +51,7 @@ def study(n, model, truth, reps, P, B=300):
     pred = np.array([mahalanobis_quick(M, o[0]) for o in out])
     dat = np.array([(1 + np.sum(ref2 >= (o[0] - mu) @ np.linalg.solve(regularise(o[2]) + sc / B, o[0] - mu))) / (B + 1) for o in out])
     f = lambda x: float(np.mean(x))
-    return {"n": n, "model_tested": model, "truth": truth, "datasets": reps, "version1_chi_square": f(v1 > CRIT), "predictive": f(pred < 0.05), "data_covariance": f(dat < 0.05), "both_required": f((pred < 0.05) | (dat < 0.05))}
+    return {"n": n, "model_tested": model, "truth": truth, "datasets": reps, "version1_chi_square": f(v1 > CRIT), "predictive": f(pred < 0.05), "data_covariance": f(dat < 0.05), "joint_bonferroni": f(np.minimum(pred, dat) < 0.025)}
 
 
 _loo = {}
@@ -76,6 +76,6 @@ if __name__ == "__main__":
         for n in (739, 1144):
             for model, truth in [("stochastic volatility", "stochastic volatility"), ("GARCH(1,1)-t", "GARCH(1,1)-t"), ("independent t(4)", "independent t(4)"), ("stochastic volatility", "independent t(4)"), ("independent t(4)", "stochastic volatility"), ("independent normal", "GARCH(1,1)-t"), ("stochastic volatility", "GARCH(1,1)-t")]:
                 rows.append(study(n, model, truth, reps, P)); r = rows[-1]
-                print(f"{n:5} {model:22} truth {truth:22} v1 {r['version1_chi_square']:.2f}  predictive {r['predictive']:.2f}  data-cov {r['data_covariance']:.2f}  either {r['both_required']:.2f}", flush=True)
+                print(f"{n:5} {model:22} truth {truth:22} v1 {r['version1_chi_square']:.2f}  predictive {r['predictive']:.2f}  data-cov {r['data_covariance']:.2f}  joint {r['joint_bonferroni']:.2f}", flush=True)
     out = Path(__file__).resolve().parents[1] / "benchmarks/phase2/test_size.json"
     out.write_text(json.dumps({"schema": "polisim.study/1", "study": "test size and power", "data": "synthetic", "nominal_level": 0.05, "monte_carlo_se_at_5_percent": float(np.sqrt(0.05 * 0.95 / reps)), "rows": rows}, indent=1) + "\n", encoding="utf8")
