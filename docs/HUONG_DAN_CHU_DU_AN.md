@@ -44,9 +44,9 @@ Mở http://localhost:3000. Giao diện dùng tiếng Anh.
 |---|---|
 | Đã kiểm thử | Khớp lệnh, thanh toán, sổ sách, khả năng lặp lại, thiết kế thí nghiệm, thống kê, kiểm tra dữ liệu, xuất kết quả |
 | Còn thử nghiệm | Hành vi nhà đầu tư và mọi tham số mặc định, bán khống, ký quỹ, tạm ngừng giao dịch |
-| Đã thử và không đạt | Khớp với lợi suất ngày của S&P 500: trên dữ liệu chưa từng thấy, mô hình kém hơn cả bước ngẫu nhiên |
-| Cần dữ liệu của bạn | Mọi kết luận về cổ phiếu Việt Nam, chênh lệch giá mua bán và sổ lệnh thật |
-| Cần bạn xác minh | Quy tắc giao dịch: lấy từ báo chí và công ty chứng khoán, chưa đối chiếu văn bản gốc. Bước giá và thứ tự ưu tiên ATO/ATC chưa được xác minh |
+| Đã thử và không đạt | Khớp với lợi suất ngày thực tế. VN-Index: đạt 3 trong 6 tiêu chí trên dữ liệu chưa từng thấy, nhưng xét tổng thể vẫn bị bác bỏ. S&P 500: kém hơn cả bước ngẫu nhiên |
+| Cần dữ liệu của bạn | Mọi kết luận về từng cổ phiếu Việt Nam, chênh lệch giá mua bán và sổ lệnh thật |
+| Cần bạn xác minh | Quy tắc giao dịch: lấy từ báo chí và công ty chứng khoán, chưa đối chiếu văn bản gốc. Biên độ và bước giá khớp với giá trần, giá sàn thực tế của 18 cổ phiếu HOSE; thứ tự ưu tiên ATO/ATC chưa được xác minh |
 
 T+0 và T+1 trong phần mềm là **giả định**, không phải quy định hiện hành.
 
@@ -58,7 +58,7 @@ Nếu giả định thêm rằng nhà đầu tư giao dịch nhiều hơn, đi�
 
 ## Việc cần bạn quyết định hoặc cung cấp
 
-1. Dữ liệu giá Việt Nam có giấy phép, gồm sự kiện doanh nghiệp và công ty đã hủy niêm yết. Đây là bước có giá trị nhất.
+1. Dữ liệu giá cổ phiếu Việt Nam có giấy phép, gồm sự kiện doanh nghiệp và công ty đã hủy niêm yết. Phần mềm có thể tải lịch sử giá từ dịch vụ biểu đồ của VNDIRECT (nút Download history), nhưng điều khoản sử dụng chưa được xác minh. Hãy kiểm tra trước khi công bố.
 2. Văn bản quy định gốc để xác nhận quy tắc.
 3. Có gộp nhánh `feature/research-workbench` vào `main` hay không. `main` chưa bị thay đổi.
 4. Tệp `data/sample/legacy_stocks.json` không rõ nguồn và giấy phép. Nên cân nhắc xóa trước khi công khai dự án.

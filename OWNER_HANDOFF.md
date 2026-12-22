@@ -34,7 +34,7 @@ Open http://localhost:3000.
 
 ## Five things to do
 
-1. **Import data.** Data explorer, Import data. Say where the file came from and match the columns. Read the report; nothing is fixed behind your back.
+1. **Import data.** Data explorer, Import data. Say where the file came from and match the columns, or download the VN-Index with Download history. Read the report; nothing is fixed behind your back.
 2. **Set up a market.** Market laboratory for rules, Agent laboratory for traders. Run simulation shows one example market.
 3. **Run an experiment.** Experiment studio. Write your question, choose what differs, press Run. One example market proves nothing; the experiment repeats it many times.
 4. **Read the result.** Results workbench. Look at the difference and its interval first. "Synthetic" means invented securities.
@@ -48,9 +48,9 @@ Details: [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
 |---|---|
 | Checked by tests | Order matching, settlement, accounting, repeatability, experiment design, statistics, data checks, export, every screen |
 | Works, but experimental | Traders' behaviour and all default numbers, short selling, margin, halts, the five less common trader types |
-| Tried and failed | Matching real daily returns (S&P 500). A simple random walk did better on unseen data |
-| Needs data from you | Anything about real Vietnamese shares; anything about real spreads or order books |
-| Needs checking by you | Trading rules. They come from press and broker reports, not from the regulations; tick sizes and auction priority are unverified |
+| Tried and failed | Matching real daily returns. VN-Index: half of the six tests passed on unseen data, and the model was rejected overall. S&P 500: worse than a random walk |
+| Needs data from you | Anything about single Vietnamese shares; anything about real spreads or order books |
+| Needs checking by you | Trading rules. They come from press and broker reports, not from the regulations. Price limits and tick sizes do match live prices of 18 HOSE stocks; auction priority is unverified |
 
 ## What the first study says
 
@@ -58,7 +58,7 @@ In the simulated market, moving from T+2 to T+0 gave about 7% more depth, 5% les
 
 ## What you need to decide or provide
 
-1. **A licensed Vietnamese price history**, with corporate actions and delisted companies. This is the most valuable next step.
+1. **A licensed Vietnamese stock history**, with corporate actions and delisted companies. The software can download index and stock history from a broker service, but its terms of use are unverified. Check them before you publish anything based on it.
 2. **The regulations**, to confirm the rules.
 3. **Whether to merge.** Everything is on the branch `feature/research-workbench`. `main` is untouched. The starting point is tagged `checkpoint/pre-workbench`.
 4. **The bundled stock list** `data/sample/legacy_stocks.json`. Its origin and licence are unknown. Consider removing it before making the project public.

@@ -7,7 +7,7 @@ Three different questions, answered separately.
 | Evidence | Result |
 |---|---|
 | Engine, accounting, matching, experiment and documentation tests (`npm test`) | 74 of 74 pass |
-| Data, statistics, calibration and full-workflow tests (`npm run test:py`) | 32 of 32 pass |
+| Data, statistics, calibration and full-workflow tests (`npm run test:py`) | 35 of 35 pass |
 | Browser test of every section (`npm run test:ui`) | 18 of 18 steps pass |
 | Cash and share conservation, checked at every simulated day close | 0 violations in 2,920 study runs |
 | Statistical tests: size under no effect, interval coverage, power | match nominal values within Monte Carlo error |
@@ -21,13 +21,14 @@ The workflow test imports a file, checks it, configures a market, runs an experi
 
 See [REPRODUCIBILITY.md](REPRODUCIBILITY.md).
 
-## 3. Does the model resemble a real market? No evidence that it does
+## 3. Does the model resemble a real market? Not well enough
 
 | Target | Status |
 |---|---|
 | S&P 500 daily returns, 2015-2018 held out | **Failed.** 5 of 6 moments rejected; last of 6 models |
-| Volume-volatility relation, same window | Consistent: correlation 0.164 observed, 0.214 simulated (90% range 0.149-0.266). One easy check, not validation |
-| Vietnamese equities, daily | Not attempted: no usable data |
+| Volume-volatility correlation | Consistent. S&P 500: 0.164 observed, 0.214 simulated (0.149-0.266). VN-Index: 0.208 observed, 0.173 simulated (0.127-0.212). One easy check, not validation |
+| VN-Index daily returns, 2024-2026 held out, plan committed in advance | **Failed.** 3 of 6 moments rejected; third of 6 models. Almost no volatility clustering |
+| Single Vietnamese stocks | Not attempted: no licensed, corporate-action-checked history |
 | Spreads, depth, order flow, anything intraday | Not attempted: no order-book data |
 | Effect of the 2022 settlement change | Not attempted. It would need event-study data and a separate causal design |
 

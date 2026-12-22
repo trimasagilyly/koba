@@ -50,6 +50,8 @@ The log holds every order and cancellation. Replay feeds them to the exchange wi
 | settlement-interactions | 1,280 | 1,280 | 0 |
 | settlement-robustness | 240 | 240 | 0 |
 
+The VN-Index calibration was also run twice with identical numbers.
+
 All on the machine that produced them. **Nobody else, and no other machine, has reproduced them yet.**
 
 ## Changing the science

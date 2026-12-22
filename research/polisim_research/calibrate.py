@@ -229,7 +229,8 @@ def calibrate(plan_path: str) -> dict:
     rank = {k: sorted(models, key=lambda m: models[m][k]["distance"]) for k in splits}
     a = models["ABM (calibrated)"]
     failed = [m for m in MOMENTS if abs(a["test"]["z"][m]) > 1.96]
-    status = "validated against these moments" if a["test"]["within_critical"] else ("partially validated" if len(failed) <= len(MOMENTS) // 2 else "not validated")
+    # A joint rejection is a rejection, however many single moments happen to match.
+    status = "validated against these moments" if a["test"]["within_critical"] else f"not validated ({len(MOMENTS) - len(failed)} of {len(MOMENTS)} moments matched)"
 
     # Volume-volatility relation, only where the data has volume. Not a calibration target.
     vv = None

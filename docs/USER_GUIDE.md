@@ -57,6 +57,14 @@ node cli/polisim.ts data import prices.csv --name hose --kind ohlcv --source "Wh
 
 **Use in the draft market** takes the last price and volatility from the data. You must enter the shares outstanding.
 
+### Vietnamese history
+
+**Download history** in the data explorer fetches a daily index or stock series from the chart service of VNDIRECT. It is unofficial and its terms are not verified: keep the data on your computer. From the command line:
+
+```bash
+node cli/polisim.ts data provider vndirect-daily --symbol VNINDEX --to 2026-12-22
+```
+
 ## Run an experiment
 
 1. Write a hypothesis. It is required.
@@ -92,7 +100,7 @@ Settlement-only is 600 runs, about half a minute on four CPUs. An interrupted ex
 
 ## Calibrate
 
-A plan is a JSON file; `research/plans/sp500-daily.json` is a complete example.
+A plan is a JSON file; `research/plans/` holds two complete examples, for the VN-Index and the S&P 500.
 
 ```bash
 node cli/polisim.ts data provider arch-index

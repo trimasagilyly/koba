@@ -8,6 +8,7 @@ Outputs of studies run with engine 3.0.0. All settlement studies use synthetic s
 | `settlement-interactions-4c87a2c7db75` | T+0 against T+2 under seven factors, 1,280 runs |
 | `settlement-behavioural-958df3d936d8` | Settlement and assumed behaviour separated, 800 runs |
 | `settlement-robustness-41507ba0e7b5` | All nine strategies, 10 and 30 days, 240 runs, exploratory |
+| `vnindex-daily-073fc7ddf43b` | Calibration to daily VN-Index returns, plan committed in advance. **Not validated**. Prices are not included |
 | `sp500-daily-779a38a474d0` | Calibration to daily S&P 500 returns. **Not validated** |
 
 The folders omit the engine source and Parquet copies that a full package contains. To rebuild a full package, run the study again and export it:
