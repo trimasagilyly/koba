@@ -39,4 +39,26 @@ The same test on models without a market:
 
 The rule was committed before the comparison finished (commit `c67ecb4`). B1 and B3 tie on the check windows. The rule gives ties to fewer parameters: **B1**. The rule asked for a combined variant (D) only if an endogenous and an exogenous variant each repaired a different failure. No endogenous variant repaired any, so D was not built.
 
-<!-- mechanisms -->
+## Where the clustering sits
+
+Each fitted variant was simulated again (16 paths of 1,088 days) with and without its mechanism. Clustering is the mean autocorrelation of absolute changes at lags 1-5. Script: `research/studies/mechanisms.py`.
+
+| Variant | News | Quotes (midpoint) | Trades (close) | Close, lags 6-20 | Log volume | Close with mechanism off |
+|---|---|---|---|---|---|---|
+| A baseline | 0.00 | 0.02 | 0.02 | 0.00 | 0.13 | |
+| **B1 stochastic volatility** | **0.26** | 0.21 | 0.21 | 0.10 | 0.30 | 0.04 |
+| B2 GARCH | 0.15 | 0.09 | 0.09 | 0.00 | 0.19 | 0.03 |
+| B3 regime switching | 0.18 | 0.14 | 0.15 | 0.07 | 0.16 | 0.03 |
+| C1 attention | 0.00 | 0.04 | 0.04 | 0.00 | 0.18 | 0.03 |
+| C2 strategy switching | 0.00 | 0.04 | 0.04 | 0.00 | 0.17 | 0.05 |
+| C3 order-flow persistence | 0.00 | 0.03 | 0.03 | 0.00 | 0.12 | 0.02 |
+| C4 liquidity withdrawal | 0.00 | 0.03 | 0.03 | 0.01 | 0.11 | 0.03 |
+
+- **In B1 to B3 the clustering is inherited.** The news already has more of it than the prices. Trading dilutes it a little and adds none.
+- Without its news process B1 falls back to 0.04. That small remainder comes from trading and is far below the observed 0.21.
+- The endogenous mechanisms raise the clustering of **trading volume** somewhat, not that of returns. In C2 the mechanism even lowers it.
+- **Negative autocorrelation of returns is made by the market.** News has none (-0.01); quotes and trades have -0.02 to -0.14. Orders push the price away from value and it comes back.
+- Changes in news explain only a fifth to a third of the variance of daily returns.
+- Clustering of order imbalance is weak everywhere (at most 0.07). Absolute returns and volume are correlated at about 0.4 in every variant, also the rejected ones, so this statistic does not separate them.
+
+<!-- multi -->

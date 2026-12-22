@@ -26,8 +26,8 @@ def measure(o: dict) -> dict:
     out = {}
     for k, x in r.items():
         out |= {f"{k}: sd": x.std(ddof=1), f"{k}: acf r(1)": ac(x, [1]), f"{k}: acf |r| 1-5": ac(np.abs(x), near), f"{k}: acf |r| 6-20": ac(np.abs(x), far)}
-    v = o["volume"][:, 0]
-    out |= {"log volume: acf 1-5": ac(np.log(v), near), "|order imbalance|: acf 1-5": ac(np.abs(o["imbalance"][:, 0]), near), "corr(|r|, log volume)": float(np.corrcoef(np.abs(r["close"]), np.log(v[1:]))[0, 1]), "share of return variance from news": float(np.corrcoef(r["close"], r["fundamental"])[0, 1] ** 2), "maker paused share": o["makers"]["makerPausedShare"], "maker result (bps of wealth)": o["metrics"].get("tradingReturnBps.marketMaker")}
+    v = o["volume"][:, 0].astype(float); v[v == 0] = np.nan; t = np.isfinite(v[1:])  # days without a trade are left out of the volume statistics
+    out |= {"log volume: acf 1-5": ac(np.log(v), near), "|order imbalance|: acf 1-5": ac(np.abs(o["imbalance"][:, 0]), near), "days without a trade": float(np.isnan(v).mean()), "corr(|r|, log volume)": float(np.corrcoef(np.abs(r["close"][t]), np.log(v[1:][t]))[0, 1]), "share of return variance from news": float(np.corrcoef(r["close"], r["fundamental"])[0, 1] ** 2), "maker paused share": o["makers"]["makerPausedShare"], "maker result (bps of wealth)": o["metrics"].get("tradingReturnBps.marketMaker")}
     return out
 
 

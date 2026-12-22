@@ -1,0 +1,263 @@
+{
+ "schema": "polisim.study/1",
+ "study": "parameter recovery",
+ "data": "simulated from known parameters",
+ "budget": {
+  "design_points": 48,
+  "refinements": 1,
+  "refine_points": 32,
+  "race_start": 16,
+  "max_runs": 300,
+  "max_seeds": 8,
+  "precision": 0.5,
+  "confirm_candidates": 3,
+  "confirm_seeds": 8,
+  "paths": 200
+ },
+ "models": {
+  "B1 log stochastic volatility": [
+   {
+    "dataset": 0,
+    "parameter": "Fundamental daily volatility",
+    "truth": 0.013440726822564949,
+    "estimate": 0.014662095258548367,
+    "interval_90": [
+     0.012584617381774136,
+     0.0161578515203728
+    ],
+    "covered": true,
+    "error_share_of_box": 0.06785380199907878
+   },
+   {
+    "dataset": 0,
+    "parameter": "Log-variance standard deviation",
+    "truth": 1.200609872234514,
+    "estimate": 1.2981821636535222,
+    "interval_90": [
+     1.1986154342206596,
+     1.4504164210500332
+    ],
+    "covered": true,
+    "error_share_of_box": 0.048786145709504125
+   },
+   {
+    "dataset": 0,
+    "parameter": "Volatility persistence",
+    "truth": 0.9346740784921462,
+    "estimate": 0.9325427844902704,
+    "interval_90": [
+     0.8967595493584151,
+     0.9735605913555306
+    ],
+    "covered": true,
+    "error_share_of_box": 0.004305644448234018
+   },
+   {
+    "dataset": 1,
+    "parameter": "Fundamental daily volatility",
+    "truth": 0.013440726822564949,
+    "estimate": 0.019325145786030794,
+    "interval_90": [
+     0.014173081032035803,
+     0.019291249422237366
+    ],
+    "covered": false,
+    "error_share_of_box": 0.3269121646369914
+   },
+   {
+    "dataset": 1,
+    "parameter": "Log-variance standard deviation",
+    "truth": 1.200609872234514,
+    "estimate": 1.5020529986284,
+    "interval_90": [
+     0.9750439117802979,
+     1.4998254541133675
+    ],
+    "covered": true,
+    "error_share_of_box": 0.15072156319694296
+   },
+   {
+    "dataset": 1,
+    "parameter": "Volatility persistence",
+    "truth": 0.9346740784921462,
+    "estimate": 0.9155352025191082,
+    "interval_90": [
+     0.828433101751522,
+     0.9149073262138244
+    ],
+    "covered": false,
+    "error_share_of_box": 0.03866439590512724
+   },
+   {
+    "dataset": 2,
+    "parameter": "Fundamental daily volatility",
+    "truth": 0.013440726822564949,
+    "estimate": 0.015968013742154598,
+    "interval_90": [
+     0.015935652518109616,
+     0.01784244660746484
+    ],
+    "covered": false,
+    "error_share_of_box": 0.14040482886609162
+   },
+   {
+    "dataset": 2,
+    "parameter": "Log-variance standard deviation",
+    "truth": 1.200609872234514,
+    "estimate": 1.2920158556725974,
+    "interval_90": [
+     1.2008019610881573,
+     1.4455991730760622
+    ],
+    "covered": false,
+    "error_share_of_box": 0.045702991719041686
+   },
+   {
+    "dataset": 2,
+    "parameter": "Volatility persistence",
+    "truth": 0.9346740784921462,
+    "estimate": 0.9511635732258129,
+    "interval_90": [
+     0.9268151397822214,
+     0.9788022777600256
+    ],
+    "covered": true,
+    "error_share_of_box": 0.03331211057306399
+   },
+   {
+    "dataset": 3,
+    "parameter": "Fundamental daily volatility",
+    "truth": 0.013440726822564949,
+    "estimate": 0.015387001915099452,
+    "interval_90": [
+     0.014225478237985973,
+     0.017131917890804076
+    ],
+    "covered": false,
+    "error_share_of_box": 0.10812639402969462
+   },
+   {
+    "dataset": 3,
+    "parameter": "Log-variance standard deviation",
+    "truth": 1.200609872234514,
+    "estimate": 1.094725271869267,
+    "interval_90": [
+     0.9513205684129166,
+     1.2376396959548515
+    ],
+    "covered": true,
+    "error_share_of_box": 0.05294230018262347
+   },
+   {
+    "dataset": 3,
+    "parameter": "Volatility persistence",
+    "truth": 0.9346740784921462,
+    "estimate": 0.9414410193271721,
+    "interval_90": [
+     0.8605063544234794,
+     0.9411997528366686
+    ],
+    "covered": true,
+    "error_share_of_box": 0.013670587545506718
+   }
+  ],
+  "C2 strategy switching": [
+   {
+    "dataset": 0,
+    "parameter": "Fundamental daily volatility",
+    "truth": 0.011935332383960487,
+    "estimate": 0.011794188392502155,
+    "interval_90": [
+     0.011033852525755878,
+     0.012472234829596121
+    ],
+    "covered": true,
+    "error_share_of_box": 0.007841332858796218
+   },
+   {
+    "dataset": 0,
+    "parameter": "Momentum order size (NAV fraction)",
+    "truth": 0.09955459056049586,
+    "estimate": 0.08820156465313375,
+    "interval_90": [
+     0.024084445543024954,
+     0.09196854572543237
+    ],
+    "covered": false,
+    "error_share_of_box": 0.11467702936729399
+   },
+   {
+    "dataset": 0,
+    "parameter": "Herding",
+    "truth": 1.2961033955216408,
+    "estimate": 2.5442547433769427,
+    "interval_90": [
+     1.4132863069189368,
+     2.9998928749412475
+    ],
+    "covered": false,
+    "error_share_of_box": 0.3120378369638255
+   },
+   {
+    "dataset": 0,
+    "parameter": "Reaction to mispricing",
+    "truth": 1.4968914147466421,
+    "estimate": 1.283584464331477,
+    "interval_90": [
+     0.35611479894116355,
+     2.560733242365241
+    ],
+    "covered": true,
+    "error_share_of_box": 0.07110231680505501
+   },
+   {
+    "dataset": 1,
+    "parameter": "Fundamental daily volatility",
+    "truth": 0.011935332383960487,
+    "estimate": 0.012508684478946912,
+    "interval_90": [
+     0.011493579611519363,
+     0.013095361649435255
+    ],
+    "covered": true,
+    "error_share_of_box": 0.03185289416591255
+   },
+   {
+    "dataset": 1,
+    "parameter": "Momentum order size (NAV fraction)",
+    "truth": 0.09955459056049586,
+    "estimate": 0.041183381168171766,
+    "interval_90": [
+     0.04048027298981014,
+     0.09948810423639473
+    ],
+    "covered": false,
+    "error_share_of_box": 0.5896081756800413
+   },
+   {
+    "dataset": 1,
+    "parameter": "Herding",
+    "truth": 1.2961033955216408,
+    "estimate": 1.8117763286667947,
+    "interval_90": [
+     1.2424075817151428,
+     2.9607859057235073
+    ],
+    "covered": true,
+    "error_share_of_box": 0.12891823328628849
+   },
+   {
+    "dataset": 1,
+    "parameter": "Reaction to mispricing",
+    "truth": 1.4968914147466421,
+    "estimate": 0.6224941524385071,
+    "interval_90": [
+     0.5476622686623706,
+     2.778468817768057
+    ],
+    "covered": true,
+    "error_share_of_box": 0.29146575410271164
+   }
+  ]
+ }
+}

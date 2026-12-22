@@ -1,0 +1,310 @@
+{
+ "schema": "polisim.study/1",
+ "study": "one synthetic index security against ten shares",
+ "data": "development; ten most traded of the shares with complete history, chosen with today's knowledge (survivorship bias)",
+ "window": [
+  "2017-08-24",
+  "2021-12-31"
+ ],
+ "paths": 3,
+ "mean_absolute_gap_between_price_and_value": {
+  "each trader follows one share": 0.03858917737736876,
+  "each trader follows all ten": 0.07203806785083916
+ },
+ "refitted": false,
+ "traders": {
+  "one security": 150,
+  "ten shares": 1500
+ },
+ "index": "equal weight, fixed; no capitalisation weights, corporate actions or sector structure",
+ "rows": [
+  {
+   "statistic": "sd",
+   "ten_shares_observed": 0.014768118303453702,
+   "one_security_model": {
+    "mean": 0.013374423216882383,
+    "range_90": [
+     0.012563924062358206,
+     0.013997005317359198
+    ]
+   },
+   "ten_share_model": {
+    "each trader follows one share": {
+     "mean": 0.010136040845393636,
+     "range_90": [
+      0.009790401707022346,
+      0.010564038680433574
+     ]
+    },
+    "each trader follows all ten": {
+     "mean": 0.00873765273723893,
+     "range_90": [
+      0.006065503215705398,
+      0.010898073907097098
+     ]
+    }
+   }
+  },
+  {
+   "statistic": "excess_kurtosis_log",
+   "ten_shares_observed": 1.5147037242425145,
+   "one_security_model": {
+    "mean": 2.0285535768112877,
+    "range_90": [
+     1.8701263665847683,
+     2.1943122017340215
+    ]
+   },
+   "ten_share_model": {
+    "each trader follows one share": {
+     "mean": 1.566344691228202,
+     "range_90": [
+      1.2159950578336383,
+      1.789202715309811
+     ]
+    },
+    "each trader follows all ten": {
+     "mean": 1.3604292824052493,
+     "range_90": [
+      0.9111671154277264,
+      1.7920314097934515
+     ]
+    }
+   }
+  },
+  {
+   "statistic": "hill_inverse",
+   "ten_shares_observed": 0.28744758432039014,
+   "one_security_model": {
+    "mean": 0.32328351856534504,
+    "range_90": [
+     0.27773787957611606,
+     0.35459593464229255
+    ]
+   },
+   "ten_share_model": {
+    "each trader follows one share": {
+     "mean": 0.27485229615902124,
+     "range_90": [
+      0.22936601015222702,
+      0.3089892467662831
+     ]
+    },
+    "each trader follows all ten": {
+     "mean": 0.27077522587515146,
+     "range_90": [
+      0.2305796835787342,
+      0.3101701267148729
+     ]
+    }
+   }
+  },
+  {
+   "statistic": "acf1",
+   "ten_shares_observed": 0.007690906347164358,
+   "one_security_model": {
+    "mean": -0.06034437067102238,
+    "range_90": [
+     -0.09286399036648588,
+     -0.018439122601905524
+    ]
+   },
+   "ten_share_model": {
+    "each trader follows one share": {
+     "mean": 0.17031985403753527,
+     "range_90": [
+      0.11566755575100114,
+      0.20904196014322599
+     ]
+    },
+    "each trader follows all ten": {
+     "mean": 0.22386906412963337,
+     "range_90": [
+      0.16582892718735362,
+      0.2864546222731094
+     ]
+    }
+   }
+  },
+  {
+   "statistic": "acf_abs_1_5",
+   "ten_shares_observed": 0.20979076174354755,
+   "one_security_model": {
+    "mean": 0.22253285359117073,
+    "range_90": [
+     0.15608264163736202,
+     0.2905421494522729
+    ]
+   },
+   "ten_share_model": {
+    "each trader follows one share": {
+     "mean": 0.3118663274132346,
+     "range_90": [
+      0.2316409325981494,
+      0.3937615068287528
+     ]
+    },
+    "each trader follows all ten": {
+     "mean": 0.2719424497437391,
+     "range_90": [
+      0.13270694342041045,
+      0.39406129145958946
+     ]
+    }
+   }
+  },
+  {
+   "statistic": "acf_abs_6_20",
+   "ten_shares_observed": 0.11626833233603628,
+   "one_security_model": {
+    "mean": 0.11292154952113202,
+    "range_90": [
+     0.06569647859774706,
+     0.18427789103675957
+    ]
+   },
+   "ten_share_model": {
+    "each trader follows one share": {
+     "mean": 0.16551068240430036,
+     "range_90": [
+      0.0917544262636851,
+      0.27531341204842025
+     ]
+    },
+    "each trader follows all ten": {
+     "mean": 0.1319684105425675,
+     "range_90": [
+      0.059962696746080166,
+      0.24841068997122173
+     ]
+    }
+   }
+  },
+  {
+   "statistic": "mean pairwise correlation",
+   "ten_shares_observed": 0.4125406211305993,
+   "one_security_model": null,
+   "ten_share_model": {
+    "each trader follows one share": {
+     "mean": 0.2426587399805542,
+     "range_90": [
+      0.2152205598086991,
+      0.27795980670432224
+     ]
+    },
+    "each trader follows all ten": {
+     "mean": 0.1687431705449893,
+     "range_90": [
+      0.059997624845435804,
+      0.247611642386472
+     ]
+    }
+   }
+  },
+  {
+   "statistic": "first factor share",
+   "ten_shares_observed": 0.4863963888189584,
+   "one_security_model": null,
+   "ten_share_model": {
+    "each trader follows one share": {
+     "mean": 0.3300503622384546,
+     "range_90": [
+      0.3147351341136491,
+      0.3522770810862959
+     ]
+    },
+    "each trader follows all ten": {
+     "mean": 0.2625591989910627,
+     "range_90": [
+      0.17728835302797308,
+      0.32608553308808974
+     ]
+    }
+   }
+  },
+  {
+   "statistic": "sd of share / sd of index",
+   "ten_shares_observed": 1.4595791966724898,
+   "one_security_model": null,
+   "ten_share_model": {
+    "each trader follows one share": {
+     "mean": 1.7967475459641158,
+     "range_90": [
+      1.7210570850589806,
+      1.8639453673075947
+     ]
+    },
+    "each trader follows all ten": {
+     "mean": 2.1006999401824067,
+     "range_90": [
+      1.792303096008634,
+      2.5811488791208075
+     ]
+    }
+   }
+  },
+  {
+   "statistic": "share acf |r| 1-5",
+   "ten_shares_observed": 0.18747236198770778,
+   "one_security_model": null,
+   "ten_share_model": {
+    "each trader follows one share": {
+     "mean": 0.23747267157506832,
+     "range_90": [
+      0.18465704357853643,
+      0.32044811578934895
+     ]
+    },
+    "each trader follows all ten": {
+     "mean": 0.17811218621391514,
+     "range_90": [
+      0.06929338195473576,
+      0.29923098674390336
+     ]
+    }
+   }
+  },
+  {
+   "statistic": "share log excess kurtosis",
+   "ten_shares_observed": 1.0078494756245047,
+   "one_security_model": null,
+   "ten_share_model": {
+    "each trader follows one share": {
+     "mean": 1.4655611756101568,
+     "range_90": [
+      1.378671054990059,
+      1.525612314722511
+     ]
+    },
+    "each trader follows all ten": {
+     "mean": 1.4696672352140787,
+     "range_90": [
+      1.3999354014212275,
+      1.583400349395942
+     ]
+    }
+   }
+  },
+  {
+   "statistic": "corr(|market|, dispersion across shares)",
+   "ten_shares_observed": 0.43105562479489334,
+   "one_security_model": null,
+   "ten_share_model": {
+    "each trader follows one share": {
+     "mean": 0.5791493338699302,
+     "range_90": [
+      0.5620217998996406,
+      0.5993550041918118
+     ]
+    },
+    "each trader follows all ten": {
+     "mean": 0.5221846177098898,
+     "range_90": [
+      0.46701169218545324,
+      0.5555557929170133
+     ]
+    }
+   }
+  }
+ ]
+}
