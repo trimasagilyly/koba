@@ -24,7 +24,7 @@ export const useStore = <T,>(s: Store<T>) => useSyncExternalStore(s.subscribe, s
 export interface Draft { project: string | null; note: string; config: SimConfig; spec: ExperimentSpec }
 export const newSpec = (): ExperimentSpec => ({
   schema: "polisim.experiment/1", slug: "my-experiment", title: "New experiment", hypothesis: "", kind: "controlled", base: { preset: "vn-baseline" }, control: { label: "T+2 13:00", set: { "rules.settlement": SETTLEMENT.T2_1300 } }, treatments: [{ label: "T+0", set: { "rules.settlement": SETTLEMENT.T0 } }],
-  treatmentVariables: ["rules.settlement"], factors: [], replications: 30, masterSeed: 20260107, commonRandomNumbers: true, primaryOutcomes: ["quotedSpreadBps", "realizedVolDaily", "giniChange"], secondaryOutcomes: ["depthMn", "turnoverDaily"],
+  treatmentVariables: ["rules.settlement"], factors: [], replications: 30, warmup: { days: 20, state: "common" }, masterSeed: 20260107, commonRandomNumbers: true, primaryOutcomes: ["quotedSpreadBps", "realizedVolDaily", "giniChange"], secondaryOutcomes: ["depthMn", "turnoverDaily"],
 });
 const KEY = "polisim.draft.3";
 export const draft = createStore<Draft>({ project: null, note: "", config: preset("vn-baseline"), spec: newSpec() },
