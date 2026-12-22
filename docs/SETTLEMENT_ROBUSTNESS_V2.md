@@ -86,10 +86,28 @@ Intervals are not corrected for the number of comparisons; read them together, n
 | Spread | **no stable sign** | -2.5% to +1.8% |
 | Gini | **no stable sign**, always below 0.0001 | |
 
-<!-- fitted -->
+## 5. Across markets fitted to the VN-Index
+
+Six parameter sets were drawn from the uncertainty of each of three fitted variants: 18 markets, 20 days of warm-up, 60 days observed, 40 replications each. These markets have one index security and 150 traders instead of three securities and 500. Mean over six markets, with the lowest and highest in brackets, percent against T+2 at 13:00:
+
+| Outcome | Rule | Stochastic volatility (selected) | Regime switching | Strategy switching (rejected by the data) |
+|---|---|---|---|---|
+| Volatility | T+1 open | -10.4 [-15.9, -8.0] | -8.5 [-16.9, -1.7] | -11.0 [-17.1, -3.1] |
+| | T+0 | **-13.8** [-16.5, -11.7] | **-13.0** [-16.2, -8.5] | **-15.9** [-23.3, -1.7] |
+| Depth | T+1 open | +2.7 [1.9, 4.5] | +2.4 [2.0, 3.4] | +1.3 [-0.1, 2.4] |
+| | T+0 | +2.5 [1.3, 3.7] | +2.2 [1.6, 2.9] | +1.6 [-0.1, 2.7] |
+| Value traded | T+1 open | -3.2 [-4.4, -1.6] | -4.1 [-4.4, -3.7] | -2.1 [-4.7, -0.9] |
+| | T+0 | -2.7 [-4.6, -0.6] | -3.9 [-4.7, -2.6] | -1.8 [-4.1, -0.2] |
+| Spread | T+0 | -3.6 [-6.4, -0.5] | +0.2 [-6.8, 4.2] | +0.3 [-3.6, 3.0] |
+
+Simulation error (one standard error) for a single market: volatility about 4 to 6, depth 0.7 to 1.1, value 1.1 to 1.6, spread 4.
+
+**The volatility effect is several times larger here than in the reference market** (-1% to -4%). Its direction is the same in all 18 markets under T+0; its size is not transferable. The fitted markets are smaller and more volatile, but which of these differences is responsible was not isolated. The choice of news process hardly matters: the two variants the data accept give similar answers.
 
 ## Conclusion
 
 1. Withdrawn: "T+0 gives about 7% more depth", also as a statement about the model.
-2. In this model, settlement rules have small effects on liquidity once the market is running. The assumed behaviour of traders matters far more.
-3. A study of real settlement reforms should separate the hour of availability from the number of days. The Vietnamese reform of August 2022 changed the hour, not the day ([PRIMARY_RULES_VERIFICATION.md](PRIMARY_RULES_VERIFICATION.md)). The model does not say what happened there.
+2. **Directions that hold in this model** once it is running: under T+0 volatility is lower or unchanged, depth slightly higher or unchanged, value traded lower or unchanged.
+3. **Sizes that do not hold.** The volatility effect ranges from about 0% to -23%, depending on which simulated market is used. No single number should be quoted.
+4. **No finding:** quoted spread and wealth inequality have no stable sign.
+5. The hour of release explains a good part of the difference between rules. A study of real reforms should separate it from the number of days. The Vietnamese reform of August 2022 changed the hour, not the day ([PRIMARY_RULES_VERIFICATION.md](PRIMARY_RULES_VERIFICATION.md)). The model does not say what happened there.
