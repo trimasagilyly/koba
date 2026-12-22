@@ -17,6 +17,48 @@ Written when only the Phase I baseline had complete results and the first news-v
 - Passed means joint p of at least 0.05. The Phase I model and the five statistical baselines are scored on the same windows.
 - The result is reported whatever it is.
 
+## Result 1: VN-Index, January 2013 to August 2017
+
+**Rejected. The selected model is not validated.** Joint p 0.010, required 0.05. 1,144 daily returns that no model or person in this project had used before. Protocol `research/protocols/vnindex-final.json`, frozen and committed before opening (`78f24df`); full output `research/benchmarks/phase2/vnindex-final.json`.
+
+| Model | Joint p | Predictive p | Data-covariance p | |
+|---|---|---|---|---|
+| **B1 log stochastic volatility (selected)** | **0.010** | 0.005 | 0.145 | **rejected** |
+| A Phase I baseline | 0.005 | 0.005 | 0.002 | rejected |
+| B2 GARCH news | 0.010 | 0.005 | 0.015 | rejected |
+| B3 regime switching | 0.035 | 0.017 | 0.249 | rejected |
+| C1 attention | 0.010 | 0.005 | 0.045 | rejected |
+| C2 strategy switching | 0.005 | 0.002 | 0.202 | rejected |
+| C3 order-flow persistence | 0.010 | 0.005 | 0.087 | rejected |
+| C4 liquidity withdrawal | 0.005 | 0.002 | 0.080 | rejected |
+| Random walk, Brownian motion, i.i.d. resampling | 0.005 | 0.002 | 0.002 | rejected |
+| Stochastic volatility, no market | 0.115 | 0.075 | 0.057 | not rejected |
+| GARCH(1,1)-t, no market | 0.204 | 0.456 | 0.102 | not rejected |
+
+| Moment | Observed | Phase I | Selected model, mean | p, selected model |
+|---|---|---|---|---|
+| Daily volatility | 0.010 | 0.013 | 0.014 | **0.04** |
+| Fat tails (log excess kurtosis) | 1.51 | 1.31 | 1.96 | **0.03** |
+| Inverse tail index | 0.29 | 0.24 | 0.31 | 0.71 |
+| Autocorrelation, lag 1 | 0.05 | -0.01 | -0.02 | 0.22 |
+| Clustering, lags 1-5 | 0.18 | 0.02 | 0.19 | 0.99 |
+| Clustering, lags 6-20 | 0.08 | 0.00 | 0.07 | 0.66 |
+
+Not fitted, only reported: volatility rises after falls in the data (-0.11) but not in the model (0.00, p 0.005). Skewness is -0.62 in the data and -0.02 in the model (p 0.08).
+
+**Reading.**
+
+1. The clustering that Phase I lacked is matched out of sample. It comes from the news process, not from trading.
+2. The model fails on the *level* of volatility and on extreme days. 2013-2017 was calmer than the fitting years, and the model allows too little for that. Its parameter ranges are known to be too narrow ([PARAMETER_IDENTIFIABILITY.md](PARAMETER_IDENTIFIABILITY.md)).
+3. Two standard statistical models pass where every agent-based variant fails.
+4. Four of six single moments match. The joint test decides, as fixed beforehand; counting matches is not the criterion.
+5. The window lies *before* the fitting years, because all later Vietnamese data were already used. It is independent, but it is not a forecast.
+6. One quality check failed: some records have a high or low that contradicts open or close. Only closes were used and nothing was changed.
+
+This window is now spent. VN-Index data from 2000 to 2012 stay sealed.
+
+<!-- sp500 -->
+
 ## A fault found before any sealed data were opened
 
 The first S&P 500 fit (`sp500-v2`) is **invalid and was withdrawn**. The constant-volatility baseline showed clustering of 0.33 over 16 simulated years, although it has no mechanism for it. The cause was the lot size of 100 shares, taken over from Phase I. When the simulated price rose, most traders could no longer afford a lot. The market froze (58% of days without a price change), the price drifted 66% away from value, and the change between frozen and active periods looked like clustering.
