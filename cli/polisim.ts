@@ -32,12 +32,15 @@ const HELP = `PoliSim ${ENGINE_VERSION} - headless research CLI
   export    <experiment-id>                 build a replication package (Python)
   batch     <configs.ndjson>                run many configurations, NDJSON to stdout
   data ...                                  dataset import and validation (Python)
+  calibrate2 <plan.json> [--only MODEL]      calibration protocol 2: compare model variants on development data (Python)
+  freeze | evaluate <protocol.json>         fix a protocol; then open a sealed data window once (Python)
+  registry [--check FAMILY START END]       which data windows have been used (Python)
   calibrate <plan.json>                     simulated method of moments + out-of-sample comparison (Python)
 
 Benchmarks: ${Object.keys(BENCHMARKS).join(", ")}
 Workspace:  ${store.home()} (override with POLISIM_HOME)`;
 
-const { values: v, positionals: pos } = parseArgs({ args: process.argv.slice(2).filter((_, i, a) => a[0] !== "data" || i === 0), allowPositionals: true, options: { set: { type: "string", multiple: true }, seed: { type: "string" }, out: { type: "string" }, log: { type: "string" }, workers: { type: "string" }, replications: { type: "string" }, sample: { type: "string" }, json: { type: "boolean" }, help: { type: "boolean", short: "h" } } });
+const { values: v, positionals: pos } = parseArgs({ args: process.argv.slice(2).filter((_, i, a) => !["data", "calibrate2", "registry"].includes(a[0]) || i === 0), allowPositionals: true, options: { set: { type: "string", multiple: true }, seed: { type: "string" }, out: { type: "string" }, log: { type: "string" }, workers: { type: "string" }, replications: { type: "string" }, sample: { type: "string" }, json: { type: "boolean" }, help: { type: "boolean", short: "h" } } });
 const [cmd, arg] = pos;
 const need = (x: string | undefined, what: string) => { if (!x) throw new Error(`missing argument: ${what}`); return x; };
 const int = (x: string | undefined, name: string) => { if (x === undefined) return undefined; const n = Number(x); if (!Number.isInteger(n) || n < 0) throw new Error(`--${name} must be a non-negative integer`); return n; };
@@ -91,14 +94,14 @@ async function main() {
     }
     case "batch": { // machine interface for calibration: NDJSON configs in, NDJSON {index, metrics, daily} out
       const configs = readFileSync(need(arg, "configs.ndjson"), "utf8").trim().split("\n").map((l) => JSON.parse(l) as SimConfig);
-      await runPool(configs, int(v.workers, "workers") || defaultWorkers(), (r) => console.log(JSON.stringify(r.result ? { index: r.index, metrics: r.result.metrics, daily: r.result.daily } : { index: r.index, error: r.error }))); return;
+      await runPool(configs, int(v.workers, "workers") || defaultWorkers(), (r) => console.log(JSON.stringify(r.result ? { index: r.index, metrics: r.result.metrics, daily: r.result.daily, diagnostics: r.result.diagnostics } : { index: r.index, error: r.error }))); return;
     }
     case "list": for (const e of store.listExperiments()) console.log(`${e.id}  ${e.status?.state ?? "?"}  ${e.status?.completed}/${e.status?.total}  ${e.manifest.title}`); return;
     case "status": return console.log(JSON.stringify(store.readStatus(need(arg, "experiment id")), null, 2));
     case "cancel": { const id = need(arg, "experiment id"); if (store.readStatus(id)?.state !== "running") throw new Error("not running"); store.writeAtomic(join(store.expDir(id), "cancel"), ""); console.log("cancellation requested"); return; }
     case "verify": { const r = await verifyExperiment(need(arg, "experiment id"), int(v.sample, "sample") || Infinity); console.log(JSON.stringify(r, null, 2)); if (r.mismatches.length || r.missing.length || !r.specMatches) process.exitCode = 1; return; }
-    case "analyze": case "export": case "calibrate": return python(cmd, need(arg, "experiment id or file"));
-    case "data": return python(...process.argv.slice(2));
+    case "analyze": case "export": case "calibrate": case "freeze": case "evaluate": return python(cmd, need(arg, "experiment id or file"));
+    case "calibrate2": case "registry": case "data": return python(...process.argv.slice(2));
     default: throw new Error(`unknown command "${cmd}"; try: node cli/polisim.ts help`);
   }
 }

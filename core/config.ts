@@ -146,7 +146,7 @@ export function validateConfig(c: SimConfig): string[] {
       num(s.dailyVol, `${p}.dailyVol`, 0, 0.5); num(s.marketCorr, `${p}.marketCorr`, 0, 1);
       if (s.initialPrice % tickSizeAt(c.rules.tickSchedule, s.initialPrice) !== 0) e.push(`${p}.initialPrice: ${s.initialPrice} is not on the tick grid`);
     });
-    num(c.calendar.tradingDays, "calendar.tradingDays", 1, 2600, true);
+    num(c.calendar.tradingDays, "calendar.tradingDays", 1, 10000, true);
     if (!/^\d{4}-\d\d-\d\d$/.test(c.calendar.startDate)) e.push("calendar.startDate: expected YYYY-MM-DD");
     num(c.stepSeconds, "stepSeconds", 1, 3600, true);
     let prev = -1;
@@ -180,7 +180,7 @@ export function validateConfig(c: SimConfig): string[] {
     }
     if (c.rules.fees.makerRate !== undefined) { num(c.rules.fees.makerRate, "rules.fees.makerRate", 0, 0.1); if (c.rules.fees.makerRate > c.rules.fees.buyRate) e.push("rules.fees.makerRate: must not exceed buyRate"); }
     if (c.warmup) {
-      num(c.warmup.days, "warmup.days", 1, 2500, true); if (c.warmup.days + c.calendar.tradingDays > 2600) e.push("warmup.days: warm-up plus trading days must not exceed 2600");
+      num(c.warmup.days, "warmup.days", 1, 2500, true); if (c.warmup.days + c.calendar.tradingDays > 10000) e.push("warmup.days: warm-up plus trading days must not exceed 10000");
       for (const k of Object.keys(c.warmup.set)) if (/^(seed|universe|population|wealth|calendar|sessions|stepSeconds|risk|warmup|diagnostics|shocks)\b/.test(k)) e.push(`warmup.set: "${k}" cannot change between warm-up and observation`);
     }
     const r = c.rules;

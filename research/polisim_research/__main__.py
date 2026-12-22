@@ -19,6 +19,10 @@ def main():
     for c in ("analyze", "export"):
         sub.add_parser(c).add_argument("id")
     sub.add_parser("calibrate").add_argument("plan")
+    q = sub.add_parser("calibrate2", help="calibration protocol version 2, development data"); q.add_argument("plan"); q.add_argument("--only", action="append", metavar="MODEL")
+    sub.add_parser("freeze", help="fix an evaluation protocol before opening a sealed window").add_argument("protocol")
+    sub.add_parser("evaluate", help="open a sealed window once, for a frozen protocol").add_argument("protocol")
+    q = sub.add_parser("registry", help="which windows have been used"); q.add_argument("--check", nargs=3, metavar=("FAMILY", "START", "END"))
     d = sub.add_parser("data").add_subparsers(dest="data", required=True)
     i = d.add_parser("import", help="import a CSV or Parquet file")
     i.add_argument("path"); i.add_argument("--name", required=True); i.add_argument("--kind", required=True)
@@ -26,7 +30,7 @@ def main():
     i.add_argument("--price-unit", type=float, default=1.0); i.add_argument("--market-cap-unit", type=float, default=1.0)
     i.add_argument("--adjustment", default="unknown"); i.add_argument("--effective-date"); i.add_argument("--notes", default=""); i.add_argument("--band-pct", type=float)
     i.add_argument("--map", action="append", metavar="field=column"); i.add_argument("--set", action="append", metavar="field=constant")
-    p = d.add_parser("provider", help="fetch from a built-in provider"); p.add_argument("id"); p.add_argument("--symbol"); p.add_argument("--to", metavar="YYYY-MM-DD", help="last date to request (vndirect-daily)")
+    p = d.add_parser("provider", help="fetch from a built-in provider"); p.add_argument("id"); p.add_argument("--symbol"); p.add_argument("--to", metavar="YYYY-MM-DD", help="last date to request"); p.add_argument("--from", dest="start", metavar="YYYY-MM-DD", help="first date to keep (cafef-index, yahoo-index)")
     d.add_parser("list")
     q = d.add_parser("quality"); q.add_argument("id")
     q = d.add_parser("preview"); q.add_argument("id"); q.add_argument("--symbol")
@@ -48,6 +52,26 @@ def main():
         from .export import export
 
         print(export(a.id))
+    elif a.cmd == "calibrate2":
+        from .calibrate2 import run_plan
+
+        print(run_plan(a.plan, a.only, lambda x: print(x, flush=True))["id"])
+    elif a.cmd == "freeze":
+        from .registry import freeze
+
+        show(freeze(a.protocol))
+    elif a.cmd == "evaluate":
+        from .calibrate2 import evaluate
+
+        r = evaluate(a.protocol); show({"opened": r["opened"], "verdict": r["verdict"], "p": {m: [t["predictive"]["p"], t["data_covariance"]["p"]] for m, t in r["tests"].items()}})
+    elif a.cmd == "registry":
+        from . import registry
+
+        if a.check:
+            show(registry.status(*a.check))
+        else:
+            for e in registry.ledger():
+                print(f"{e['seq']:3} {e['at'][:16]} {e['event']:11} {e['family']:9} {e['start']} .. {e['end']}  {e['purpose']}")
     elif a.cmd == "calibrate":
         from .calibrate import calibrate
 
@@ -67,7 +91,7 @@ def main():
         elif a.data == "provider":
             if a.id not in data.PROVIDERS or a.id == "file":
                 raise SystemExit("error: available providers: " + ", ".join(k for k in data.PROVIDERS if k != "file"))
-            show(data.ingest(data.PROVIDERS[a.id].fetch(**{k: v for k, v in (("symbol", a.symbol), ("to", a.to)) if v})))
+            show(data.ingest(data.PROVIDERS[a.id].fetch(**{k: v for k, v in (("symbol", a.symbol), ("to", a.to), ("start", a.start)) if v})))
         elif a.data == "list":
             for m in data.datasets():
                 print(f"{m['dataset_id']}  {m['kind']}  {m['rows']} rows  {m['quality']['errors']} errors, {m['quality']['warnings']} warnings  {m['verification']['status']}")

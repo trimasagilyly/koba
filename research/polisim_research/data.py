@@ -142,7 +142,83 @@ class VndirectProvider(DataProvider):
         return RawDataset(symbol.lower(), "index" if index else "ohlcv", df, Provenance(source=f"{self.URL} (symbol {symbol}, through {end})", license="unknown", currency="VND", price_unit=1.0 if index else 1000.0, adjustment="index level; no adjustment" if index else "unknown", notes="Undocumented chart service of a broker, not an official exchange record. Terms of use not verified: keep it local. Not cross-checked against a second source."), raw)
 
 
-PROVIDERS = {p.id: p for p in (FileProvider(), PackagedIndexProvider(), VndirectProvider(), LegacySnapshotProvider())}
+def _get(url: str) -> bytes:
+    import urllib.request
+
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; research-client)"}), timeout=90) as r:
+        return r.read()
+
+
+def _slice(name: str, df: pd.DataFrame, start: str, to: str, sealed_for: str | None, prov: Provenance) -> RawDataset:
+    """Keep only the requested dates. Dates of a sealed window leave this function only for its one-off evaluation."""
+    import tempfile
+    from . import registry
+
+    if sealed_for:
+        w = next(x for x in registry.config()["sealed"] if x["id"] == sealed_for)
+        start, to = w["start"], w["end"]
+    df = df[(df["date"] >= start) & (df["date"] <= to)].sort_values("date").reset_index(drop=True)
+    if not len(df):
+        raise SystemExit("error: the source holds no rows in this period")
+    raw = Path(tempfile.mkdtemp()) / f"{name}.csv"  # the stored raw file is the extract, so sealed dates never reach the workspace
+    df.to_csv(raw, index=False)
+    return RawDataset(name, "index", df, prov, raw)
+
+
+class CafefIndexProvider(DataProvider):
+    """Index archive of the news site CafeF (one file with the whole history). Unofficial, terms not verified."""
+
+    id = "cafef-index"
+    NAMES = {"VNINDEX": "VNINDEX", "HNXINDEX": "HNX-INDEX"}
+
+    def download(self, day: dt.date) -> bytes:
+        return _get(f"https://cafef1.mediacdn.vn/data/ami_data/{day:%Y%m%d}/CafeF.Index.Upto{day:%d%m%Y}.zip")
+
+    def fetch(self, *, symbol: str = "VNINDEX", start: str = "2017-08-24", to: str | None = None, sealed_for: str | None = None) -> RawDataset:
+        import io, zipfile
+
+        symbol = symbol.upper()
+        if symbol not in self.NAMES:
+            raise SystemExit(f"error: --symbol must be one of {', '.join(self.NAMES)}")
+        day = dt.date.fromisoformat(to) if to else dt.date.today()
+        for k in range(8):  # files appear on trading days only
+            try:
+                body = self.download(day - dt.timedelta(days=k)); break
+            except OSError:
+                continue
+        else:
+            raise SystemExit("error: no archive file found in the last eight days")
+        with zipfile.ZipFile(io.BytesIO(body)) as z:
+            t = pd.read_csv(io.BytesIO(z.read(z.namelist()[0])), encoding="utf-8-sig")
+        t.columns = [c.strip("<>").lower() for c in t.columns]
+        t = t[t["ticker"] == self.NAMES[symbol]]
+        df = pd.DataFrame({"symbol": symbol, "date": pd.to_datetime(t["dtyyyymmdd"].astype(str)).dt.strftime("%Y-%m-%d"), **{k: t[k].to_numpy() for k in ("open", "high", "low", "close", "volume")}})
+        return _slice(f"{symbol.lower()}-cafef", df, start, str(day), sealed_for, Provenance(source=f"CafeF index archive, file of {day - dt.timedelta(days=k)}, {symbol}", license="unknown", currency="VND", adjustment="index level; no adjustment", notes="Archive of a news site, not an official exchange record. Terms of use not verified: keep it local."))
+
+
+class YahooIndexProvider(DataProvider):
+    """S&P 500 levels from the chart service of Yahoo Finance. Undocumented; for personal use only under Yahoo's terms."""
+
+    id = "yahoo-index"
+
+    def download(self, start: str, to: str) -> bytes:
+        sec = lambda d, x: int(pd.Timestamp(d, tz="UTC").timestamp()) + x
+        return _get(f"https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?period1={sec(start, 0)}&period2={sec(to, 86399)}&interval=1d")
+
+    def fetch(self, *, symbol: str = "SP500", start: str = "1999-01-01", to: str | None = None, sealed_for: str | None = None) -> RawDataset:
+        if symbol.upper() != "SP500":
+            raise SystemExit("error: --symbol must be SP500")
+        from . import registry
+
+        if sealed_for:
+            w = next(x for x in registry.config()["sealed"] if x["id"] == sealed_for); start, to = w["start"], w["end"]
+        to = to or str(dt.date.today())
+        o = json.loads(self.download(start, to))["chart"]["result"][0]; q = o["indicators"]["quote"][0]
+        df = pd.DataFrame({"symbol": "SP500", "date": pd.to_datetime(o["timestamp"], unit="s", utc=True).tz_convert("America/New_York").strftime("%Y-%m-%d"), **{k: q[k] for k in ("open", "high", "low", "close", "volume")}})
+        return _slice("sp500-yahoo", df, start, to, sealed_for, Provenance(source=f"Yahoo Finance chart service, ^GSPC, {start} to {to}", license="Personal use only (Yahoo terms); do not redistribute", currency="USD", adjustment="index level; no adjustment", notes="United States index. Says nothing about Vietnamese equities."))
+
+
+PROVIDERS = {p.id: p for p in (FileProvider(), PackagedIndexProvider(), VndirectProvider(), CafefIndexProvider(), YahooIndexProvider(), LegacySnapshotProvider())}
 
 
 # ---------------------------------------------------------------- validation
@@ -268,6 +344,9 @@ def validate(df: pd.DataFrame, kind: str, prov: Provenance, retrieved: dt.date, 
 def ingest(raw: RawDataset, band_pct: float | None = None, retrieved: dt.date | None = None) -> dict:
     retrieved = retrieved or dt.date.today()
     df, f = coerce(raw)
+    from . import registry
+
+    registry.guard(df, f"the import {raw.name}", raw.provenance.currency)
     f += raw.extra_findings + validate(df, raw.kind, raw.provenance, retrieved, band_pct)
     tmp = paths.DATASETS / f".incoming-{raw.name}"
     shutil.rmtree(tmp, ignore_errors=True)
@@ -307,7 +386,11 @@ def load(id: str) -> tuple[dict, pd.DataFrame]:
     man = paths.read_json(d / "manifest.json")
     if paths.sha256(d / "data.parquet") != man["checksum_sha256"]:
         raise SystemExit(f"error: dataset {id} does not match its checksum; it was modified after import")
-    return man, pd.read_parquet(d / "data.parquet")
+    df = pd.read_parquet(d / "data.parquet")
+    from . import registry
+
+    registry.guard(df, f"dataset {id}", man["currency"])
+    return man, df
 
 
 def datasets() -> list[dict]:
