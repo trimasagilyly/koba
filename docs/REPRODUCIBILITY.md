@@ -49,6 +49,7 @@ The log holds every order and cancellation. Replay feeds them to the exchange wi
 | settlement-behavioural | 800 | 800 | 0 |
 | settlement-interactions | 1,280 | 1,280 | 0 |
 | settlement-robustness | 240 | 240 | 0 |
+| release-time (Phase II) | 300 | 300, from the unpacked package alone | 0 |
 
 The VN-Index calibration was also run twice with identical numbers.
 
