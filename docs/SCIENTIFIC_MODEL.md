@@ -68,7 +68,29 @@ Paired mean difference (Welch if unpaired), t-test and Wilcoxon, 95% percentile 
 
 With enough replications any non-zero model effect becomes significant. Read sizes, not p-values.
 
-## 8. What was wrong in the original engine
+## 8. Optional day-to-day mechanisms (Phase II)
+
+All are off by default, and then results are bit-identical to Phase I. Notation: r is the day's index log return, e and u are fresh standard normal and uniform draws, x(d) is the value for day d.
+
+**News with changing variance (imposed from outside).** The news of day d is multiplied by the square root of h(d), whose long-run mean is 1.
+
+| Kind | Process | Stationary if | Start |
+|---|---|---|---|
+| `logsv` | log h = y - s²/2, y(d) = p y(d-1) + sqrt(1 - p²) s e | p < 1 | long-run distribution |
+| `garch` | h(d) = 1 - a - b + a z²(d-1) + b h(d-1), z = realised news / its long-run size | a + b < 1 | 1 |
+| `regime` | calm or turbulent day, two-state Markov chain with autocorrelation p | p < 1 | long-run distribution |
+
+**Attention.** Fast and slow averages of r² give an activity factor (fast / slow)^(k/2), limited to a range. It multiplies how often everybody except makers acts. Stable by construction, because the factor is bounded and relative to its own past.
+
+**Strategy switching.** Fundamentalists and trend followers reconsider with a fixed daily probability. The chance of choosing trend following is a logistic function of predisposition + herding x (majority - minority) - misalignment x (gap between price and value, in daily volatilities)². In the spirit of Lux and Marchesi (1999) and Franke and Westerhoff (2012), much simplified.
+
+**Order-flow persistence.** Noise traders buy with probability (1 + f)/2, where f follows an AR(1) limited to [-1, 1]. It moves prices, not only activity.
+
+**Reacting makers.** Described in [MARKET_MAKER_ECONOMICS.md](MARKET_MAKER_ECONOMICS.md).
+
+**Warm-up.** The market can trade for some days before the observed window. Holdings, book, open settlement claims, traders' memories and random streams are carried over exactly. With a *common* warm-up all arms start from one identical state, and the policy differs only from the first observed day.
+
+## 9. What was wrong in the original engine
 
 Each item is kept as an executable test in `tests/legacy-defects.test.ts`.
 
@@ -87,3 +109,5 @@ Each item is kept as an executable test in `tests/legacy-defects.test.ts`.
 ## Reference
 
 Avellaneda, M. and Stoikov, S. (2008). High-frequency trading in a limit order book. *Quantitative Finance* 8(3), 217-224.
+Franke, R. and Westerhoff, F. (2012). Structural stochastic volatility in asset pricing dynamics: Estimation and model contest. *Journal of Economic Dynamics and Control* 36(8), 1193-1211.
+Lux, T. and Marchesi, M. (1999). Scaling and criticality in a stochastic multi-agent model of a financial market. *Nature* 397, 498-500.

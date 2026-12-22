@@ -109,6 +109,19 @@ def test_joint_tests_accept_a_true_model_and_reject_a_wrong_one():
     assert r["p"] > 0.01 and 0 <= r["chi_square_rejection_rate_under_model"] <= 1
 
 
+def test_configurations_do_not_share_settings():
+    """Regression: a shared object gave every candidate of a batch the last candidate's volatility parameters."""
+    from polisim_research import abm
+
+    base = {"fundamental": {}, "calendar": {"tradingDays": 1}, "seed": 0}; sets = {"fundamental.volatility": {"kind": "logsv", "logVarianceStd": 1, "persistence": 0.9}}
+    P = [{"paths": ["fundamental.volatility.logVarianceStd"]}]
+    a, b = (abm.configure(base, sets, P, [x], 5, 0, 1) for x in (0.5, 1.5))
+    assert a["fundamental"]["volatility"]["logVarianceStd"] == 0.5 and b["fundamental"]["volatility"]["logVarianceStd"] == 1.5
+    g = abm.configure(base, {"fundamental.volatility": {"kind": "garch", "alpha": 0, "beta": 0}, "fundamental.volatility.beta": {"$sum": {"persistence": 1, "alpha": -1}}}, [{"name": "alpha", "paths": ["fundamental.volatility.alpha"]}, {"name": "persistence", "paths": []}], [0.2, 0.95], 5, 0, 1)
+    assert abs(g["fundamental"]["volatility"]["beta"] - 0.75) < 1e-12
+    assert sets["fundamental.volatility"]["logVarianceStd"] == 1 and "volatility" not in base["fundamental"]
+
+
 def test_fast_moments_equal_the_reference_definition():
     from polisim_research.calibrate import moments
     from polisim_research.calibrate2 import moments_many

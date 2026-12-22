@@ -33,13 +33,19 @@ def set_path(cfg: dict, path: str, v):
 
 
 def configure(base: dict, sets: dict, params: list[dict], theta, days: int, burn: int, seed: int, diagnostics=False) -> dict:
-    """`theta[i]` goes to every path of parameter i, multiplied by the path's optional scale."""
+    """`theta[i]` goes to every path of parameter i. A set value {"$sum": {parameter name: factor}} is derived from the parameters,
+    so that a constrained pair such as GARCH alpha and beta can be searched as alpha and persistence."""
     c = json.loads(json.dumps(base))
+    derived = {k: v["$sum"] for k, v in sets.items() if isinstance(v, dict) and "$sum" in v}
     for k, v in sets.items():
-        set_path(c, k, v)
+        if k not in derived:
+            set_path(c, k, json.loads(json.dumps(v)))  # a copy: parameters are written into it, and configurations must not share it
     for p, v in zip(params, theta):
         for q in p["paths"]:
             set_path(c, q, float(v))
+    byname = {p.get("name"): float(v) for p, v in zip(params, theta)}
+    for k, terms in derived.items():
+        set_path(c, k, sum(f * byname[n] for n, f in terms.items()))
     c["calendar"]["tradingDays"] = int(days)
     if burn:
         c["warmup"] = {"days": int(burn), "set": {}}

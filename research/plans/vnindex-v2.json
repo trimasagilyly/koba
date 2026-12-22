@@ -131,6 +131,12 @@
      "kind": "garch",
      "alpha": 0.1,
      "beta": 0.5
+    },
+    "fundamental.volatility.beta": {
+     "$sum": {
+      "Volatility persistence (alpha + beta)": 1,
+      "GARCH alpha": -1
+     }
     }
    },
    "parameters": [
@@ -155,13 +161,11 @@
      ]
     },
     {
-     "name": "GARCH beta",
-     "paths": [
-      "fundamental.volatility.beta"
-     ],
+     "name": "Volatility persistence (alpha + beta)",
+     "paths": [],
      "bounds": [
-      0,
-      0.69
+      0.5,
+      0.995
      ]
     }
    ]
