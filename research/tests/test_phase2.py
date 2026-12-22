@@ -1,4 +1,4 @@
-import json, subprocess
+import json, subprocess, sys
 from pathlib import Path
 
 import numpy as np
@@ -170,3 +170,20 @@ def test_backup_restores_exactly_and_refuses_damage_and_overwriting(tmp_path, mo
     (home / "experiments/e").mkdir(parents=True); (home / "experiments/e/status.json").write_text('{"state":"running"}')
     with pytest.raises(SystemExit, match="running"):
         backup.backup(str(tmp_path / "c.zip"))
+
+
+def test_selection_rule_and_committed_choice():
+    """The rule of INDEPENDENT_VALIDATION_V2: eligibility, best smaller check p, ties by parameters. The committed choice must follow from the committed results."""
+    from polisim_research import paths
+
+    sys.path.insert(0, str(paths.REPO / "research/studies"))
+    from prepare_protocol import select
+
+    def case(rows):
+        return {"plan": {"check_windows": {"c1": 0, "c2": 0}}, "fits": {k: {"theta": [0] * n, "objective": j} for k, (n, j, *_) in rows.items()}, "tests": {w: {k: {"joint_p": v[2 + i]} for k, v in rows.items()} for i, w in enumerate(("fit", "c1", "c2"))}}
+
+    assert select(case({"a": (4, 9, 0.01, 1, 1), "b": (4, 20, 0.5, 0.1, 0.9), "c": (3, 30, 0.5, 0.08, 0.7)}))["selected"] == "c"  # a is not eligible; b and c tie
+    assert select(case({"b": (4, 20, 0.5, 0.3, 0.9), "c": (3, 30, 0.5, 0.08, 0.7)}))["selected"] == "b"
+    assert select(case({"b": (4, 20, 0.04, 1, 1), "c": (3, 30, 0.01, 1, 1)}))["selected"] == "b"
+    d = paths.REPO / "research/benchmarks/phase2"
+    assert select(paths.read_json(d / "vnindex_v2_comparison.json"))["selected"] == paths.read_json(d / "selection.json")["selected"]
