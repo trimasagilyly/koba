@@ -1,4 +1,6 @@
-# Calibration methodology
+# Calibration methodology, version 1
+
+**Phase I method and results, kept unchanged as history.** Replaced by [CALIBRATION_PROTOCOL_V2.md](CALIBRATION_PROTOCOL_V2.md), which explains what was wrong here.
 
 ## Method
 

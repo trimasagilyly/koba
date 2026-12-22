@@ -2,40 +2,42 @@
 
 ## Critical: read before citing any result
 
-1. **Not validated against any market.** Two calibrations were run and both were rejected on held-out data: VN-Index (3 of 6 moments matched, third of six models) and S&P 500 (1 of 6, last). The model hardly reproduces volatility clustering. See [CALIBRATION_METHODOLOGY.md](CALIBRATION_METHODOLOGY.md).
-2. **The settlement results are not about Vietnam.** They use synthetic securities and assumed parameters. The only Vietnamese evidence is the failed VN-Index calibration. The bundled stock list has no date and fails four checks, so the software refuses to build a market from it.
-3. **Default parameters are assumptions.** Wealth shares, activity rates, order sizes and thresholds were not estimated.
-4. **The model starts from an artificial state.** Simulations and experiments have no burn-in (only calibration has). Volatility is higher early in a run. In the robustness study the effects of T+0 on spread, volatility and depth more than halve between a 10-day and a 30-day horizon, so effect sizes depend on the horizon.
-5. **Traders do not adapt.** A real rule change would alter who trades and how. The behavioural study shows that such assumptions matter far more than the settlement rule.
-6. **Market makers lose money** (about 59 basis points of wealth in ten days in the baseline). Real makers would withdraw or widen their quotes. Results on liquidity supply should be read with this in mind.
+1. **Not validated against any market.** The model selected in Phase II was rejected on VN-Index data it had never seen (joint p 0.01). Both Phase I calibrations failed as well. Details: [INDEPENDENT_VALIDATION_V2.md](INDEPENDENT_VALIDATION_V2.md).
+2. **Clustered volatility is imported.** The model shows it because the news it receives already has it. No mechanism of trading tried here produced it.
+3. **The settlement results are not about Vietnam.** They come from invented securities and assumed or weakly identified parameters. T+0 and T+1 are hypothetical.
+4. **Sizes of settlement effects do not transfer.** Under T+0 volatility changes by about 0% to -23%, depending on the simulated market. The Phase I figure "7% more depth" was mostly a start-up artefact and is withdrawn.
+5. **Behaviour cannot be learned from daily returns.** Herding, attention, order sizes and loss limits hardly move the six moments. Their fitted values are not estimates.
+6. **Parameter intervals are too narrow.** They held the true value in 64% of recovery cases instead of 90%.
 
 ## Model
 
-- One-minute steps by default. No latency, queue strategy or high-frequency trading.
-- Fundamental value is exogenous with constant volatility. Trading never feeds back into it.
-- One asset class. No derivatives, foreign investors, news text, credit or forced liquidation.
-- Settlement is netted at a clearing house that never fails.
-- Shorts and leverage were tested for accounting, not studied.
+- Market makers lose money by default because prices keep moving against their positions. If they protect themselves the losses stop, depth falls by three quarters and volatility doubles. Which is closer to reality is unknown.
+- **Prices far from the start can freeze the market.** Orders are whole lots. When a price rises until many traders cannot afford one, trading stops and price and value separate. This happened in 16-year simulations and looked like clustering. Check long runs with `research/studies/stationarity.py`.
+- Experiments have no warm-up unless one is set. Set one: early days are not representative.
+- Volatility does not rise after falling prices, as it does in real data.
+- One-minute steps. No latency, queue strategy or high-frequency trading.
+- Fundamental value is exogenous. Trading never feeds back into it.
+- One asset class. No derivatives, foreign investors, news text, credit or forced liquidation. Settlement never fails.
+- The tested model has one index security. Ten shares were tried without new calibration and fitted worse.
 
 ## Rules
 
-- No primary regulation was read. Band, lot and tick sizes agree with live limits of 18 HOSE stocks on one day. Auction order priority is unverified. See [MARKET_RULES.md](MARKET_RULES.md).
+- Six legal texts were read in a commercial transcription, not in the official gazette. The settlement rule in force since May 2025 and several start dates are unverified. See [PRIMARY_RULES_VERIFICATION.md](PRIMARY_RULES_VERIFICATION.md).
 
 ## Data
 
-- The only built-in Vietnamese source is an undocumented broker chart service. Its terms are unverified, it may stop at any time, and most of its history was not cross-checked. A dataset downloaded on another day has another identifier.
-- The checks find suspicious records; they cannot prove that a dataset is right. Attesting a dataset records who vouched for it and why, nothing more.
-- Whether prices are adjusted for corporate actions is only what the importer states.
+- All market data are unofficial or for personal use, and none are in the repository. Someone else must download them again and may receive slightly different values.
+- No order-book data, no licensed Vietnamese share history, no delisted companies.
+- The checks find suspicious records; they cannot prove that a dataset is right.
+- The old stock list of unknown origin was removed from the project but **remains in the public Git history**.
 
 ## Statistics
 
-- The calibration distance ignores correlation between moments.
-- The interaction study is a fraction (16 of 128 combinations): interactions of the treatment with single factors may be mixed with higher-order terms.
-- The robustness study was designed after seeing the main result. It is exploratory.
+- Six moments distinguish weakly between similar processes: the joint test confuses two clustered-volatility models about three times out of four. "Not rejected" does not mean correct.
+- The final VN-Index window lies before the fitting years. It is independent, not a forecast.
+- The strongest settlement result, that the hour of release matters more than the number of days, was found by chance. It was then confirmed with new seeds in the same model, not in data.
 
 ## Software
 
 - Local, single-user. No accounts, no encryption. Do not expose it to a network.
-- Tested on Linux with Node 22 and Chromium only. Windows, macOS, Firefox and Safari are untested.
-- Accessibility was built in (keyboard, labels, tables behind charts) but not tested with a screen reader.
-- No continuous-integration service is configured. Run the tests by hand.
+- Tested automatically on Ubuntu and Windows Server with Chromium. Not tested on a home Windows computer, macOS, Firefox, Safari or with a screen reader.

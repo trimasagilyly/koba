@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { AGENT_TYPES } from "../core/config.ts";
 import { AGENT_INFO, GROUP_PARAMS, MARKET_PARAMS, RISK_PARAMS } from "../core/paramDefs.ts";
@@ -20,4 +21,13 @@ test("the rule table is up to date, versions do not overlap, and a date selects 
   for (const [d, x] of [["2022-08-26", /T\+3 open/], ["2022-08-29", /T\+2 afternoon/], ["2024-01-02", /before 13:00/], ["2026-12-22", /usable from 13:00/]] as const) { const s = rulesAt(d, "HOSE").filter((q) => q.id === "settlement"); assert.equal(s.length, 1, d); assert.match(s[0].label, x); }
   for (const q of RULE_RECORDS) { assert.ok(q.status !== "primary-text" || q.url, q.label); assert.ok(!q.from || !q.to || q.from <= q.to, q.label); }
   assert.equal(rulesAt("2012-06-01", "HOSE").find((q) => q.id === "band")!.label, "Daily price band 5%");
+});
+test("the published model status agrees with the stored evaluations", () => {
+  const read = (f: string) => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url), "utf8")), s = read("research/model_status.json"), dir = "research/benchmarks/phase2", sel = read(`${dir}/selection.json`).selected;
+  assert.equal(s.selected_model, sel); assert.equal(s.model_version, runSimulation(preset("tiny")).engineVersion);
+  for (const e of s.evidence) assert.ok(existsSync(new URL(`../${e.file}`, import.meta.url)), e.file);
+  const final = readdirSync(new URL(`../${dir}`, import.meta.url)).filter((f) => f.endsWith("-final.json")).map((f) => read(`${dir}/${f}`)); assert.ok(final.length);
+  for (const f of final) { assert.equal(f.protocol.selected_model, sel); assert.equal(f.verdict.passed, f.tests[sel].joint_p >= f.protocol.criteria.joint_p_min); }
+  if (final.some((f) => !f.verdict.passed)) { assert.equal(s.tone, "crit"); assert.match(s.verdict, /^Not validated/); }
+  const led = readFileSync(new URL("../research/registry/ledger.jsonl", import.meta.url), "utf8").trim().split("\n").map((l) => JSON.parse(l)); for (const f of final) assert.equal(led.filter((e) => e.event === "evaluation" && e.window === f.protocol.window).length, 1, "each window is opened once");
 });

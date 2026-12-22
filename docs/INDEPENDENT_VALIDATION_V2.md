@@ -53,7 +53,7 @@ Not fitted, only reported: volatility rises after falls in the data (-0.11) but 
 3. Two standard statistical models pass where every agent-based variant fails.
 4. Four of six single moments match. The joint test decides, as fixed beforehand; counting matches is not the criterion.
 5. The window lies *before* the fitting years, because all later Vietnamese data were already used. It is independent, but it is not a forecast.
-6. One quality check failed: some records have a high or low that contradicts open or close. Only closes were used and nothing was changed.
+6. One quality check failed: on 8 June 2015 the high or low contradicts open or close. Only closes were used and nothing was changed.
 
 This window is now spent. VN-Index data from 2000 to 2012 stay sealed.
 

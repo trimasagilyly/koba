@@ -1,5 +1,7 @@
 # Validation report
 
+**Phase I report, kept as history.** The current state is in [INDEPENDENT_VALIDATION_V2.md](INDEPENDENT_VALIDATION_V2.md) (still not validated) and [SETTLEMENT_ROBUSTNESS_V2.md](SETTLEMENT_ROBUSTNESS_V2.md). The settlement numbers below were computed **without a warm-up**. Most of the depth effect is a start-up artefact and should not be cited.
+
 Three different questions, answered separately.
 
 ## 1. Does the software do what it says? Largely yes

@@ -1,4 +1,6 @@
-# Critical self-assessment
+# Critical self-assessment, Phase I
+
+Kept as history. Current: [ASSESSMENT_V2.md](ASSESSMENT_V2.md).
 
 Written by the same author as the software, so read it as a claim to check, not as an independent review. Points are given only for things that run and were tested. Date: 2026-12-22, engine 3.0.0.
 
