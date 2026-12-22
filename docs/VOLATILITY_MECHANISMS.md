@@ -56,7 +56,7 @@ Each fitted variant was simulated again (16 paths of 1,088 days) with and withou
 
 - **In B1 to B3 the clustering is inherited.** The news already has more of it than the prices. Trading dilutes it a little and adds none.
 - Without its news process B1 falls back to 0.04. That small remainder comes from trading and is far below the observed 0.21.
-- The endogenous mechanisms raise the clustering of **trading volume** somewhat, not that of returns. In C2 the mechanism even lowers it.
+- Attention and strategy switching raise the clustering of **trading volume** (0.18 against 0.11, 0.17 against 0.12), not that of returns. C3 and C4 raise neither.
 - **Negative autocorrelation of returns is made by the market.** News has none (-0.01); quotes and trades have -0.02 to -0.14. Orders push the price away from value and it comes back.
 - Changes in news explain only a fifth to a third of the variance of daily returns.
 - Clustering of order imbalance is weak everywhere (at most 0.07). Absolute returns and volume are correlated at about 0.4 in every variant, also the rejected ones, so this statistic does not separate them.
