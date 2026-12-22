@@ -24,7 +24,7 @@ def sha256(path) -> str:
 def write_text(path: Path, text: str):
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=path.parent, suffix=".tmp")
-    with os.fdopen(fd, "w", encoding="utf8") as f:
+    with os.fdopen(fd, "w", encoding="utf8", newline="\n") as f:
         f.write(text)
     shutil.move(tmp, path)
 

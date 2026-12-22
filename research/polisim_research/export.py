@@ -9,34 +9,34 @@ import pandas as pd
 from . import paths
 from .analyze import NOTE, analyze
 
-SCRIPT = """#!/usr/bin/env bash
-# Rebuilds every simulation from the stored specification and compares result hashes, then repeats the statistics.
-# Needs Node.js >= 22.18 and, for the statistics, Python >= 3.11 with software/research/requirements.txt.
-set -euo pipefail
-cd "$(dirname "$0")/.."
-export POLISIM_HOME="$PWD/reproduction"
-ID="{id}"
-rm -rf "$POLISIM_HOME"
-node software/cli/polisim.ts run configurations/experiment.json
-node analysis_scripts/compare.ts "$ID"
-PY="${{POLISIM_PYTHON:-python3}}"
-if "$PY" -c "import scipy, pandas, matplotlib, duckdb" 2>/dev/null; then
-  PYTHONPATH=software/research "$PY" -m polisim_research analyze "$ID"
-  cmp "$POLISIM_HOME/experiments/$ID/analysis/effects.csv" tables/effects.csv && echo "STATISTICS MATCH"
-else
-  echo "Python packages missing: simulations verified, statistics skipped"
-fi
-"""
-COMPARE = """// Compares every recomputed run with the published result hash.
-import { readFileSync } from "node:fs";
-const id = process.argv[2], want = JSON.parse(readFileSync("run_metadata/result_hashes.json", "utf8")) as Record<string, string>;
-let bad = 0;
-for (const [run, hash] of Object.entries(want)) {
-  const got = JSON.parse(readFileSync(`reproduction/experiments/${id}/runs/${run}.json`, "utf8")).result_hash;
-  if (got !== hash) { bad++; console.error(`MISMATCH ${run}: ${got} != ${hash}`); }
+SCRIPT = """// Rebuilds every simulation from the stored specification, compares result hashes, then repeats the statistics.
+// Works on Windows, macOS and Linux:  node analysis_scripts/reproduce.ts
+// Needs Node.js >= 22.18 and, for the statistics, Python >= 3.11 with software/research/requirements.txt.
+import { spawnSync } from "node:child_process";
+import { readFileSync, rmSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const id = "__ID__", root = resolve(dirname(fileURLToPath(import.meta.url)), ".."), home = join(root, "reproduction");
+const env = { ...process.env, POLISIM_HOME: home, PYTHONPATH: join(root, "software", "research"), PYTHONUTF8: "1" }, py = process.env.POLISIM_PYTHON ?? (process.platform === "win32" ? "python" : "python3");
+const run = (bin: string, args: string[]) => { const r = spawnSync(bin, args, { cwd: root, env, stdio: "inherit" }); if (r.status !== 0) { console.error(`FAILED: ${bin} ${args.join(" ")}`); process.exit(1); } };
+rmSync(home, { recursive: true, force: true });
+run(process.execPath, [join("software", "cli", "polisim.ts"), "run", join("configurations", "experiment.json")]);
+const want = JSON.parse(readFileSync(join(root, "run_metadata/result_hashes.json"), "utf8")) as Record<string, string>; let bad = 0;
+for (const [r, hash] of Object.entries(want)) {
+  const got = JSON.parse(readFileSync(join(home, "experiments", id, "runs", `${r}.json`), "utf8")).result_hash;
+  if (got !== hash) { bad++; console.error(`MISMATCH ${r}: ${got} != ${hash}`); }
 }
 console.log(bad ? `${bad} of ${Object.keys(want).length} runs differ` : `ALL ${Object.keys(want).length} RUNS MATCH`);
-process.exitCode = bad ? 1 : 0;
+if (bad) process.exit(1);
+if (spawnSync(py, ["-c", "import scipy, pandas, matplotlib, duckdb"], { env, stdio: "ignore" }).status !== 0) console.log("Python packages missing: simulations verified, statistics skipped");
+else {
+  run(py, ["-m", "polisim_research", "analyze", id]);
+  // Line ends differ between systems; the numbers must not.
+  const text = (f: string) => readFileSync(f, "utf8").replaceAll("\\r\\n", "\\n");
+  if (text(join(home, "experiments", id, "analysis", "effects.csv")) !== text(join(root, "tables", "effects.csv"))) { console.error("STATISTICS DIFFER"); process.exit(1); }
+  console.log("STATISTICS MATCH");
+}
 """
 
 
@@ -90,15 +90,13 @@ def export(id: str) -> Path:
     else:
         paths.write_text(out / "data_manifests/README.md", "The market in this experiment is synthetic. No empirical dataset was used.\n")
     soft = out / "software"
-    ig = shutil.ignore_patterns("__pycache__", ".pytest_cache", "tests")
+    ig = shutil.ignore_patterns("__pycache__", ".pytest_cache", "tests", "benchmarks", "studies")
     for d in ("core", "cli", "experiments", "research"):
         shutil.copytree(paths.REPO / d, soft / d, ignore=ig)
     paths.write_json(soft / "package.json", {"name": "polisim-engine-snapshot", "private": True, "type": "module", "engines": {"node": ">=22.18"}})
     sc = out / "analysis_scripts"
-    paths.write_text(sc / "reproduce.sh", SCRIPT.format(id=id))
-    (sc / "reproduce.sh").chmod(0o755)
-    paths.write_text(sc / "compare.ts", COMPARE)
-    paths.write_text(sc / "README.md", "`reproduce.sh` re-runs everything. Statistics, tables and figures are produced by `software/research/polisim_research/analyze.py` and `figures.py`.\n")
+    paths.write_text(sc / "reproduce.ts", SCRIPT.replace("__ID__", id))
+    paths.write_text(sc / "README.md", "`reproduce.ts` re-runs everything. Statistics, tables and figures are produced by `software/research/polisim_research/analyze.py` and `figures.py`.\n")
     d = man["design"]
     paths.write_text(out / "validation_report.md", f"""# Validation report
 
@@ -144,7 +142,7 @@ Differences are relative to {res['control']}. Intervals: {res['methods']['interv
 ## Reproduce
 
 ```bash
-bash analysis_scripts/reproduce.sh
+node analysis_scripts/reproduce.ts
 ```
 
 It re-runs every simulation, compares all {len(hashes)} result hashes, and repeats the statistics.

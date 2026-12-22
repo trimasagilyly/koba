@@ -4,7 +4,7 @@ import test from "node:test";
 import { AGENT_TYPES } from "../core/config.ts";
 import { AGENT_INFO, GROUP_PARAMS, MARKET_PARAMS, RISK_PARAMS } from "../core/paramDefs.ts";
 import { METRICS } from "../core/metricDefs.ts";
-import { preset } from "../core/presets.ts";
+import { preset, RULE_RECORDS, rulesAt } from "../core/presets.ts";
 import { runSimulation } from "../core/sim.ts";
 
 test("every numeric setting has a definition, and every definition a setting", () => {
@@ -15,3 +15,9 @@ test("every numeric setting has a definition, and every definition a setting", (
 });
 test("every reported outcome has a definition", () => { for (const k of Object.keys(runSimulation(preset("diverse")).metrics)) assert.ok(METRICS[k.split(".")[0]], k); });
 test("the data dictionary is up to date", () => { const r = spawnSync(process.execPath, ["scripts/dictionary.ts", "--check"], { encoding: "utf8" }); assert.equal(r.status, 0, r.stderr); });
+test("the rule table is up to date, versions do not overlap, and a date selects one settlement rule", () => {
+  const r = spawnSync(process.execPath, ["scripts/rules.ts", "--check"], { encoding: "utf8" }); assert.equal(r.status, 0, r.stderr);
+  for (const [d, x] of [["2022-08-26", /T\+3 open/], ["2022-08-29", /T\+2 afternoon/], ["2024-01-02", /before 13:00/], ["2026-12-22", /usable from 13:00/]] as const) { const s = rulesAt(d, "HOSE").filter((q) => q.id === "settlement"); assert.equal(s.length, 1, d); assert.match(s[0].label, x); }
+  for (const q of RULE_RECORDS) { assert.ok(q.status !== "primary-text" || q.url, q.label); assert.ok(!q.from || !q.to || q.from <= q.to, q.label); }
+  assert.equal(rulesAt("2012-06-01", "HOSE").find((q) => q.id === "band")!.label, "Daily price band 5%");
+});

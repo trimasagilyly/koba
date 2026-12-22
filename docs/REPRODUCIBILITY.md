@@ -24,7 +24,7 @@ Repeats every run and compares hashes. `--sample 20` checks a sample.
 Unpack the ZIP somewhere else and run:
 
 ```bash
-bash analysis_scripts/reproduce.sh
+node analysis_scripts/reproduce.ts
 ```
 
 It uses only the source code inside the package, repeats all runs, compares hashes, repeats the statistics and compares the effects table byte for byte.

@@ -285,13 +285,13 @@ def test_import_to_replication_workflow(home, tmp_path):
     r = cli("export", eid)
     assert r.returncode == 0, r.stderr
     pkg = home / "exports" / eid
-    for p in ("README.md", "experiment_manifest.json", "configurations/experiment.json", f"data_manifests/{id}-manifest.json", "run_metadata/runs.csv", "results/runs.parquet", "tables/table_primary.tex", "tables/interactions.csv", "figures/effects_forest.svg", "figures/effects_forest.pdf", "analysis_scripts/reproduce.sh", "validation_report.md", "limitations.md"):
+    for p in ("README.md", "experiment_manifest.json", "configurations/experiment.json", f"data_manifests/{id}-manifest.json", "run_metadata/runs.csv", "results/runs.parquet", "tables/table_primary.tex", "tables/interactions.csv", "figures/effects_forest.svg", "figures/effects_forest.pdf", "analysis_scripts/reproduce.ts", "validation_report.md", "limitations.md"):
         assert (pkg / p).stat().st_size > 0, p
     a = json.loads((pkg / "results/analysis.json").read_text())
     assert a["runs_analysed"] == 24 and {e["n"] for e in a["effects"]} == {6}, "unit must be the replication, not cell x replication"
     iso = tmp_path / "isolated"
-    subprocess.run(["cp", "-r", str(pkg), str(iso)], check=True)
-    r = subprocess.run(["bash", str(iso / "analysis_scripts/reproduce.sh")], capture_output=True, text=True, env={"PATH": os.environ["PATH"], "HOME": str(tmp_path), "POLISIM_PYTHON": sys.executable})
+    shutil.copytree(pkg, iso)
+    r = subprocess.run(["node", str(iso / "analysis_scripts/reproduce.ts")], capture_output=True, text=True, env={**{k: v for k, v in os.environ.items() if not k.startswith(("POLISIM", "PYTHON"))}, "POLISIM_PYTHON": sys.executable})
     assert "ALL 24 RUNS MATCH" in r.stdout and "STATISTICS MATCH" in r.stdout, r.stdout + r.stderr
 
 
