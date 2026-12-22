@@ -26,7 +26,7 @@ This also answers why Phase I effects shrank with the horizon: the artificial fi
 
 T+0 against the control, percent. Longer windows mainly narrow the intervals. Measuring only after the rule has been in force for 20 or 60 days gives similar values.
 
-## 3. In this model the hour of release matters, not the number of days
+## 3. In this model the hour of release matters more than the number of days
 
 T+3 at the open also reduced trading, although it is *slower* than the control. That made no sense if the lag were the cause, so lag and release time were separated. 60 days observed, 40 replications, percent of T+2 at 13:00 (standard error):
 
@@ -39,9 +39,22 @@ T+3 at the open also reduced trading, although it is *slower* than the control. 
 | T+3, open | +0.5 (0.1) | +1.6 (0.2) | -0.6 (0.5) | -3.5 (0.5) |
 | T+0 | +0.7 (0.1) | +1.2 (0.2) | -2.0 (0.5) | -6.2 (0.7) |
 
-With the hour fixed at 13:00, one day more or less changes nearly nothing. With release at the open, all three lags look alike. Only the volatility effect is somewhat larger under T+0.
+This table was made **after** seeing the odd result, so it is exploratory. A confirmatory experiment with new seeds, 60 replications and a hypothesis written and committed before the run followed (`research/experiments/release-time.json`). Percent of T+2 at 13:00, 95% interval; p-values Holm-corrected over all 16 comparisons:
 
-So the control is the unusual arm: a release in the middle of the day goes with more trading in it. This comparison was made **after** seeing the odd result, so it is exploratory, although the pattern is far outside its simulation error. It may depend on how the simulated traders time their orders, which is assumed.
+| Rule | Depth | Spread | Volatility | Value traded |
+|---|---|---|---|---|
+| T+1, 13:00 | +0.1 [-0.1, 0.3] | +0.3 [0.0, 0.6] | +0.3 [-0.6, 1.2] | 0.0 [-1.1, 1.2] |
+| T+2, open | **+0.7** [0.5, 0.8] | **+1.1** [0.8, 1.3] | -0.3 [-1.1, 0.6] | **-3.3** [-4.3, -2.2] |
+| T+1, open | **+0.9** [0.8, 1.1] | **+1.5** [1.3, 1.8] | **-1.6** [-2.5, -0.8] | **-5.2** [-6.5, -3.9] |
+| T+0 | **+0.9** [0.8, 1.1] | **+1.3** [1.0, 1.6] | **-2.8** [-3.6, -2.0] | **-6.4** [-7.5, -5.3] |
+
+Bold: corrected p below 0.05.
+
+- **Confirmed:** with release at 13:00, one day less changes nothing detectable; the depth effect is inside the stated 0.5%.
+- **Confirmed in part:** moving the T+2 release to the open gives 74% of the depth effect of T+1 at the open, 70% of the spread effect and 64% of the effect on value traded. Most of it, not "about as much" as the exploratory table suggested.
+- Volatility behaves differently: the hour alone does not move it, a shorter lag with release at the open does.
+
+A release in the middle of the day goes with more trading in it. Why was not studied. It may depend on how the simulated traders time their orders, which is assumed. Complete package: `research/benchmarks/phase2/release-time-006b149d49bc.zip`.
 
 ## 4. Across model families, populations and liquidity
 
