@@ -1,0 +1,42 @@
+# Volatility clustering: competing mechanisms
+
+Large price moves are followed by large price moves. The Phase I model did not show this. Seven mechanisms were built and compared on the same data with the same procedure. Equations: [SCIENTIFIC_MODEL.md](SCIENTIFIC_MODEL.md), section 8. Method: [CALIBRATION_PROTOCOL_V2.md](CALIBRATION_PROTOCOL_V2.md).
+
+**Two kinds of explanation.** *Exogenous* variants (B) feed news of changing size into the market. If they match the data, the clustering was put in from outside and the market passed it on. *Endogenous* variants (C) keep the news constant, so any clustering must come from trading.
+
+## Result on development data
+
+VN-Index daily returns. Fitted on August 2017 to 2021, checked on two later windows. All three windows were used before, so **this is a choice between variants, not a validation**. A joint p below 0.05 means rejected.
+
+| Variant | Free parameters | Confirmed objective (lower is better) | p, fit window | p, 2022-23 | p, 2024-26 | Clustering, lags 1-5 (observed 0.205) |
+|---|---|---|---|---|---|---|
+| A Phase I baseline | 4 | 61.3 | 0.02 | 0.01 | 0.01 | 0.02 |
+| **B1 log stochastic volatility** | 3 | 11.0 | **0.66** | **0.14** | **0.20** | 0.18 |
+| B2 GARCH | 3 | 31.8 | 0.01 | 0.01 | 0.01 | 0.08 |
+| **B3 regime switching** | 4 | 11.1 | **0.70** | **0.14** | **0.51** | 0.16 |
+| C1 attention | 4 | 54.1 | 0.01 | 0.01 | 0.01 | 0.03 |
+| C2 strategy switching | 4 | 53.7 | 0.01 | 0.01 | 0.01 | 0.03 |
+| C3 order-flow persistence | 4 | 54.3 | 0.03 | 0.01 | 0.01 | 0.03 |
+| C4 liquidity withdrawal | 4 | 69.7 | 0.01 | 0.01 | 0.01 | 0.01 |
+
+The same test on models without a market:
+
+| Statistical baseline | p, fit window | p, 2022-23 | p, 2024-26 |
+|---|---|---|---|
+| Random walk, Brownian motion, i.i.d. resampling | 0.01 | 0.01 | 0.01 |
+| Stochastic volatility (AR(1)) | 0.27 | 1.00 | 0.02 |
+| GARCH(1,1) with t innovations | 0.39 | 0.35 | 0.45 |
+
+## What follows
+
+1. **No endogenous mechanism produced the clustering.** Within the ranges searched, none came near it. This rejects these four simple rules in this model, not the idea that trading creates clustering.
+2. **The two variants that pass import it.** B1 and B3 work because the news they are fed already clusters. They describe volatility; they do not explain it.
+3. **They are not better than a plain statistical model.** GARCH(1,1) with t innovations passes all three windows too and has no traders. For describing daily returns, the agent-based market adds nothing. Its use is in questions about rules and order books, and daily returns do not test it there.
+4. B2 fails although it is also fed clustered news: normal shocks with GARCH variance gave too few extreme days and too little long memory inside the searched range.
+5. Remaining misfit of B1: slightly negative autocorrelation (-0.03 against +0.05 observed) and too many extreme days for 2022-23.
+
+## Selection
+
+The rule was committed before the comparison finished (commit `c67ecb4`). B1 and B3 tie on the check windows. The rule gives ties to fewer parameters: **B1**. The rule asked for a combined variant (D) only if an endogenous and an exogenous variant each repaired a different failure. No endogenous variant repaired any, so D was not built.
+
+<!-- mechanisms -->
