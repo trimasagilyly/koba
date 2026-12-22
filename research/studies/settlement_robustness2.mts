@@ -1,5 +1,5 @@
 /** Settlement effects under different start-ups, horizons, model families, populations, liquidity regimes and fitted parameter sets.
- *  Synthetic market. Usage: node settlement_robustness2.mts [replications] [workers] [part/parts] */
+ *  Synthetic market. Usage: node settlement_robustness2.mts [replications] [workers] [main|fitted] */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { withOverrides, type SimConfig } from "../../core/config.ts";
@@ -7,7 +7,7 @@ import { preset, SETTLEMENT } from "../../core/presets.ts";
 import { deriveSeed } from "../../core/rng.ts";
 import { runPool } from "../../experiments/run.ts";
 
-const [reps, workers] = [Number(process.argv[2] ?? 24), Number(process.argv[3] ?? availableParallelism())], [part, parts] = (process.argv[4] ?? "1/1").split("/").map(Number);
+const [reps, workers] = [Number(process.argv[2] ?? 24), Number(process.argv[3] ?? availableParallelism())], mode = process.argv[4] ?? "main"; // "main" or "fitted"
 const here = (f: string) => new URL(`../benchmarks/phase2/${f}`, import.meta.url), MASTER = 20261225;
 type O = Record<string, unknown>;
 interface Scenario { group: string; name: string; set: O; days: number; warm: number; state: "common" | "own" }
@@ -25,7 +25,7 @@ add("liquidity", "noise traders half as active", { "participation.noise": 0.015 
 if (existsSync(here("parameter_sets.json"))) for (const [i, p] of (JSON.parse(readFileSync(here("parameter_sets.json"), "utf8")) as { sets: { label: string; set: O }[] }).sets.entries()) add("fitted parameters", `${i + 1}: ${p.label}`, p.set);
 
 const ARMS = { "T+2 13:00": SETTLEMENT.T2_1300, "T+3 open (before Aug 2022)": SETTLEMENT.T3_open, "T+1 open (hypothetical)": SETTLEMENT.T1_open, "T+0 (hypothetical)": SETTLEMENT.T0 }, arms = Object.keys(ARMS) as (keyof typeof ARMS)[];
-const KEYS = ["depthMn", "quotedSpreadBps", "realizedVolDaily", "valueBn", "pricingErrorBps", "giniChange"], mine = S.filter((_, i) => i % parts === part - 1), cfg: SimConfig[] = [];
+const KEYS = ["depthMn", "quotedSpreadBps", "realizedVolDaily", "valueBn", "pricingErrorBps", "giniChange"], mine = S.filter((s) => (s.group === "fitted parameters") === (mode === "fitted")), cfg: SimConfig[] = [];
 for (const s of mine) for (let r = 0; r < reps; r++) for (const a of arms) {
   const { __preset, ...set } = s.set as O & { __preset?: string }, c = withOverrides(preset(__preset ?? "vn-baseline"), { ...set, "calendar.tradingDays": s.days, "rules.settlement": ARMS[a] });
   cfg.push({ ...(s.warm ? withOverrides(c, { warmup: { days: s.warm, set: s.state === "common" ? { "rules.settlement": ARMS["T+2 13:00"] } : {} } }) : c), seed: deriveSeed(MASTER, r) });
@@ -37,5 +37,5 @@ const rows = mine.flatMap((s, i) => arms.slice(1).flatMap((a, j) => KEYS.map((k)
   const c: number[] = [], d: number[] = []; for (let r = 0; r < reps; r++) { const at = (i * reps + r) * arms.length, x = M[at]![k], y = M[at + j + 1]![k]; if (typeof x === "number" && typeof y === "number") { c.push(x); d.push(y - x); } }
   const b = st(c), e = st(d); return { group: s.group, scenario: s.name, arm: a, outcome: k, n: d.length, control: b.mean, effect: e.mean, se: e.se, relative_pct: k === "giniChange" ? null : (100 * e.mean) / b.mean, relative_se: k === "giniChange" ? null : (100 * e.se) / Math.abs(b.mean) };
 })));
-writeFileSync(here(`settlement_robustness2${parts > 1 ? `.part${part}` : ""}.json`), JSON.stringify({ schema: "polisim.study/1", study: "settlement robustness, version 2", data: "synthetic", replications: reps, masterSeed: MASTER, scenarios: mine, rows }, null, 1) + "\n");
+writeFileSync(here(`settlement_robustness2${mode === "fitted" ? "_fitted" : ""}.json`), JSON.stringify({ schema: "polisim.study/1", study: "settlement robustness, version 2", data: "synthetic", replications: reps, masterSeed: MASTER, scenarios: mine, rows }, null, 1) + "\n");
 for (const r of rows.filter((x) => ["depthMn", "realizedVolDaily"].includes(x.outcome) && x.arm.startsWith("T+0"))) console.log(r.group.padEnd(22), r.scenario.padEnd(44), r.outcome.padEnd(18), `${r.relative_pct!.toFixed(2)}% (se ${r.relative_se!.toFixed(2)})`);
