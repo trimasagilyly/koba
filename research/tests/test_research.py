@@ -1,4 +1,4 @@
-import datetime as dt, json, os, subprocess, sys
+import datetime as dt, json, os, shutil, subprocess, sys
 from pathlib import Path
 
 import numpy as np
