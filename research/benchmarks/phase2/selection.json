@@ -1,0 +1,70 @@
+{
+ "rows": [
+  {
+   "model": "A baseline",
+   "parameters": 4,
+   "objective": 61.3046180434583,
+   "fit_p": 0.01990049751243781,
+   "check_p": 0.009950248756218905
+  },
+  {
+   "model": "B1 log stochastic volatility",
+   "parameters": 3,
+   "objective": 10.97731729329462,
+   "fit_p": 0.6567164179104478,
+   "check_p": 0.13930348258706468
+  },
+  {
+   "model": "B2 GARCH",
+   "parameters": 3,
+   "objective": 31.78278585318982,
+   "fit_p": 0.009950248756218905,
+   "check_p": 0.009950248756218905
+  },
+  {
+   "model": "B3 regime switching",
+   "parameters": 4,
+   "objective": 11.077861415348702,
+   "fit_p": 0.6965174129353234,
+   "check_p": 0.13930348258706468
+  },
+  {
+   "model": "C1 attention",
+   "parameters": 4,
+   "objective": 54.06764231255557,
+   "fit_p": 0.009950248756218905,
+   "check_p": 0.009950248756218905
+  },
+  {
+   "model": "C2 strategy switching",
+   "parameters": 4,
+   "objective": 53.666002803395166,
+   "fit_p": 0.009950248756218905,
+   "check_p": 0.009950248756218905
+  },
+  {
+   "model": "C3 order-flow persistence",
+   "parameters": 4,
+   "objective": 54.275965657785186,
+   "fit_p": 0.029850746268656716,
+   "check_p": 0.009950248756218905
+  },
+  {
+   "model": "C4 liquidity withdrawal",
+   "parameters": 4,
+   "objective": 69.70076212679257,
+   "fit_p": 0.009950248756218905,
+   "check_p": 0.009950248756218905
+  }
+ ],
+ "eligible": [
+  "B1 log stochastic volatility",
+  "B3 regime switching"
+ ],
+ "tied": [
+  "B1 log stochastic volatility",
+  "B3 regime switching"
+ ],
+ "selected": "B1 log stochastic volatility",
+ "reason": "highest smaller check p; ties by number of parameters, then objective"
+}

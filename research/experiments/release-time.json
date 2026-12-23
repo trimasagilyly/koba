@@ -1,0 +1,16 @@
+{
+ "schema": "polisim.experiment/1", "slug": "release-time", "kind": "controlled", "title": "Settlement lag against hour of release",
+ "hypothesis": "Confirmatory, written before the run, new seeds. From the exploratory study release_time.json: (a) with release at 13:00, T+1 instead of T+2 changes depth by less than 0.5%; (b) moving the T+2 release from 13:00 to the open changes depth, spread and value traded by about as much as T+1 at the open does. Synthetic market.",
+ "base": {"preset": "vn-baseline", "set": {"calendar.tradingDays": 60}},
+ "masterSeed": 20270110, "commonRandomNumbers": true, "warmup": {"days": 20, "state": "common"},
+ "control": {"label": "T+2 13:00", "set": {"rules.settlement": {"securities": {"lagDays": 2, "availableAt": "13:00"}, "cash": {"lagDays": 2, "availableAt": "13:00"}}}},
+ "treatments": [
+  {"label": "T+2 open", "set": {"rules.settlement": {"securities": {"lagDays": 2, "availableAt": "open"}, "cash": {"lagDays": 2, "availableAt": "open"}}}},
+  {"label": "T+1 13:00", "set": {"rules.settlement": {"securities": {"lagDays": 1, "availableAt": "13:00"}, "cash": {"lagDays": 1, "availableAt": "13:00"}}}},
+  {"label": "T+1 open", "set": {"rules.settlement": {"securities": {"lagDays": 1, "availableAt": "open"}, "cash": {"lagDays": 1, "availableAt": "open"}}}},
+  {"label": "T+0", "set": {"rules.settlement": {"securities": {"lagDays": 0, "availableAt": "open"}, "cash": {"lagDays": 0, "availableAt": "open"}}}}
+ ],
+ "treatmentVariables": ["rules.settlement"], "factors": [], "replications": 60,
+ "primaryOutcomes": ["depthMn", "quotedSpreadBps", "realizedVolDaily", "valueBn"],
+ "secondaryOutcomes": ["pricingErrorBps", "giniChange", "settlementBlockedValueBn", "tradingReturnBps.marketMaker"]
+}

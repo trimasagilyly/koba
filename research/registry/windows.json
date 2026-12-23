@@ -1,0 +1,13 @@
+{
+ "families": {
+  "VNINDEX": {"market": "VN", "aliases": ["VNINDEX", "VN-INDEX", "^VNINDEX", "VNI"]},
+  "VN30": {"market": "VN", "aliases": ["VN30", "VN30INDEX"]},
+  "HNXINDEX": {"market": "VN", "aliases": ["HNXINDEX", "HNX-INDEX", "HNX"]},
+  "SP500": {"market": "US", "aliases": ["SP500", "S&P500", "^GSPC", "GSPC", "SPX"]}
+ },
+ "sealed": [
+  {"id": "vnindex-2013-2017", "family": "VNINDEX", "start": "2013-01-16", "end": "2017-08-23", "role": "final test, Phase II", "why": "Older than any data used so far. Starts after the change of the HOSE daily band to 7%."},
+  {"id": "vnindex-2000-2012", "family": "VNINDEX", "start": "2000-07-28", "end": "2013-01-15", "role": "reserve for a later phase", "why": "Other price bands and a young market; kept closed."},
+  {"id": "sp500-2019-2026", "family": "SP500", "start": "2019-01-01", "end": "2026-12-21", "role": "final test, Phase II (second market)", "why": "Newer than any S&P 500 data used so far."}
+ ]
+}

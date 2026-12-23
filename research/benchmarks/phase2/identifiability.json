@@ -1,0 +1,2174 @@
+{
+ "schema": "polisim.study/1",
+ "study": "identifiability",
+ "calibration": "vnindex-v2-866e20c3a48b",
+ "data": "development",
+ "models": {
+  "A baseline": {
+   "model": "A baseline",
+   "design_points": 128,
+   "sensitivity_main_effects": {
+    "Fundamental daily volatility": {
+     "sd": 0.4898566681715205,
+     "excess_kurtosis_log": 0.7695507605093511,
+     "hill_inverse": 0.4763880782308656,
+     "acf1": 0.3792259984650178,
+     "acf_abs_1_5": 0.4254724426189479,
+     "acf_abs_6_20": 0.0
+    },
+    "Fundamental jumps per day": {
+     "sd": 0.2308193512884258,
+     "excess_kurtosis_log": 0.0,
+     "hill_inverse": 0.07544467344090389,
+     "acf1": 0.09112174902086556,
+     "acf_abs_1_5": 0.0,
+     "acf_abs_6_20": 0.0
+    },
+    "Momentum order size (NAV fraction)": {
+     "sd": 0.0,
+     "excess_kurtosis_log": 0.0,
+     "hill_inverse": 0.0,
+     "acf1": 0.024520785401733858,
+     "acf_abs_1_5": 0.0,
+     "acf_abs_6_20": 0.0
+    },
+    "Noise participation per minute": {
+     "sd": 0.0,
+     "excess_kurtosis_log": 0.0,
+     "hill_inverse": 0.0,
+     "acf1": 0.016532175563799267,
+     "acf_abs_1_5": 0.07826519255007913,
+     "acf_abs_6_20": 0.2294754173214426
+    }
+   },
+   "profile": {
+    "Fundamental daily volatility": [
+     {
+      "from": 0.002,
+      "to": 0.00425,
+      "lowest_objective": 95.731124234815
+     },
+     {
+      "from": 0.00425,
+      "to": 0.006500000000000001,
+      "lowest_objective": 98.73640974039695
+     },
+     {
+      "from": 0.006500000000000001,
+      "to": 0.00875,
+      "lowest_objective": 81.96492612406887
+     },
+     {
+      "from": 0.00875,
+      "to": 0.011000000000000001,
+      "lowest_objective": 64.76787304086389
+     },
+     {
+      "from": 0.011000000000000001,
+      "to": 0.013250000000000001,
+      "lowest_objective": 51.60737372406669
+     },
+     {
+      "from": 0.013250000000000001,
+      "to": 0.015500000000000002,
+      "lowest_objective": 76.68296026470976
+     },
+     {
+      "from": 0.015500000000000002,
+      "to": 0.017750000000000002,
+      "lowest_objective": 75.32373209545145
+     },
+     {
+      "from": 0.017750000000000002,
+      "to": 0.020000000000000004,
+      "lowest_objective": 105.20929673030487
+     }
+    ],
+    "Fundamental jumps per day": [
+     {
+      "from": 0.0,
+      "to": 0.0375,
+      "lowest_objective": 51.60737372406669
+     },
+     {
+      "from": 0.0375,
+      "to": 0.075,
+      "lowest_objective": 70.7309574581407
+     },
+     {
+      "from": 0.075,
+      "to": 0.11249999999999999,
+      "lowest_objective": 74.88746593202745
+     },
+     {
+      "from": 0.11249999999999999,
+      "to": 0.15,
+      "lowest_objective": 94.32004505869847
+     },
+     {
+      "from": 0.15,
+      "to": 0.1875,
+      "lowest_objective": 88.26516032667645
+     },
+     {
+      "from": 0.1875,
+      "to": 0.22499999999999998,
+      "lowest_objective": 90.04923326855703
+     },
+     {
+      "from": 0.22499999999999998,
+      "to": 0.2625,
+      "lowest_objective": 111.85245018280584
+     },
+     {
+      "from": 0.2625,
+      "to": 0.3,
+      "lowest_objective": 126.00804121687919
+     }
+    ],
+    "Momentum order size (NAV fraction)": [
+     {
+      "from": 0.001,
+      "to": 0.013375000000000001,
+      "lowest_objective": 51.60737372406669
+     },
+     {
+      "from": 0.013375000000000001,
+      "to": 0.025750000000000002,
+      "lowest_objective": 64.56810445416946
+     },
+     {
+      "from": 0.025750000000000002,
+      "to": 0.038125000000000006,
+      "lowest_objective": 64.76787304086389
+     },
+     {
+      "from": 0.038125000000000006,
+      "to": 0.0505,
+      "lowest_objective": 65.27516947402934
+     },
+     {
+      "from": 0.0505,
+      "to": 0.062875,
+      "lowest_objective": 85.11663435095447
+     },
+     {
+      "from": 0.062875,
+      "to": 0.07525000000000001,
+      "lowest_objective": 94.32004505869847
+     },
+     {
+      "from": 0.07525000000000001,
+      "to": 0.08762500000000001,
+      "lowest_objective": 90.78159328461055
+     },
+     {
+      "from": 0.08762500000000001,
+      "to": 0.1,
+      "lowest_objective": 123.2363227316665
+     }
+    ],
+    "Noise participation per minute": [
+     {
+      "from": 0.002,
+      "to": 0.008,
+      "lowest_objective": 92.50316810370437
+     },
+     {
+      "from": 0.008,
+      "to": 0.014,
+      "lowest_objective": 74.88746593202745
+     },
+     {
+      "from": 0.014,
+      "to": 0.020000000000000004,
+      "lowest_objective": 76.68296026470976
+     },
+     {
+      "from": 0.020000000000000004,
+      "to": 0.026000000000000002,
+      "lowest_objective": 65.37977905788132
+     },
+     {
+      "from": 0.026000000000000002,
+      "to": 0.032,
+      "lowest_objective": 64.56810445416946
+     },
+     {
+      "from": 0.032,
+      "to": 0.038000000000000006,
+      "lowest_objective": 74.85248537702776
+     },
+     {
+      "from": 0.038000000000000006,
+      "to": 0.044000000000000004,
+      "lowest_objective": 71.65182081034644
+     },
+     {
+      "from": 0.044000000000000004,
+      "to": 0.05,
+      "lowest_objective": 51.60737372406669
+     }
+    ]
+   },
+   "posterior_correlation": {
+    "Fundamental jumps per day / Fundamental daily volatility": -0.7940771097571556,
+    "Momentum order size (NAV fraction) / Fundamental daily volatility": -0.544836424885358,
+    "Momentum order size (NAV fraction) / Fundamental jumps per day": 0.4752088825954172,
+    "Noise participation per minute / Fundamental daily volatility": 0.591110977201804,
+    "Noise participation per minute / Fundamental jumps per day": -0.8507343374585855,
+    "Noise participation per minute / Momentum order size (NAV fraction)": -0.15654750578720586
+   },
+   "equifinal": {
+    "points_within_4_of_best": 1,
+    "spread_share_of_box": {
+     "Fundamental daily volatility": 0.0,
+     "Fundamental jumps per day": 0.0,
+     "Momentum order size (NAV fraction)": 0.0,
+     "Noise participation per minute": 0.0
+    }
+   },
+   "effective_posterior_points": 1.010353777271597,
+   "parameters": [
+    {
+     "parameter": "Fundamental daily volatility",
+     "estimate": 0.013206593415446527,
+     "bounds": [
+      0.002,
+      0.02
+     ],
+     "interval_90": [
+      0.013076562951460228,
+      0.013199751169471757
+     ],
+     "width_share": 0.00760421098836597,
+     "at_bound": false,
+     "identified": true
+    },
+    {
+     "parameter": "Fundamental jumps per day",
+     "estimate": 0.0016696154327007493,
+     "bounds": [
+      0,
+      0.3
+     ],
+     "interval_90": [
+      0.0016696154327007493,
+      0.0016696154327007493
+     ],
+     "width_share": 0.0,
+     "at_bound": true,
+     "identified": false
+    },
+    {
+     "parameter": "Momentum order size (NAV fraction)",
+     "estimate": 0.009385363903709396,
+     "bounds": [
+      0.001,
+      0.1
+     ],
+     "interval_90": [
+      0.00787496545969229,
+      0.00931354652490091
+     ],
+     "width_share": 0.016145690967549038,
+     "at_bound": false,
+     "identified": true
+    },
+    {
+     "parameter": "Noise participation per minute",
+     "estimate": 0.04789379786312385,
+     "bounds": [
+      0.002,
+      0.05
+     ],
+     "interval_90": [
+      0.047702414210017065,
+      0.04788392970043928
+     ],
+     "width_share": 0.004201747463477242,
+     "at_bound": false,
+     "identified": true
+    }
+   ]
+  },
+  "B1 log stochastic volatility": {
+   "model": "B1 log stochastic volatility",
+   "design_points": 128,
+   "sensitivity_main_effects": {
+    "Fundamental daily volatility": {
+     "sd": 0.9625399653893949,
+     "excess_kurtosis_log": 0.5120914957546053,
+     "hill_inverse": 0.0986346960775275,
+     "acf1": 0.8443364361040006,
+     "acf_abs_1_5": 0.0,
+     "acf_abs_6_20": 0.0
+    },
+    "Log-variance standard deviation": {
+     "sd": 0.0,
+     "excess_kurtosis_log": 0.2693694825628823,
+     "hill_inverse": 0.4692617743520835,
+     "acf1": 0.0,
+     "acf_abs_1_5": 0.42974232892127395,
+     "acf_abs_6_20": 0.00204067444306566
+    },
+    "Volatility persistence": {
+     "sd": 0.0,
+     "excess_kurtosis_log": 0.0,
+     "hill_inverse": 0.0,
+     "acf1": 0.0,
+     "acf_abs_1_5": 0.09281893526610796,
+     "acf_abs_6_20": 0.2813652383064631
+    }
+   },
+   "profile": {
+    "Fundamental daily volatility": [
+     {
+      "from": 0.002,
+      "to": 0.00425,
+      "lowest_objective": 91.14424967797237
+     },
+     {
+      "from": 0.00425,
+      "to": 0.006500000000000001,
+      "lowest_objective": 73.41269595389154
+     },
+     {
+      "from": 0.006500000000000001,
+      "to": 0.00875,
+      "lowest_objective": 40.81837799112129
+     },
+     {
+      "from": 0.00875,
+      "to": 0.011000000000000001,
+      "lowest_objective": 20.12259694970814
+     },
+     {
+      "from": 0.011000000000000001,
+      "to": 0.013250000000000001,
+      "lowest_objective": 18.61087330888129
+     },
+     {
+      "from": 0.013250000000000001,
+      "to": 0.015500000000000002,
+      "lowest_objective": 15.993114339942466
+     },
+     {
+      "from": 0.015500000000000002,
+      "to": 0.017750000000000002,
+      "lowest_objective": 19.804895603036893
+     },
+     {
+      "from": 0.017750000000000002,
+      "to": 0.020000000000000004,
+      "lowest_objective": 30.38631730846711
+     }
+    ],
+    "Log-variance standard deviation": [
+     {
+      "from": 0.0,
+      "to": 0.25,
+      "lowest_objective": 52.72418457781698
+     },
+     {
+      "from": 0.25,
+      "to": 0.5,
+      "lowest_objective": 53.38105562067649
+     },
+     {
+      "from": 0.5,
+      "to": 0.75,
+      "lowest_objective": 50.23475054753966
+     },
+     {
+      "from": 0.75,
+      "to": 1.0,
+      "lowest_objective": 18.891847516990122
+     },
+     {
+      "from": 1.0,
+      "to": 1.25,
+      "lowest_objective": 15.993114339942466
+     },
+     {
+      "from": 1.25,
+      "to": 1.5,
+      "lowest_objective": 17.873041742390036
+     },
+     {
+      "from": 1.5,
+      "to": 1.75,
+      "lowest_objective": 18.885564755968478
+     },
+     {
+      "from": 1.75,
+      "to": 2.0,
+      "lowest_objective": 30.38631730846711
+     }
+    ],
+    "Volatility persistence": [
+     {
+      "from": 0.5,
+      "to": 0.561875,
+      "lowest_objective": 60.941487796294204
+     },
+     {
+      "from": 0.561875,
+      "to": 0.62375,
+      "lowest_objective": 38.22736260504829
+     },
+     {
+      "from": 0.62375,
+      "to": 0.6856249999999999,
+      "lowest_objective": 37.3074902854738
+     },
+     {
+      "from": 0.6856249999999999,
+      "to": 0.7475,
+      "lowest_objective": 34.56437208007137
+     },
+     {
+      "from": 0.7475,
+      "to": 0.809375,
+      "lowest_objective": 20.097912847840536
+     },
+     {
+      "from": 0.809375,
+      "to": 0.87125,
+      "lowest_objective": 17.873041742390036
+     },
+     {
+      "from": 0.87125,
+      "to": 0.933125,
+      "lowest_objective": 18.45145274062983
+     },
+     {
+      "from": 0.933125,
+      "to": 0.995,
+      "lowest_objective": 15.993114339942466
+     }
+    ]
+   },
+   "posterior_correlation": {
+    "Log-variance standard deviation / Fundamental daily volatility": 0.21431839457105167,
+    "Volatility persistence / Fundamental daily volatility": -0.10732844364461896,
+    "Volatility persistence / Log-variance standard deviation": -0.15294445967706213
+   },
+   "equifinal": {
+    "points_within_4_of_best": 13,
+    "spread_share_of_box": {
+     "Fundamental daily volatility": 0.21517011156871568,
+     "Log-variance standard deviation": 0.36010916975335433,
+     "Volatility persistence": 0.2692472433302111
+    }
+   },
+   "effective_posterior_points": 18.636688919166634,
+   "parameters": [
+    {
+     "parameter": "Fundamental daily volatility",
+     "estimate": 0.013440726822564949,
+     "bounds": [
+      0.002,
+      0.02
+     ],
+     "interval_90": [
+      0.010099878019967293,
+      0.015566523107781892
+     ],
+     "width_share": 0.3374472276428764,
+     "at_bound": false,
+     "identified": true
+    },
+    {
+     "parameter": "Log-variance standard deviation",
+     "estimate": 1.200609872234514,
+     "bounds": [
+      0,
+      2
+     ],
+     "interval_90": [
+      0.8696347875176265,
+      1.5861205859032697
+     ],
+     "width_share": 0.3980476657698018,
+     "at_bound": false,
+     "identified": true
+    },
+    {
+     "parameter": "Volatility persistence",
+     "estimate": 0.9346740784921462,
+     "bounds": [
+      0.5,
+      0.995
+     ],
+     "interval_90": [
+      0.7854963514289864,
+      0.9805467839832376
+     ],
+     "width_share": 0.43782364209708446,
+     "at_bound": false,
+     "identified": true
+    }
+   ]
+  },
+  "B2 GARCH": {
+   "model": "B2 GARCH",
+   "design_points": 128,
+   "sensitivity_main_effects": {
+    "Fundamental daily volatility": {
+     "sd": 0.9791502648515272,
+     "excess_kurtosis_log": 0.9338857865261097,
+     "hill_inverse": 0.6853679575295418,
+     "acf1": 0.9086935423051974,
+     "acf_abs_1_5": 0.366169223299634,
+     "acf_abs_6_20": 0.1586077369856732
+    },
+    "GARCH alpha": {
+     "sd": 0.0,
+     "excess_kurtosis_log": 0.0,
+     "hill_inverse": 0.0,
+     "acf1": 0.0,
+     "acf_abs_1_5": 0.07761110385928838,
+     "acf_abs_6_20": 0.003757863702987141
+    },
+    "Volatility persistence (alpha + beta)": {
+     "sd": 0.0,
+     "excess_kurtosis_log": 0.0,
+     "hill_inverse": 0.0,
+     "acf1": 0.0,
+     "acf_abs_1_5": 0.038484966605034754,
+     "acf_abs_6_20": 0.0
+    }
+   },
+   "profile": {
+    "Fundamental daily volatility": [
+     {
+      "from": 0.002,
+      "to": 0.00425,
+      "lowest_objective": 105.82756585444793
+     },
+     {
+      "from": 0.00425,
+      "to": 0.006500000000000001,
+      "lowest_objective": 72.67049180097833
+     },
+     {
+      "from": 0.006500000000000001,
+      "to": 0.00875,
+      "lowest_objective": 51.46582183962843
+     },
+     {
+      "from": 0.00875,
+      "to": 0.011000000000000001,
+      "lowest_objective": 41.443951475860544
+     },
+     {
+      "from": 0.011000000000000001,
+      "to": 0.013250000000000001,
+      "lowest_objective": 34.21930899455785
+     },
+     {
+      "from": 0.013250000000000001,
+      "to": 0.015500000000000002,
+      "lowest_objective": 34.87995968384932
+     },
+     {
+      "from": 0.015500000000000002,
+      "to": 0.017750000000000002,
+      "lowest_objective": 53.33545655146441
+     },
+     {
+      "from": 0.017750000000000002,
+      "to": 0.020000000000000004,
+      "lowest_objective": 77.43358302221885
+     }
+    ],
+    "GARCH alpha": [
+     {
+      "from": 0.0,
+      "to": 0.0375,
+      "lowest_objective": 51.99307007183601
+     },
+     {
+      "from": 0.0375,
+      "to": 0.075,
+      "lowest_objective": 57.34940349136332
+     },
+     {
+      "from": 0.075,
+      "to": 0.11249999999999999,
+      "lowest_objective": 49.408517815832724
+     },
+     {
+      "from": 0.11249999999999999,
+      "to": 0.15,
+      "lowest_objective": 40.67462527664402
+     },
+     {
+      "from": 0.15,
+      "to": 0.1875,
+      "lowest_objective": 45.017422236298934
+     },
+     {
+      "from": 0.1875,
+      "to": 0.22499999999999998,
+      "lowest_objective": 38.87289772891511
+     },
+     {
+      "from": 0.22499999999999998,
+      "to": 0.2625,
+      "lowest_objective": 34.21930899455785
+     },
+     {
+      "from": 0.2625,
+      "to": 0.3,
+      "lowest_objective": 34.87995968384932
+     }
+    ],
+    "Volatility persistence (alpha + beta)": [
+     {
+      "from": 0.5,
+      "to": 0.561875,
+      "lowest_objective": 58.523630314706644
+     },
+     {
+      "from": 0.561875,
+      "to": 0.62375,
+      "lowest_objective": 51.549865672596894
+     },
+     {
+      "from": 0.62375,
+      "to": 0.6856249999999999,
+      "lowest_objective": 47.24145893705713
+     },
+     {
+      "from": 0.6856249999999999,
+      "to": 0.7475,
+      "lowest_objective": 46.43005336761221
+     },
+     {
+      "from": 0.7475,
+      "to": 0.809375,
+      "lowest_objective": 46.220298636935325
+     },
+     {
+      "from": 0.809375,
+      "to": 0.87125,
+      "lowest_objective": 42.469862743677886
+     },
+     {
+      "from": 0.87125,
+      "to": 0.933125,
+      "lowest_objective": 38.87289772891511
+     },
+     {
+      "from": 0.933125,
+      "to": 0.995,
+      "lowest_objective": 34.21930899455785
+     }
+    ]
+   },
+   "posterior_correlation": {
+    "GARCH alpha / Fundamental daily volatility": 0.47106897656295726,
+    "Volatility persistence (alpha + beta) / Fundamental daily volatility": 0.40346514996463767,
+    "Volatility persistence (alpha + beta) / GARCH alpha": 0.4621031539338349
+   },
+   "equifinal": {
+    "points_within_4_of_best": 2,
+    "spread_share_of_box": {
+     "Fundamental daily volatility": 0.06205185018912196,
+     "GARCH alpha": 0.04042283411701353,
+     "Volatility persistence (alpha + beta)": 0.011614841636574558
+    }
+   },
+   "effective_posterior_points": 2.7116745066467147,
+   "parameters": [
+    {
+     "parameter": "Fundamental daily volatility",
+     "estimate": 0.012479025347757047,
+     "bounds": [
+      0.002,
+      0.02
+     ],
+     "interval_90": [
+      0.011012805611081262,
+      0.013588095253987463
+     ],
+     "width_share": 0.15896849647569133,
+     "at_bound": false,
+     "identified": true
+    },
+    {
+     "parameter": "GARCH alpha",
+     "estimate": 0.2612310349247197,
+     "bounds": [
+      0,
+      0.3
+     ],
+     "interval_90": [
+      0.20255032590656274,
+      0.27333729080073366
+     ],
+     "width_share": 0.2621739440524849,
+     "at_bound": false,
+     "identified": true
+    },
+    {
+     "parameter": "Volatility persistence (alpha + beta)",
+     "estimate": 0.9885562278736992,
+     "bounds": [
+      0.5,
+      0.995
+     ],
+     "interval_90": [
+      0.9134598322803129,
+      0.9938208747780437
+     ],
+     "width_share": 0.1803839337771735,
+     "at_bound": true,
+     "identified": false
+    }
+   ]
+  },
+  "B3 regime switching": {
+   "model": "B3 regime switching",
+   "design_points": 128,
+   "sensitivity_main_effects": {
+    "Fundamental daily volatility": {
+     "sd": 0.9720632459415295,
+     "excess_kurtosis_log": 0.6752046295450767,
+     "hill_inverse": 0.29466428981704607,
+     "acf1": 0.8581847656809121,
+     "acf_abs_1_5": 0.07582558950052753,
+     "acf_abs_6_20": 0.021437719141182532
+    },
+    "High / low variance": {
+     "sd": 0.0,
+     "excess_kurtosis_log": 0.060339651568063424,
+     "hill_inverse": 0.08848336317020633,
+     "acf1": 0.0,
+     "acf_abs_1_5": 0.14518428270160577,
+     "acf_abs_6_20": 0.0
+    },
+    "Share of turbulent days": {
+     "sd": 0.0,
+     "excess_kurtosis_log": 0.0,
+     "hill_inverse": 0.08750179810768977,
+     "acf1": 0.0,
+     "acf_abs_1_5": 0.0,
+     "acf_abs_6_20": 0.0
+    },
+    "Regime persistence": {
+     "sd": 0.0,
+     "excess_kurtosis_log": 0.0,
+     "hill_inverse": 0.007126940048139296,
+     "acf1": 0.0,
+     "acf_abs_1_5": 0.17198744378487374,
+     "acf_abs_6_20": 0.43156444182321074
+    }
+   },
+   "profile": {
+    "Fundamental daily volatility": [
+     {
+      "from": 0.002,
+      "to": 0.00425,
+      "lowest_objective": 99.25647348510972
+     },
+     {
+      "from": 0.00425,
+      "to": 0.006500000000000001,
+      "lowest_objective": 69.96712558459022
+     },
+     {
+      "from": 0.006500000000000001,
+      "to": 0.00875,
+      "lowest_objective": 43.066991153282416
+     },
+     {
+      "from": 0.00875,
+      "to": 0.011000000000000001,
+      "lowest_objective": 21.044462998383327
+     },
+     {
+      "from": 0.011000000000000001,
+      "to": 0.013250000000000001,
+      "lowest_objective": 12.877495764547252
+     },
+     {
+      "from": 0.013250000000000001,
+      "to": 0.015500000000000002,
+      "lowest_objective": 16.046331319844644
+     },
+     {
+      "from": 0.015500000000000002,
+      "to": 0.017750000000000002,
+      "lowest_objective": 21.045213484598897
+     },
+     {
+      "from": 0.017750000000000002,
+      "to": 0.020000000000000004,
+      "lowest_objective": 26.822325881496113
+     }
+    ],
+    "High / low variance": [
+     {
+      "from": 1.0,
+      "to": 4.625,
+      "lowest_objective": 54.659548582755846
+     },
+     {
+      "from": 4.625,
+      "to": 8.25,
+      "lowest_objective": 22.671483841952504
+     },
+     {
+      "from": 8.25,
+      "to": 11.875,
+      "lowest_objective": 20.679950728515912
+     },
+     {
+      "from": 11.875,
+      "to": 15.5,
+      "lowest_objective": 26.11239982874939
+     },
+     {
+      "from": 15.5,
+      "to": 19.125,
+      "lowest_objective": 20.351847377631152
+     },
+     {
+      "from": 19.125,
+      "to": 22.75,
+      "lowest_objective": 16.046331319844644
+     },
+     {
+      "from": 22.75,
+      "to": 26.375,
+      "lowest_objective": 12.877495764547252
+     },
+     {
+      "from": 26.375,
+      "to": 30.0,
+      "lowest_objective": 18.28046523826729
+     }
+    ],
+    "Share of turbulent days": [
+     {
+      "from": 0.02,
+      "to": 0.08,
+      "lowest_objective": 12.877495764547252
+     },
+     {
+      "from": 0.08,
+      "to": 0.13999999999999999,
+      "lowest_objective": 21.044462998383327
+     },
+     {
+      "from": 0.13999999999999999,
+      "to": 0.19999999999999998,
+      "lowest_objective": 20.679950728515912
+     },
+     {
+      "from": 0.19999999999999998,
+      "to": 0.26,
+      "lowest_objective": 21.321790118365683
+     },
+     {
+      "from": 0.26,
+      "to": 0.32,
+      "lowest_objective": 25.28551345063115
+     },
+     {
+      "from": 0.32,
+      "to": 0.38,
+      "lowest_objective": 20.351847377631152
+     },
+     {
+      "from": 0.38,
+      "to": 0.44,
+      "lowest_objective": 22.671483841952504
+     },
+     {
+      "from": 0.44,
+      "to": 0.5,
+      "lowest_objective": 28.694015388381345
+     }
+    ],
+    "Regime persistence": [
+     {
+      "from": 0.5,
+      "to": 0.561875,
+      "lowest_objective": 39.10438267488508
+     },
+     {
+      "from": 0.561875,
+      "to": 0.62375,
+      "lowest_objective": 38.781637765861056
+     },
+     {
+      "from": 0.62375,
+      "to": 0.6856249999999999,
+      "lowest_objective": 34.11625554112861
+     },
+     {
+      "from": 0.6856249999999999,
+      "to": 0.7475,
+      "lowest_objective": 22.070403156078655
+     },
+     {
+      "from": 0.7475,
+      "to": 0.809375,
+      "lowest_objective": 20.679950728515912
+     },
+     {
+      "from": 0.809375,
+      "to": 0.87125,
+      "lowest_objective": 12.877495764547252
+     },
+     {
+      "from": 0.87125,
+      "to": 0.933125,
+      "lowest_objective": 18.28046523826729
+     },
+     {
+      "from": 0.933125,
+      "to": 0.995,
+      "lowest_objective": 13.596148409803352
+     }
+    ]
+   },
+   "posterior_correlation": {
+    "High / low variance / Fundamental daily volatility": 0.15975527156259542,
+    "Share of turbulent days / Fundamental daily volatility": -0.025638902375740708,
+    "Share of turbulent days / High / low variance": -0.6837255494716981,
+    "Regime persistence / Fundamental daily volatility": -0.5045491973564636,
+    "Regime persistence / High / low variance": 0.427747165630536,
+    "Regime persistence / Share of turbulent days": -0.3063521196892219
+   },
+   "equifinal": {
+    "points_within_4_of_best": 3,
+    "spread_share_of_box": {
+     "Fundamental daily volatility": 0.10074977469090252,
+     "High / low variance": 0.21396636932703594,
+     "Share of turbulent days": 0.04419183067618011,
+     "Regime persistence": 0.2257124980431673
+    }
+   },
+   "effective_posterior_points": 5.388413915577052,
+   "parameters": [
+    {
+     "parameter": "Fundamental daily volatility",
+     "estimate": 0.012006728312434385,
+     "bounds": [
+      0.002,
+      0.02
+     ],
+     "interval_90": [
+      0.010450703557821336,
+      0.014428082806909609
+     ],
+     "width_share": 0.24551723759804145,
+     "at_bound": false,
+     "identified": true
+    },
+    {
+     "parameter": "High / low variance",
+     "estimate": 26.354506020432346,
+     "bounds": [
+      1,
+      30
+     ],
+     "interval_90": [
+      10.491853365800756,
+      26.352149882781497
+     ],
+     "width_share": 0.607674196052902,
+     "at_bound": false,
+     "identified": false
+    },
+    {
+     "parameter": "Share of turbulent days",
+     "estimate": 0.04054622897417669,
+     "bounds": [
+      0.02,
+      0.5
+     ],
+     "interval_90": [
+      0.0265636803408341,
+      0.32138435479477273
+     ],
+     "width_share": 0.6824552649396728,
+     "at_bound": false,
+     "identified": false
+    },
+    {
+     "parameter": "Regime persistence",
+     "estimate": 0.9647567254228547,
+     "bounds": [
+      0.5,
+      0.995
+     ],
+     "interval_90": [
+      0.7874944129585997,
+      0.9636494067724227
+     ],
+     "width_share": 0.39540963819039965,
+     "at_bound": false,
+     "identified": true
+    }
+   ]
+  },
+  "C1 attention": {
+   "model": "C1 attention",
+   "design_points": 128,
+   "sensitivity_main_effects": {
+    "Fundamental daily volatility": {
+     "sd": 0.8950096096433682,
+     "excess_kurtosis_log": 0.8467384615586344,
+     "hill_inverse": 0.5872502276197482,
+     "acf1": 0.6902242968039454,
+     "acf_abs_1_5": 0.5952084289109771,
+     "acf_abs_6_20": 0.06858037786979976
+    },
+    "Noise participation per minute": {
+     "sd": 0.0,
+     "excess_kurtosis_log": 0.0,
+     "hill_inverse": 0.0,
+     "acf1": 0.029937306603115887,
+     "acf_abs_1_5": 0.026286549352279698,
+     "acf_abs_6_20": 0.08531855751976414
+    },
+    "Attention elasticity": {
+     "sd": 0.0,
+     "excess_kurtosis_log": 0.0,
+     "hill_inverse": 0.0,
+     "acf1": 0.0,
+     "acf_abs_1_5": 0.0,
+     "acf_abs_6_20": 0.0
+    },
+    "Attention half-life (days)": {
+     "sd": 0.0,
+     "excess_kurtosis_log": 0.0,
+     "hill_inverse": 0.0,
+     "acf1": 0.0,
+     "acf_abs_1_5": 0.0,
+     "acf_abs_6_20": 0.0
+    }
+   },
+   "profile": {
+    "Fundamental daily volatility": [
+     {
+      "from": 0.002,
+      "to": 0.00425,
+      "lowest_objective": 98.29530323199617
+     },
+     {
+      "from": 0.00425,
+      "to": 0.006500000000000001,
+      "lowest_objective": 70.31881955712613
+     },
+     {
+      "from": 0.006500000000000001,
+      "to": 0.00875,
+      "lowest_objective": 58.48402460050665
+     },
+     {
+      "from": 0.00875,
+      "to": 0.011000000000000001,
+      "lowest_objective": 52.79336760879647
+     },
+     {
+      "from": 0.011000000000000001,
+      "to": 0.013250000000000001,
+      "lowest_objective": 54.11089761322078
+     },
+     {
+      "from": 0.013250000000000001,
+      "to": 0.015500000000000002,
+      "lowest_objective": 60.816037179328625
+     },
+     {
+      "from": 0.015500000000000002,
+      "to": 0.017750000000000002,
+      "lowest_objective": 79.7458497162855
+     },
+     {
+      "from": 0.017750000000000002,
+      "to": 0.020000000000000004,
+      "lowest_objective": 105.01923626373643
+     }
+    ],
+    "Noise participation per minute": [
+     {
+      "from": 0.002,
+      "to": 0.008,
+      "lowest_objective": 90.52541302482206
+     },
+     {
+      "from": 0.008,
+      "to": 0.014,
+      "lowest_objective": 58.73256643990051
+     },
+     {
+      "from": 0.014,
+      "to": 0.020000000000000004,
+      "lowest_objective": 53.435620061436246
+     },
+     {
+      "from": 0.020000000000000004,
+      "to": 0.026000000000000002,
+      "lowest_objective": 52.79336760879647
+     },
+     {
+      "from": 0.026000000000000002,
+      "to": 0.032,
+      "lowest_objective": 55.71518629478981
+     },
+     {
+      "from": 0.032,
+      "to": 0.038000000000000006,
+      "lowest_objective": 53.220513020588974
+     },
+     {
+      "from": 0.038000000000000006,
+      "to": 0.044000000000000004,
+      "lowest_objective": 55.65921510753348
+     },
+     {
+      "from": 0.044000000000000004,
+      "to": 0.05,
+      "lowest_objective": 54.37503085824582
+     }
+    ],
+    "Attention elasticity": [
+     {
+      "from": 0.0,
+      "to": 0.5,
+      "lowest_objective": 58.73256643990051
+     },
+     {
+      "from": 0.5,
+      "to": 1.0,
+      "lowest_objective": 53.435620061436246
+     },
+     {
+      "from": 1.0,
+      "to": 1.5,
+      "lowest_objective": 54.37503085824582
+     },
+     {
+      "from": 1.5,
+      "to": 2.0,
+      "lowest_objective": 52.79336760879647
+     },
+     {
+      "from": 2.0,
+      "to": 2.5,
+      "lowest_objective": 55.65921510753348
+     },
+     {
+      "from": 2.5,
+      "to": 3.0,
+      "lowest_objective": 60.96176564362692
+     },
+     {
+      "from": 3.0,
+      "to": 3.5,
+      "lowest_objective": 79.84826065512178
+     },
+     {
+      "from": 3.5,
+      "to": 4.0,
+      "lowest_objective": 60.816037179328625
+     }
+    ],
+    "Attention half-life (days)": [
+     {
+      "from": 1.0,
+      "to": 5.875,
+      "lowest_objective": 55.71518629478981
+     },
+     {
+      "from": 5.875,
+      "to": 10.75,
+      "lowest_objective": 59.838076904713255
+     },
+     {
+      "from": 10.75,
+      "to": 15.625,
+      "lowest_objective": 55.65921510753348
+     },
+     {
+      "from": 15.625,
+      "to": 20.5,
+      "lowest_objective": 54.37503085824582
+     },
+     {
+      "from": 20.5,
+      "to": 25.375,
+      "lowest_objective": 56.20215251221756
+     },
+     {
+      "from": 25.375,
+      "to": 30.25,
+      "lowest_objective": 52.79336760879647
+     },
+     {
+      "from": 30.25,
+      "to": 35.125,
+      "lowest_objective": 53.220513020588974
+     },
+     {
+      "from": 35.125,
+      "to": 40.0,
+      "lowest_objective": 55.062491194679346
+     }
+    ]
+   },
+   "posterior_correlation": {
+    "Noise participation per minute / Fundamental daily volatility": 0.24794287977259827,
+    "Attention elasticity / Fundamental daily volatility": 0.15940549050830774,
+    "Attention elasticity / Noise participation per minute": -0.00015015328072985298,
+    "Attention half-life (days) / Fundamental daily volatility": -0.14914249931428422,
+    "Attention half-life (days) / Noise participation per minute": -0.3283596160582154,
+    "Attention half-life (days) / Attention elasticity": 0.10015099180816954
+   },
+   "equifinal": {
+    "points_within_4_of_best": 11,
+    "spread_share_of_box": {
+     "Fundamental daily volatility": 0.12364138474981679,
+     "Noise participation per minute": 0.6589344767853618,
+     "Attention elasticity": 0.34841909631904955,
+     "Attention half-life (days)": 0.8818800683605256
+    }
+   },
+   "effective_posterior_points": 13.368757766544599,
+   "parameters": [
+    {
+     "parameter": "Fundamental daily volatility",
+     "estimate": 0.0108425889812669,
+     "bounds": [
+      0.002,
+      0.02
+     ],
+     "interval_90": [
+      0.0088274947110417,
+      0.01219257099882347
+     ],
+     "width_share": 0.20772075850504754,
+     "at_bound": false,
+     "identified": true
+    },
+    {
+     "parameter": "Noise participation per minute",
+     "estimate": 0.025810316727338842,
+     "bounds": [
+      0.002,
+      0.05
+     ],
+     "interval_90": [
+      0.0180548870400183,
+      0.04975231488496494
+     ],
+     "width_share": 0.7337367556700611,
+     "at_bound": false,
+     "identified": false
+    },
+    {
+     "parameter": "Attention elasticity",
+     "estimate": 1.9072262684475143,
+     "bounds": [
+      0,
+      4
+     ],
+     "interval_90": [
+      0.5764276417972795,
+      2.7001474644458123
+     ],
+     "width_share": 0.5899221729579257,
+     "at_bound": false,
+     "identified": false
+    },
+    {
+     "parameter": "Attention half-life (days)",
+     "estimate": 28.70710086751497,
+     "bounds": [
+      1,
+      40
+     ],
+     "interval_90": [
+      11.331002682154532,
+      38.56363813330606
+     ],
+     "width_share": 0.7758585598618667,
+     "at_bound": false,
+     "identified": false
+    }
+   ]
+  },
+  "C2 strategy switching": {
+   "model": "C2 strategy switching",
+   "design_points": 128,
+   "sensitivity_main_effects": {
+    "Fundamental daily volatility": {
+     "sd": 0.9127785915392584,
+     "excess_kurtosis_log": 0.9287642053956341,
+     "hill_inverse": 0.77443370444134,
+     "acf1": 0.4018110530887977,
+     "acf_abs_1_5": 0.3444156969479807,
+     "acf_abs_6_20": 0.014882118473814598
+    },
+    "Momentum order size (NAV fraction)": {
+     "sd": 0.0,
+     "excess_kurtosis_log": 0.0,
+     "hill_inverse": 0.0,
+     "acf1": 0.0,
+     "acf_abs_1_5": 0.0,
+     "acf_abs_6_20": 0.020432920118559572
+    },
+    "Herding": {
+     "sd": 0.0,
+     "excess_kurtosis_log": 0.0,
+     "hill_inverse": 0.0,
+     "acf1": 0.08467520044360244,
+     "acf_abs_1_5": 0.0,
+     "acf_abs_6_20": 0.00876290107649047
+    },
+    "Reaction to mispricing": {
+     "sd": 0.0,
+     "excess_kurtosis_log": 0.0,
+     "hill_inverse": 0.0,
+     "acf1": 0.0,
+     "acf_abs_1_5": 0.0,
+     "acf_abs_6_20": 0.03469364878992298
+    }
+   },
+   "profile": {
+    "Fundamental daily volatility": [
+     {
+      "from": 0.002,
+      "to": 0.00425,
+      "lowest_objective": 98.96684996229503
+     },
+     {
+      "from": 0.00425,
+      "to": 0.006500000000000001,
+      "lowest_objective": 62.80393136395989
+     },
+     {
+      "from": 0.006500000000000001,
+      "to": 0.00875,
+      "lowest_objective": 53.810032728877516
+     },
+     {
+      "from": 0.00875,
+      "to": 0.011000000000000001,
+      "lowest_objective": 51.95921268527377
+     },
+     {
+      "from": 0.011000000000000001,
+      "to": 0.013250000000000001,
+      "lowest_objective": 55.871748281499876
+     },
+     {
+      "from": 0.013250000000000001,
+      "to": 0.015500000000000002,
+      "lowest_objective": 60.16510389731417
+     },
+     {
+      "from": 0.015500000000000002,
+      "to": 0.017750000000000002,
+      "lowest_objective": 85.0889842177713
+     },
+     {
+      "from": 0.017750000000000002,
+      "to": 0.020000000000000004,
+      "lowest_objective": 107.89401334822503
+     }
+    ],
+    "Momentum order size (NAV fraction)": [
+     {
+      "from": 0.001,
+      "to": 0.013375000000000001,
+      "lowest_objective": 59.75555333218071
+     },
+     {
+      "from": 0.013375000000000001,
+      "to": 0.025750000000000002,
+      "lowest_objective": 63.52672511503044
+     },
+     {
+      "from": 0.025750000000000002,
+      "to": 0.038125000000000006,
+      "lowest_objective": 56.43723856578593
+     },
+     {
+      "from": 0.038125000000000006,
+      "to": 0.0505,
+      "lowest_objective": 55.57472604507208
+     },
+     {
+      "from": 0.0505,
+      "to": 0.062875,
+      "lowest_objective": 51.95921268527377
+     },
+     {
+      "from": 0.062875,
+      "to": 0.07525000000000001,
+      "lowest_objective": 57.476661193859165
+     },
+     {
+      "from": 0.07525000000000001,
+      "to": 0.08762500000000001,
+      "lowest_objective": 53.810032728877516
+     },
+     {
+      "from": 0.08762500000000001,
+      "to": 0.1,
+      "lowest_objective": 54.63567602737756
+     }
+    ],
+    "Herding": [
+     {
+      "from": 0.0,
+      "to": 0.5,
+      "lowest_objective": 58.29274654948701
+     },
+     {
+      "from": 0.5,
+      "to": 1.0,
+      "lowest_objective": 55.57472604507208
+     },
+     {
+      "from": 1.0,
+      "to": 1.5,
+      "lowest_objective": 51.95921268527377
+     },
+     {
+      "from": 1.5,
+      "to": 2.0,
+      "lowest_objective": 54.63567602737756
+     },
+     {
+      "from": 2.0,
+      "to": 2.5,
+      "lowest_objective": 55.74715391287647
+     },
+     {
+      "from": 2.5,
+      "to": 3.0,
+      "lowest_objective": 59.693446018232
+     },
+     {
+      "from": 3.0,
+      "to": 3.5,
+      "lowest_objective": 56.45534545014048
+     },
+     {
+      "from": 3.5,
+      "to": 4.0,
+      "lowest_objective": 56.83835897956297
+     }
+    ],
+    "Reaction to mispricing": [
+     {
+      "from": 0.0,
+      "to": 0.375,
+      "lowest_objective": 60.16510389731417
+     },
+     {
+      "from": 0.375,
+      "to": 0.75,
+      "lowest_objective": 56.83835897956297
+     },
+     {
+      "from": 0.75,
+      "to": 1.125,
+      "lowest_objective": 57.90298487998528
+     },
+     {
+      "from": 1.125,
+      "to": 1.5,
+      "lowest_objective": 51.95921268527377
+     },
+     {
+      "from": 1.5,
+      "to": 1.875,
+      "lowest_objective": 54.63567602737756
+     },
+     {
+      "from": 1.875,
+      "to": 2.25,
+      "lowest_objective": 53.810032728877516
+     },
+     {
+      "from": 2.25,
+      "to": 2.625,
+      "lowest_objective": 58.97192859003795
+     },
+     {
+      "from": 2.625,
+      "to": 3.0,
+      "lowest_objective": 55.74715391287647
+     }
+    ]
+   },
+   "posterior_correlation": {
+    "Momentum order size (NAV fraction) / Fundamental daily volatility": 0.2270817982135665,
+    "Herding / Fundamental daily volatility": 0.136364634361632,
+    "Herding / Momentum order size (NAV fraction)": -0.14181494203407197,
+    "Reaction to mispricing / Fundamental daily volatility": -0.3053771493681285,
+    "Reaction to mispricing / Momentum order size (NAV fraction)": 0.06749998248380791,
+    "Reaction to mispricing / Herding": -0.2639064185434014
+   },
+   "equifinal": {
+    "points_within_4_of_best": 6,
+    "spread_share_of_box": {
+     "Fundamental daily volatility": 0.15064744176611328,
+     "Momentum order size (NAV fraction)": 0.5828105490654707,
+     "Herding": 0.33810726972965266,
+     "Reaction to mispricing": 0.5698472561075325
+    }
+   },
+   "effective_posterior_points": 10.541347213584613,
+   "parameters": [
+    {
+     "parameter": "Fundamental daily volatility",
+     "estimate": 0.011935332383960487,
+     "bounds": [
+      0.002,
+      0.02
+     ],
+     "interval_90": [
+      0.0074779298970252955,
+      0.01269132819849481
+     ],
+     "width_share": 0.32181470996725403,
+     "at_bound": false,
+     "identified": true
+    },
+    {
+     "parameter": "Momentum order size (NAV fraction)",
+     "estimate": 0.09955459056049586,
+     "bounds": [
+      0.001,
+      0.1
+     ],
+     "interval_90": [
+      0.028805297414437565,
+      0.09867489478836926
+     ],
+     "width_share": 0.7841705653639921,
+     "at_bound": true,
+     "identified": false
+    },
+    {
+     "parameter": "Herding",
+     "estimate": 1.2961033955216408,
+     "bounds": [
+      0,
+      4
+     ],
+     "interval_90": [
+      0.41681127171099486,
+      3.5487540023296
+     ],
+     "width_share": 0.8699840918385014,
+     "at_bound": false,
+     "identified": false
+    },
+    {
+     "parameter": "Reaction to mispricing",
+     "estimate": 1.4968914147466421,
+     "bounds": [
+      0,
+      3
+     ],
+     "interval_90": [
+      0.6620738326455214,
+      2.884702202696643
+     ],
+     "width_share": 0.8231956926115265,
+     "at_bound": false,
+     "identified": false
+    }
+   ]
+  },
+  "C3 order-flow persistence": {
+   "model": "C3 order-flow persistence",
+   "design_points": 128,
+   "sensitivity_main_effects": {
+    "Fundamental daily volatility": {
+     "sd": 0.6541781981196684,
+     "excess_kurtosis_log": 0.826598009241899,
+     "hill_inverse": 0.5397939423220036,
+     "acf1": 0.4673720122755929,
+     "acf_abs_1_5": 0.5584415022896535,
+     "acf_abs_6_20": 0.0
+    },
+    "Noise participation per minute": {
+     "sd": 0.0,
+     "excess_kurtosis_log": 0.0,
+     "hill_inverse": 0.0,
+     "acf1": 0.0,
+     "acf_abs_1_5": 0.0,
+     "acf_abs_6_20": 0.04675735507136225
+    },
+    "Imbalance standard deviation": {
+     "sd": 0.0974931562274639,
+     "excess_kurtosis_log": 0.0,
+     "hill_inverse": 0.0,
+     "acf1": 0.08598174378392542,
+     "acf_abs_1_5": 0.0,
+     "acf_abs_6_20": 0.12408324890263744
+    },
+    "Imbalance persistence": {
+     "sd": 0.0,
+     "excess_kurtosis_log": 0.0,
+     "hill_inverse": 0.0,
+     "acf1": 0.0,
+     "acf_abs_1_5": 0.0,
+     "acf_abs_6_20": 0.0
+    }
+   },
+   "profile": {
+    "Fundamental daily volatility": [
+     {
+      "from": 0.002,
+      "to": 0.00425,
+      "lowest_objective": 62.25171039131703
+     },
+     {
+      "from": 0.00425,
+      "to": 0.006500000000000001,
+      "lowest_objective": 69.11962929051298
+     },
+     {
+      "from": 0.006500000000000001,
+      "to": 0.00875,
+      "lowest_objective": 56.06404418977169
+     },
+     {
+      "from": 0.00875,
+      "to": 0.011000000000000001,
+      "lowest_objective": 55.27511439998992
+     },
+     {
+      "from": 0.011000000000000001,
+      "to": 0.013250000000000001,
+      "lowest_objective": 54.41529369078865
+     },
+     {
+      "from": 0.013250000000000001,
+      "to": 0.015500000000000002,
+      "lowest_objective": 67.29771804851262
+     },
+     {
+      "from": 0.015500000000000002,
+      "to": 0.017750000000000002,
+      "lowest_objective": 80.05366171692738
+     },
+     {
+      "from": 0.017750000000000002,
+      "to": 0.020000000000000004,
+      "lowest_objective": 94.93472081312382
+     }
+    ],
+    "Noise participation per minute": [
+     {
+      "from": 0.002,
+      "to": 0.008,
+      "lowest_objective": 84.29094240227798
+     },
+     {
+      "from": 0.008,
+      "to": 0.014,
+      "lowest_objective": 61.861369821214375
+     },
+     {
+      "from": 0.014,
+      "to": 0.020000000000000004,
+      "lowest_objective": 55.27511439998992
+     },
+     {
+      "from": 0.020000000000000004,
+      "to": 0.026000000000000002,
+      "lowest_objective": 61.61139223339356
+     },
+     {
+      "from": 0.026000000000000002,
+      "to": 0.032,
+      "lowest_objective": 61.80670784714345
+     },
+     {
+      "from": 0.032,
+      "to": 0.038000000000000006,
+      "lowest_objective": 58.35853444658758
+     },
+     {
+      "from": 0.038000000000000006,
+      "to": 0.044000000000000004,
+      "lowest_objective": 54.41529369078865
+     },
+     {
+      "from": 0.044000000000000004,
+      "to": 0.05,
+      "lowest_objective": 59.677451301552786
+     }
+    ],
+    "Imbalance standard deviation": [
+     {
+      "from": 0.0,
+      "to": 0.1,
+      "lowest_objective": 54.41529369078865
+     },
+     {
+      "from": 0.1,
+      "to": 0.2,
+      "lowest_objective": 55.27511439998992
+     },
+     {
+      "from": 0.2,
+      "to": 0.30000000000000004,
+      "lowest_objective": 57.30058125375591
+     },
+     {
+      "from": 0.30000000000000004,
+      "to": 0.4,
+      "lowest_objective": 66.90641549585271
+     },
+     {
+      "from": 0.4,
+      "to": 0.5,
+      "lowest_objective": 76.16206470851665
+     },
+     {
+      "from": 0.5,
+      "to": 0.6000000000000001,
+      "lowest_objective": 81.85376840654493
+     },
+     {
+      "from": 0.6000000000000001,
+      "to": 0.7000000000000001,
+      "lowest_objective": 62.25171039131703
+     },
+     {
+      "from": 0.7000000000000001,
+      "to": 0.8,
+      "lowest_objective": 135.7194554052191
+     }
+    ],
+    "Imbalance persistence": [
+     {
+      "from": 0.0,
+      "to": 0.12375,
+      "lowest_objective": 58.35853444658758
+     },
+     {
+      "from": 0.12375,
+      "to": 0.2475,
+      "lowest_objective": 61.51394013183312
+     },
+     {
+      "from": 0.2475,
+      "to": 0.37124999999999997,
+      "lowest_objective": 54.41529369078865
+     },
+     {
+      "from": 0.37124999999999997,
+      "to": 0.495,
+      "lowest_objective": 59.677451301552786
+     },
+     {
+      "from": 0.495,
+      "to": 0.61875,
+      "lowest_objective": 56.06404418977169
+     },
+     {
+      "from": 0.61875,
+      "to": 0.7424999999999999,
+      "lowest_objective": 61.61139223339356
+     },
+     {
+      "from": 0.7424999999999999,
+      "to": 0.86625,
+      "lowest_objective": 55.27511439998992
+     },
+     {
+      "from": 0.86625,
+      "to": 0.99,
+      "lowest_objective": 61.861369821214375
+     }
+    ]
+   },
+   "posterior_correlation": {
+    "Noise participation per minute / Fundamental daily volatility": 0.5369330981251907,
+    "Imbalance standard deviation / Fundamental daily volatility": -0.3680420106494413,
+    "Imbalance standard deviation / Noise participation per minute": -0.11965770800381824,
+    "Imbalance persistence / Fundamental daily volatility": -0.14746754979409854,
+    "Imbalance persistence / Noise participation per minute": -0.5079416633559524,
+    "Imbalance persistence / Imbalance standard deviation": 0.6536042627712478
+   },
+   "equifinal": {
+    "points_within_4_of_best": 5,
+    "spread_share_of_box": {
+     "Fundamental daily volatility": 0.1970437039980591,
+     "Noise participation per minute": 0.540381411957928,
+     "Imbalance standard deviation": 0.2709736698131383,
+     "Imbalance persistence": 0.7590691829651812
+    }
+   },
+   "effective_posterior_points": 4.66042452573066,
+   "parameters": [
+    {
+     "parameter": "Fundamental daily volatility",
+     "estimate": 0.011328232853672456,
+     "bounds": [
+      0.002,
+      0.02
+     ],
+     "interval_90": [
+      0.00771513966191531,
+      0.01186398778459681
+     ],
+     "width_share": 0.25610173596799385,
+     "at_bound": false,
+     "identified": true
+    },
+    {
+     "parameter": "Noise participation per minute",
+     "estimate": 0.042362937653895094,
+     "bounds": [
+      0.002,
+      0.05
+     ],
+     "interval_90": [
+      0.016216081975764615,
+      0.042353362943178256
+     ],
+     "width_share": 0.6050296520234638,
+     "at_bound": false,
+     "identified": false
+    },
+    {
+     "parameter": "Imbalance standard deviation",
+     "estimate": 0.04319754572708895,
+     "bounds": [
+      0,
+      0.8
+     ],
+     "interval_90": [
+      0.040261419171068256,
+      0.25960362897439176
+     ],
+     "width_share": 0.3046419580601715,
+     "at_bound": false,
+     "identified": true
+    },
+    {
+     "parameter": "Imbalance persistence",
+     "estimate": 0.2932348491436722,
+     "bounds": [
+      0,
+      0.99
+     ],
+     "interval_90": [
+      0.12899624038573665,
+      0.8552761293644008
+     ],
+     "width_share": 0.8151289438593312,
+     "at_bound": false,
+     "identified": false
+    }
+   ]
+  },
+  "C4 liquidity withdrawal": {
+   "model": "C4 liquidity withdrawal",
+   "design_points": 128,
+   "sensitivity_main_effects": {
+    "Fundamental daily volatility": {
+     "sd": 0.7397780994390836,
+     "excess_kurtosis_log": 0.6039082391048661,
+     "hill_inverse": 0.18596236171724134,
+     "acf1": 0.8351788656640471,
+     "acf_abs_1_5": 0.3761424828145765,
+     "acf_abs_6_20": 0.0
+    },
+    "Noise participation per minute": {
+     "sd": 0.061594581817293714,
+     "excess_kurtosis_log": 0.0,
+     "hill_inverse": 0.08289932730552363,
+     "acf1": 0.0,
+     "acf_abs_1_5": 0.04705133141359874,
+     "acf_abs_6_20": 0.0
+    },
+    "Loss limit (share of wealth)": {
+     "sd": 0.0,
+     "excess_kurtosis_log": 0.0,
+     "hill_inverse": 0.0,
+     "acf1": 0.0,
+     "acf_abs_1_5": 0.0,
+     "acf_abs_6_20": 0.0
+    },
+    "Spread reaction to volatility": {
+     "sd": 0.0,
+     "excess_kurtosis_log": 0.0,
+     "hill_inverse": 0.0,
+     "acf1": 0.0,
+     "acf_abs_1_5": 0.0,
+     "acf_abs_6_20": 0.0
+    }
+   },
+   "profile": {
+    "Fundamental daily volatility": [
+     {
+      "from": 0.002,
+      "to": 0.00425,
+      "lowest_objective": 95.60629782888763
+     },
+     {
+      "from": 0.00425,
+      "to": 0.006500000000000001,
+      "lowest_objective": 74.09543945450406
+     },
+     {
+      "from": 0.006500000000000001,
+      "to": 0.00875,
+      "lowest_objective": 70.19790156914173
+     },
+     {
+      "from": 0.00875,
+      "to": 0.011000000000000001,
+      "lowest_objective": 64.21344742709209
+     },
+     {
+      "from": 0.011000000000000001,
+      "to": 0.013250000000000001,
+      "lowest_objective": 64.75351436815356
+     },
+     {
+      "from": 0.013250000000000001,
+      "to": 0.015500000000000002,
+      "lowest_objective": 80.44258701584316
+     },
+     {
+      "from": 0.015500000000000002,
+      "to": 0.017750000000000002,
+      "lowest_objective": 90.95798910711457
+     },
+     {
+      "from": 0.017750000000000002,
+      "to": 0.020000000000000004,
+      "lowest_objective": 118.46012268319933
+     }
+    ],
+    "Noise participation per minute": [
+     {
+      "from": 0.002,
+      "to": 0.008,
+      "lowest_objective": 98.08023558900898
+     },
+     {
+      "from": 0.008,
+      "to": 0.014,
+      "lowest_objective": 78.94871453476641
+     },
+     {
+      "from": 0.014,
+      "to": 0.020000000000000004,
+      "lowest_objective": 71.78501486152646
+     },
+     {
+      "from": 0.020000000000000004,
+      "to": 0.026000000000000002,
+      "lowest_objective": 66.89473971080275
+     },
+     {
+      "from": 0.026000000000000002,
+      "to": 0.032,
+      "lowest_objective": 64.75351436815356
+     },
+     {
+      "from": 0.032,
+      "to": 0.038000000000000006,
+      "lowest_objective": 64.21344742709209
+     },
+     {
+      "from": 0.038000000000000006,
+      "to": 0.044000000000000004,
+      "lowest_objective": 70.19790156914173
+     },
+     {
+      "from": 0.044000000000000004,
+      "to": 0.05,
+      "lowest_objective": 73.42148373916521
+     }
+    ],
+    "Loss limit (share of wealth)": [
+     {
+      "from": 0.0005,
+      "to": 0.0041875,
+      "lowest_objective": 70.19790156914173
+     },
+     {
+      "from": 0.0041875,
+      "to": 0.007875,
+      "lowest_objective": 72.45341158773533
+     },
+     {
+      "from": 0.007875,
+      "to": 0.0115625,
+      "lowest_objective": 71.78501486152646
+     },
+     {
+      "from": 0.0115625,
+      "to": 0.01525,
+      "lowest_objective": 64.75351436815356
+     },
+     {
+      "from": 0.01525,
+      "to": 0.0189375,
+      "lowest_objective": 64.87888713106109
+     },
+     {
+      "from": 0.0189375,
+      "to": 0.022625,
+      "lowest_objective": 64.21344742709209
+     },
+     {
+      "from": 0.022625,
+      "to": 0.0263125,
+      "lowest_objective": 74.4535697039289
+     },
+     {
+      "from": 0.0263125,
+      "to": 0.03,
+      "lowest_objective": 71.01831814592911
+     }
+    ],
+    "Spread reaction to volatility": [
+     {
+      "from": 0.0,
+      "to": 0.375,
+      "lowest_objective": 70.17421471301546
+     },
+     {
+      "from": 0.375,
+      "to": 0.75,
+      "lowest_objective": 67.30308554235809
+     },
+     {
+      "from": 0.75,
+      "to": 1.125,
+      "lowest_objective": 70.52802725831326
+     },
+     {
+      "from": 1.125,
+      "to": 1.5,
+      "lowest_objective": 72.41973241598876
+     },
+     {
+      "from": 1.5,
+      "to": 1.875,
+      "lowest_objective": 64.87888713106109
+     },
+     {
+      "from": 1.875,
+      "to": 2.25,
+      "lowest_objective": 68.70103956776086
+     },
+     {
+      "from": 2.25,
+      "to": 2.625,
+      "lowest_objective": 64.21344742709209
+     },
+     {
+      "from": 2.625,
+      "to": 3.0,
+      "lowest_objective": 64.75351436815356
+     }
+    ]
+   },
+   "posterior_correlation": {
+    "Noise participation per minute / Fundamental daily volatility": -0.3463426460349993,
+    "Loss limit (share of wealth) / Fundamental daily volatility": 0.3126719153123799,
+    "Loss limit (share of wealth) / Noise participation per minute": 0.16511393502874996,
+    "Spread reaction to volatility / Fundamental daily volatility": -0.37774006814523614,
+    "Spread reaction to volatility / Noise participation per minute": 0.26707721089666664,
+    "Spread reaction to volatility / Loss limit (share of wealth)": -0.3624604266015898
+   },
+   "equifinal": {
+    "points_within_4_of_best": 5,
+    "spread_share_of_box": {
+     "Fundamental daily volatility": 0.08406627603464484,
+     "Noise participation per minute": 0.3264588053657841,
+     "Loss limit (share of wealth)": 0.17548681454747878,
+     "Spread reaction to volatility": 0.7723502175225335
+    }
+   },
+   "effective_posterior_points": 9.845229538133527,
+   "parameters": [
+    {
+     "parameter": "Fundamental daily volatility",
+     "estimate": 0.010883286173385203,
+     "bounds": [
+      0.002,
+      0.02
+     ],
+     "interval_90": [
+      0.00758212204266326,
+      0.012501373426544518
+     ],
+     "width_share": 0.30365749283217636,
+     "at_bound": false,
+     "identified": true
+    },
+    {
+     "parameter": "Noise participation per minute",
+     "estimate": 0.021148335204491903,
+     "bounds": [
+      0.002,
+      0.05
+     ],
+     "interval_90": [
+      0.019892928082358607,
+      0.03976923140805153
+     ],
+     "width_share": 0.4600996140206695,
+     "at_bound": false,
+     "identified": true
+    },
+    {
+     "parameter": "Loss limit (share of wealth)",
+     "estimate": 0.017281552360809815,
+     "bounds": [
+      0.0005,
+      0.03
+     ],
+     "interval_90": [
+      0.005552581111140324,
+      0.02834725617405609
+     ],
+     "width_share": 0.85855649954485,
+     "at_bound": false,
+     "identified": false
+    },
+    {
+     "parameter": "Spread reaction to volatility",
+     "estimate": 2.993002162973652,
+     "bounds": [
+      0,
+      3
+     ],
+     "interval_90": [
+      0.23953201205993974,
+      2.8372965111595385
+     ],
+     "width_share": 0.9621349996665179,
+     "at_bound": true,
+     "identified": false
+    }
+   ]
+  }
+ }
+}

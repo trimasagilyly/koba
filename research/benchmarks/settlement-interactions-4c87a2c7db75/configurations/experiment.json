@@ -1,0 +1,243 @@
+{
+ "schema": "polisim.experiment/1",
+ "base": {
+  "preset": "vn-baseline"
+ },
+ "masterSeed": 20260107,
+ "commonRandomNumbers": true,
+ "primaryOutcomes": [
+  "quotedSpreadBps",
+  "depthMn",
+  "realizedVolDaily",
+  "pricingErrorBps",
+  "giniChange"
+ ],
+ "secondaryOutcomes": [
+  "effectiveSpreadBps",
+  "priceImpactBps",
+  "turnoverDaily",
+  "varianceRatio30",
+  "downJumps",
+  "flashCrashes",
+  "settlementBlockedValueBn",
+  "theilBetweenChange",
+  "top10Share",
+  "tradingReturnBps.fundamentalist",
+  "tradingReturnBps.momentum",
+  "tradingReturnBps.noise",
+  "tradingReturnBps.marketMaker"
+ ],
+ "slug": "settlement-interactions",
+ "kind": "controlled",
+ "title": "Settlement cycle x market conditions",
+ "hypothesis": "The effect of T+0 versus T+2 depends on market-maker share, wealth concentration, transaction costs, maker risk aversion, participation, price band and liquidity shocks. Two-sided for every interaction.",
+ "control": {
+  "label": "T+2 13:00",
+  "set": {
+   "rules.settlement": {
+    "securities": {
+     "lagDays": 2,
+     "availableAt": "13:00"
+    },
+    "cash": {
+     "lagDays": 2,
+     "availableAt": "13:00"
+    }
+   }
+  }
+ },
+ "treatments": [
+  {
+   "label": "T+0",
+   "set": {
+    "rules.settlement": {
+     "securities": {
+      "lagDays": 0,
+      "availableAt": "open"
+     },
+     "cash": {
+      "lagDays": 0,
+      "availableAt": "open"
+     }
+    }
+   }
+  }
+ ],
+ "treatmentVariables": [
+  "rules.settlement"
+ ],
+ "factors": [
+  {
+   "name": "makers",
+   "levels": [
+    {
+     "label": "10",
+     "set": {
+      "population.marketMaker": 10,
+      "population.noise": 250
+     }
+    },
+    {
+     "label": "40",
+     "set": {
+      "population.marketMaker": 40,
+      "population.noise": 220
+     }
+    }
+   ]
+  },
+  {
+   "name": "wealthDispersion",
+   "levels": [
+    {
+     "label": "low",
+     "set": {
+      "wealth.dispersion": {
+       "fundamentalist": 0.3,
+       "momentum": 0.3,
+       "noise": 0.3,
+       "marketMaker": 0.3,
+       "liquidityConstrained": 0.3,
+       "institutional": 0.3,
+       "volSensitiveMaker": 0.3,
+       "riskTarget": 0.3,
+       "passiveIndex": 0.3
+      }
+     }
+    },
+    {
+     "label": "high",
+     "set": {
+      "wealth.dispersion": {
+       "fundamentalist": 1.2,
+       "momentum": 1.2,
+       "noise": 1.2,
+       "marketMaker": 1.2,
+       "liquidityConstrained": 1.2,
+       "institutional": 1.2,
+       "volSensitiveMaker": 1.2,
+       "riskTarget": 1.2,
+       "passiveIndex": 1.2
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "costs",
+   "levels": [
+    {
+     "label": "zero",
+     "set": {
+      "rules.fees": {
+       "buyRate": 0,
+       "sellRate": 0,
+       "sellTaxRate": 0
+      }
+     }
+    },
+    {
+     "label": "double",
+     "set": {
+      "rules.fees": {
+       "buyRate": 0.003,
+       "sellRate": 0.003,
+       "sellTaxRate": 0.002
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "makerRiskAversion",
+   "levels": [
+    {
+     "label": "0.02",
+     "set": {
+      "strategies.marketMaker.riskAversion": 0.02
+     }
+    },
+    {
+     "label": "0.15",
+     "set": {
+      "strategies.marketMaker.riskAversion": 0.15
+     }
+    }
+   ]
+  },
+  {
+   "name": "participation",
+   "levels": [
+    {
+     "label": "half",
+     "set": {
+      "participation.fundamentalist": 0.05,
+      "participation.momentum": 0.015,
+      "participation.noise": 0.015
+     }
+    },
+    {
+     "label": "double",
+     "set": {
+      "participation.fundamentalist": 0.2,
+      "participation.momentum": 0.06,
+      "participation.noise": 0.06
+     }
+    }
+   ]
+  },
+  {
+   "name": "priceBand",
+   "levels": [
+    {
+     "label": "3%",
+     "set": {
+      "rules.priceBandPct": 3
+     }
+    },
+    {
+     "label": "10%",
+     "set": {
+      "rules.priceBandPct": 10
+     }
+    }
+   ]
+  },
+  {
+   "name": "liquidityShock",
+   "levels": [
+    {
+     "label": "none",
+     "set": {
+      "shocks": []
+     }
+    },
+    {
+     "label": "90% depth, day 5",
+     "set": {
+      "shocks": [
+       {
+        "day": 5,
+        "time": "10:00",
+        "kind": "liquidity",
+        "size": 0.9
+       },
+       {
+        "day": 5,
+        "time": "10:01",
+        "kind": "fundamental",
+        "size": -0.03
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "fraction": [
+  "E=ABC",
+  "F=BCD",
+  "G=ACD"
+ ],
+ "replications": 40
+}

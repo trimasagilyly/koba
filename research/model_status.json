@@ -1,0 +1,67 @@
+{
+ "model_version": "3.0.0",
+ "selected_model": "B1 log stochastic volatility",
+ "verdict": "Not validated",
+ "tone": "crit",
+ "scope": "Six statistics of daily index returns, on two windows never used before. VN-Index 2013-2017: rejected. S&P 500 2019-2026: not rejected, thin margin. Nothing else about the model has been tested against real data.",
+ "evidence": [
+  {
+   "text": "Final test on the VN-Index, one time, protocol frozen before",
+   "file": "research/benchmarks/phase2/vnindex-final.json"
+  },
+  {
+   "text": "Final test on the S&P 500, one time, protocol frozen before",
+   "file": "research/benchmarks/phase2/sp500-final.json"
+  },
+  {
+   "text": "Did frozen simulated markets decide the tests?",
+   "file": "research/benchmarks/phase2/freeze_check.json"
+  },
+  {
+   "text": "Choice between eight variants on development data",
+   "file": "research/benchmarks/phase2/vnindex_v2_comparison.json"
+  },
+  {
+   "text": "The test rejects true models as often as it says",
+   "file": "research/benchmarks/phase2/test_size.json"
+  },
+  {
+   "text": "Clustering comes from the news, not from trading",
+   "file": "research/benchmarks/phase2/mechanisms.json"
+  },
+  {
+   "text": "Recovery of known parameters",
+   "file": "research/benchmarks/phase2/recovery.json"
+  },
+  {
+   "text": "Settlement effects under other assumptions",
+   "file": "research/benchmarks/phase2/settlement_robustness2.json"
+  }
+ ],
+ "failed": [
+  "Final test, VN-Index 2013-2017: joint p 0.01, required 0.05. Volatility too high, too many extreme days.",
+  "S&P 500 2019-2026: passed as a whole (joint p 0.125), but the lag-1 autocorrelation is missed.",
+  "Phase I calibrations: VN-Index 3 of 6 moments, S&P 500 1 of 6.",
+  "All four mechanisms in which trading creates clustering.",
+  "Parameter intervals hold the true value in 64% of cases instead of 90%.",
+  "Real volatility rises after falling prices. The model shows no such link."
+ ],
+ "permitted": [
+  "In this simulated market, under these assumptions, rule A gave a different result than rule B.",
+  "The software settles, matches and keeps accounts as documented, and repeats results exactly.",
+  "Fed with news of changing size, the simulated index shows clustering like the VN-Index."
+ ],
+ "unsupported": [
+  "What T+0, T+1 or any other rule would do in Vietnam.",
+  "What the reform of August 2022 did.",
+  "Spreads, depth or intraday behaviour of a real market.",
+  "Single shares, or real trader behaviour read from fitted parameters.",
+  "Why volatility clusters. The model imports it with the news.",
+  "Any single number for the size of a settlement effect."
+ ],
+ "data": [
+  "Index levels: VNDIRECT chart service, CafeF archive and Yahoo Finance. Unofficial or for personal use; not in the repository.",
+  "Example securities: invented (data/sample/synthetic_securities.json).",
+  "No order-book data. No licensed history of Vietnamese shares."
+ ]
+}

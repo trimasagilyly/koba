@@ -1,0 +1,279 @@
+{
+ "name": "sp500-daily",
+ "dataset_id": "sp500-eed5217b33b7",
+ "symbol": "SP500",
+ "seed": 20260110,
+ "splits": {
+  "train": [
+   "1999-01-01",
+   "2010-12-31"
+  ],
+  "validation": [
+   "2011-01-01",
+   "2014-12-31"
+  ],
+  "test": [
+   "2015-01-01",
+   "2018-12-31"
+  ]
+ },
+ "parameters": [
+  {
+   "name": "Fundamental daily volatility",
+   "paths": [
+    "universe.securities.0.dailyVol"
+   ],
+   "bounds": [
+    0.002,
+    0.02
+   ]
+  },
+  {
+   "name": "Fundamental jumps per day",
+   "paths": [
+    "fundamental.jumpsPerDay"
+   ],
+   "bounds": [
+    0,
+    0.3
+   ]
+  },
+  {
+   "name": "Momentum order size (NAV fraction)",
+   "paths": [
+    "strategies.momentum.orderNavFraction"
+   ],
+   "bounds": [
+    0.001,
+    0.1
+   ]
+  },
+  {
+   "name": "Noise participation per minute",
+   "paths": [
+    "participation.noise"
+   ],
+   "bounds": [
+    0.002,
+    0.05
+   ]
+  }
+ ],
+ "fit_seeds": [
+  101,
+  102
+ ],
+ "design_points": 64,
+ "refine_points": 64,
+ "eval_paths": 24,
+ "base_config": {
+  "schema": "polisim.config/1",
+  "name": "sp500-daily-calibration",
+  "seed": 20260101,
+  "universe": {
+   "source": "Synthetic universe defined in core/presets.ts",
+   "status": "synthetic",
+   "datasetId": null,
+   "datasetChecksum": null,
+   "securities": [
+    {
+     "symbol": "IDX",
+     "initialPrice": 100000,
+     "sharesOutstanding": 1000000000,
+     "dailyVol": 0.01,
+     "marketCorr": 0
+    }
+   ]
+  },
+  "calendar": {
+   "startDate": "1999-01-04",
+   "holidays": [],
+   "tradingDays": 2000
+  },
+  "sessions": [
+   {
+    "name": "Open",
+    "start": "09:30",
+    "end": "09:45",
+    "type": "auction"
+   },
+   {
+    "name": "Day",
+    "start": "09:45",
+    "end": "16:00",
+    "type": "continuous"
+   }
+  ],
+  "stepSeconds": 900,
+  "fundamental": {
+   "overnightVarianceShare": 0.2,
+   "jumpsPerDay": 0,
+   "jumpStd": 0.03
+  },
+  "rules": {
+   "tickSchedule": [
+    {
+     "below": null,
+     "tick": 10
+    }
+   ],
+   "lotSize": 100,
+   "priceBandPct": 20,
+   "marketOrderCollarPct": 5,
+   "selfTrade": "cancelResting",
+   "orderTtlMinutes": 120,
+   "fees": {
+    "buyRate": 0.0002,
+    "sellRate": 0.0002,
+    "sellTaxRate": 0
+   },
+   "settlement": {
+    "securities": {
+     "lagDays": 2,
+     "availableAt": "13:00"
+    },
+    "cash": {
+     "lagDays": 2,
+     "availableAt": "13:00"
+    }
+   },
+   "volatilityHalt": {
+    "enabled": false,
+    "movePct": 5,
+    "windowMinutes": 15,
+    "haltMinutes": 5
+   },
+   "marketCircuitBreaker": {
+    "enabled": false,
+    "dropPct": 5,
+    "haltMinutes": 15
+   },
+   "shortSelling": {
+    "enabled": false,
+    "maxShortToNav": 0.5,
+    "borrowRateAnnual": 0.05
+   },
+   "leverage": {
+    "maxLeverage": 1,
+    "marginRateAnnual": 0.12
+   }
+  },
+  "population": {
+   "fundamentalist": 60,
+   "momentum": 20,
+   "noise": 60,
+   "marketMaker": 10,
+   "liquidityConstrained": 0,
+   "institutional": 0,
+   "volSensitiveMaker": 0,
+   "riskTarget": 0,
+   "passiveIndex": 0
+  },
+  "wealth": {
+   "total": 100000000000,
+   "mode": "groupShares",
+   "groupShares": {
+    "fundamentalist": 0.35,
+    "momentum": 0.25,
+    "noise": 0.3,
+    "marketMaker": 0.1,
+    "liquidityConstrained": 0.05,
+    "institutional": 0.2,
+    "volSensitiveMaker": 0.05,
+    "riskTarget": 0.1,
+    "passiveIndex": 0.2
+   },
+   "cashRatio": {
+    "fundamentalist": 0.4,
+    "momentum": 0.6,
+    "noise": 0.5,
+    "marketMaker": 0.5,
+    "liquidityConstrained": 0.2,
+    "institutional": 0.3,
+    "volSensitiveMaker": 0.5,
+    "riskTarget": 0.4,
+    "passiveIndex": 0.05
+   },
+   "dispersion": {
+    "fundamentalist": 0.45,
+    "momentum": 0.65,
+    "noise": 0.8,
+    "marketMaker": 0.25,
+    "liquidityConstrained": 0.8,
+    "institutional": 0.4,
+    "volSensitiveMaker": 0.25,
+    "riskTarget": 0.4,
+    "passiveIndex": 0.4
+   }
+  },
+  "participation": {
+   "fundamentalist": 0.1,
+   "momentum": 0.03,
+   "noise": 0.03,
+   "marketMaker": 0.2,
+   "liquidityConstrained": 0.03,
+   "institutional": 0.05,
+   "volSensitiveMaker": 1,
+   "riskTarget": 0.05,
+   "passiveIndex": 0.02
+  },
+  "strategies": {
+   "fundamentalist": {
+    "signalStd": 0.02,
+    "thresholdMean": 0.01,
+    "orderNavFraction": 0.01,
+    "infoDelayMinutes": 15,
+    "maxCrossTicks": 3
+   },
+   "momentum": {
+    "thresholdMean": 0.5,
+    "orderNavFraction": 0.01,
+    "aggressivenessTicks": 1,
+    "rsiCeiling": 85
+   },
+   "noise": {
+    "marketOrderProb": 0.1,
+    "limitOffsetTicks": 3,
+    "orderNavFraction": 0.01
+   },
+   "marketMaker": {
+    "riskAversion": 0.05,
+    "kappaPerTick": 0.7,
+    "horizonMinutes": 30,
+    "spreadMultiplier": 1,
+    "quoteNavFraction": 0.03,
+    "minHalfSpreadTicks": 0.5
+   },
+   "volSensitiveMaker": {
+    "withdrawVolRatio": 3,
+    "widenPerVolRatio": 0.5
+   },
+   "liquidityConstrained": {
+    "targetCashRatio": 0.2,
+    "needStd": 0.1,
+    "tolerance": 0.05,
+    "orderNavFraction": 0.02
+   },
+   "institutional": {
+    "tolerance": 0.01,
+    "childNavFraction": 0.01
+   },
+   "riskTarget": {
+    "annualVolTarget": 0.15,
+    "maxExposure": 0.95,
+    "tolerance": 0.03,
+    "childNavFraction": 0.01
+   },
+   "passiveIndex": {
+    "targetExposure": 0.95,
+    "tolerance": 0.005,
+    "childNavFraction": 0.01
+   }
+  },
+  "risk": {
+   "maxPositionWeight": 1,
+   "watchlistSize": 1
+  },
+  "shocks": []
+ }
+}

@@ -1,0 +1,149 @@
+{
+ "schema": "polisim.study/1",
+ "study": "test size and power",
+ "data": "synthetic",
+ "nominal_level": 0.05,
+ "monte_carlo_se_at_5_percent": 0.015411035007422441,
+ "rows": [
+  {
+   "n": 739,
+   "model_tested": "stochastic volatility",
+   "truth": "stochastic volatility",
+   "datasets": 200,
+   "version1_chi_square": 0.34,
+   "predictive": 0.075,
+   "data_covariance": 0.05,
+   "joint_bonferroni": 0.04
+  },
+  {
+   "n": 739,
+   "model_tested": "GARCH(1,1)-t",
+   "truth": "GARCH(1,1)-t",
+   "datasets": 200,
+   "version1_chi_square": 0.39,
+   "predictive": 0.015,
+   "data_covariance": 0.025,
+   "joint_bonferroni": 0.025
+  },
+  {
+   "n": 739,
+   "model_tested": "independent t(4)",
+   "truth": "independent t(4)",
+   "datasets": 200,
+   "version1_chi_square": 0.18,
+   "predictive": 0.115,
+   "data_covariance": 0.045,
+   "joint_bonferroni": 0.05
+  },
+  {
+   "n": 739,
+   "model_tested": "stochastic volatility",
+   "truth": "independent t(4)",
+   "datasets": 200,
+   "version1_chi_square": 1.0,
+   "predictive": 1.0,
+   "data_covariance": 1.0,
+   "joint_bonferroni": 1.0
+  },
+  {
+   "n": 739,
+   "model_tested": "independent t(4)",
+   "truth": "stochastic volatility",
+   "datasets": 200,
+   "version1_chi_square": 1.0,
+   "predictive": 1.0,
+   "data_covariance": 0.9,
+   "joint_bonferroni": 1.0
+  },
+  {
+   "n": 739,
+   "model_tested": "independent normal",
+   "truth": "GARCH(1,1)-t",
+   "datasets": 200,
+   "version1_chi_square": 1.0,
+   "predictive": 1.0,
+   "data_covariance": 0.985,
+   "joint_bonferroni": 1.0
+  },
+  {
+   "n": 739,
+   "model_tested": "stochastic volatility",
+   "truth": "GARCH(1,1)-t",
+   "datasets": 200,
+   "version1_chi_square": 0.745,
+   "predictive": 0.105,
+   "data_covariance": 0.285,
+   "joint_bonferroni": 0.245
+  },
+  {
+   "n": 1144,
+   "model_tested": "stochastic volatility",
+   "truth": "stochastic volatility",
+   "datasets": 200,
+   "version1_chi_square": 0.315,
+   "predictive": 0.085,
+   "data_covariance": 0.08,
+   "joint_bonferroni": 0.08
+  },
+  {
+   "n": 1144,
+   "model_tested": "GARCH(1,1)-t",
+   "truth": "GARCH(1,1)-t",
+   "datasets": 200,
+   "version1_chi_square": 0.39,
+   "predictive": 0.075,
+   "data_covariance": 0.06,
+   "joint_bonferroni": 0.06
+  },
+  {
+   "n": 1144,
+   "model_tested": "independent t(4)",
+   "truth": "independent t(4)",
+   "datasets": 200,
+   "version1_chi_square": 0.225,
+   "predictive": 0.055,
+   "data_covariance": 0.045,
+   "joint_bonferroni": 0.04
+  },
+  {
+   "n": 1144,
+   "model_tested": "stochastic volatility",
+   "truth": "independent t(4)",
+   "datasets": 200,
+   "version1_chi_square": 1.0,
+   "predictive": 1.0,
+   "data_covariance": 1.0,
+   "joint_bonferroni": 1.0
+  },
+  {
+   "n": 1144,
+   "model_tested": "independent t(4)",
+   "truth": "stochastic volatility",
+   "datasets": 200,
+   "version1_chi_square": 1.0,
+   "predictive": 1.0,
+   "data_covariance": 0.975,
+   "joint_bonferroni": 1.0
+  },
+  {
+   "n": 1144,
+   "model_tested": "independent normal",
+   "truth": "GARCH(1,1)-t",
+   "datasets": 200,
+   "version1_chi_square": 1.0,
+   "predictive": 1.0,
+   "data_covariance": 1.0,
+   "joint_bonferroni": 1.0
+  },
+  {
+   "n": 1144,
+   "model_tested": "stochastic volatility",
+   "truth": "GARCH(1,1)-t",
+   "datasets": 200,
+   "version1_chi_square": 0.78,
+   "predictive": 0.285,
+   "data_covariance": 0.38,
+   "joint_bonferroni": 0.29
+  }
+ ]
+}

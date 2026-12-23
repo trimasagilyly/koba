@@ -1,0 +1,259 @@
+{
+ "schema": "polisim.config/1",
+ "name": "settlement-interactions / T+0 / makers=10; wealthDispersion=low; costs=zero; makerRiskAversion=0.15; participation=half; priceBand=10%; liquidityShock=90% depth, day 5",
+ "seed": 166293917,
+ "universe": {
+  "source": "Synthetic universe defined in core/presets.ts",
+  "status": "synthetic",
+  "datasetId": null,
+  "datasetChecksum": null,
+  "securities": [
+   {
+    "symbol": "SYN1",
+    "initialPrice": 24000,
+    "sharesOutstanding": 900000000,
+    "dailyVol": 0.018,
+    "marketCorr": 0.6
+   },
+   {
+    "symbol": "SYN2",
+    "initialPrice": 62000,
+    "sharesOutstanding": 400000000,
+    "dailyVol": 0.015,
+    "marketCorr": 0.6
+   },
+   {
+    "symbol": "SYN3",
+    "initialPrice": 12500,
+    "sharesOutstanding": 600000000,
+    "dailyVol": 0.022,
+    "marketCorr": 0.5
+   }
+  ]
+ },
+ "calendar": {
+  "startDate": "2026-01-05",
+  "holidays": [
+   "2026-01-01"
+  ],
+  "tradingDays": 10
+ },
+ "sessions": [
+  {
+   "name": "ATO",
+   "start": "09:00",
+   "end": "09:15",
+   "type": "auction"
+  },
+  {
+   "name": "Morning",
+   "start": "09:15",
+   "end": "11:30",
+   "type": "continuous"
+  },
+  {
+   "name": "Afternoon",
+   "start": "13:00",
+   "end": "14:30",
+   "type": "continuous"
+  },
+  {
+   "name": "ATC",
+   "start": "14:30",
+   "end": "14:45",
+   "type": "auction"
+  }
+ ],
+ "stepSeconds": 60,
+ "fundamental": {
+  "overnightVarianceShare": 0.2,
+  "jumpsPerDay": 0,
+  "jumpStd": 0.03
+ },
+ "rules": {
+  "tickSchedule": [
+   {
+    "below": 10000,
+    "tick": 10
+   },
+   {
+    "below": 50000,
+    "tick": 50
+   },
+   {
+    "below": null,
+    "tick": 100
+   }
+  ],
+  "lotSize": 100,
+  "priceBandPct": 10,
+  "marketOrderCollarPct": 5,
+  "selfTrade": "cancelResting",
+  "orderTtlMinutes": 30,
+  "fees": {
+   "buyRate": 0,
+   "sellRate": 0,
+   "sellTaxRate": 0
+  },
+  "settlement": {
+   "securities": {
+    "lagDays": 0,
+    "availableAt": "open"
+   },
+   "cash": {
+    "lagDays": 0,
+    "availableAt": "open"
+   }
+  },
+  "volatilityHalt": {
+   "enabled": false,
+   "movePct": 5,
+   "windowMinutes": 15,
+   "haltMinutes": 5
+  },
+  "marketCircuitBreaker": {
+   "enabled": false,
+   "dropPct": 5,
+   "haltMinutes": 15
+  },
+  "shortSelling": {
+   "enabled": false,
+   "maxShortToNav": 0.5,
+   "borrowRateAnnual": 0.05
+  },
+  "leverage": {
+   "maxLeverage": 1,
+   "marginRateAnnual": 0.12
+  }
+ },
+ "population": {
+  "fundamentalist": 90,
+  "momentum": 150,
+  "noise": 250,
+  "marketMaker": 10,
+  "liquidityConstrained": 0,
+  "institutional": 0,
+  "volSensitiveMaker": 0,
+  "riskTarget": 0,
+  "passiveIndex": 0
+ },
+ "wealth": {
+  "total": 1000000000000,
+  "mode": "groupShares",
+  "groupShares": {
+   "fundamentalist": 0.35,
+   "momentum": 0.25,
+   "noise": 0.3,
+   "marketMaker": 0.1,
+   "liquidityConstrained": 0.05,
+   "institutional": 0.2,
+   "volSensitiveMaker": 0.05,
+   "riskTarget": 0.1,
+   "passiveIndex": 0.2
+  },
+  "cashRatio": {
+   "fundamentalist": 0.4,
+   "momentum": 0.6,
+   "noise": 0.5,
+   "marketMaker": 0.5,
+   "liquidityConstrained": 0.2,
+   "institutional": 0.3,
+   "volSensitiveMaker": 0.5,
+   "riskTarget": 0.4,
+   "passiveIndex": 0.05
+  },
+  "dispersion": {
+   "fundamentalist": 0.3,
+   "momentum": 0.3,
+   "noise": 0.3,
+   "marketMaker": 0.3,
+   "liquidityConstrained": 0.3,
+   "institutional": 0.3,
+   "volSensitiveMaker": 0.3,
+   "riskTarget": 0.3,
+   "passiveIndex": 0.3
+  }
+ },
+ "participation": {
+  "fundamentalist": 0.05,
+  "momentum": 0.015,
+  "noise": 0.015,
+  "marketMaker": 1,
+  "liquidityConstrained": 0.03,
+  "institutional": 0.05,
+  "volSensitiveMaker": 1,
+  "riskTarget": 0.05,
+  "passiveIndex": 0.02
+ },
+ "strategies": {
+  "fundamentalist": {
+   "signalStd": 0.02,
+   "thresholdMean": 0.01,
+   "orderNavFraction": 0.01,
+   "infoDelayMinutes": 5,
+   "maxCrossTicks": 3
+  },
+  "momentum": {
+   "thresholdMean": 0.5,
+   "orderNavFraction": 0.01,
+   "aggressivenessTicks": 1,
+   "rsiCeiling": 85
+  },
+  "noise": {
+   "marketOrderProb": 0.2,
+   "limitOffsetTicks": 3,
+   "orderNavFraction": 0.01
+  },
+  "marketMaker": {
+   "riskAversion": 0.15,
+   "kappaPerTick": 0.7,
+   "horizonMinutes": 30,
+   "spreadMultiplier": 1,
+   "quoteNavFraction": 0.03,
+   "minHalfSpreadTicks": 0.5
+  },
+  "volSensitiveMaker": {
+   "withdrawVolRatio": 3,
+   "widenPerVolRatio": 0.5
+  },
+  "liquidityConstrained": {
+   "targetCashRatio": 0.2,
+   "needStd": 0.1,
+   "tolerance": 0.05,
+   "orderNavFraction": 0.02
+  },
+  "institutional": {
+   "tolerance": 0.01,
+   "childNavFraction": 0.01
+  },
+  "riskTarget": {
+   "annualVolTarget": 0.15,
+   "maxExposure": 0.95,
+   "tolerance": 0.03,
+   "childNavFraction": 0.01
+  },
+  "passiveIndex": {
+   "targetExposure": 0.95,
+   "tolerance": 0.005,
+   "childNavFraction": 0.01
+  }
+ },
+ "risk": {
+  "maxPositionWeight": 0.5,
+  "watchlistSize": 3
+ },
+ "shocks": [
+  {
+   "day": 5,
+   "time": "10:00",
+   "kind": "liquidity",
+   "size": 0.9
+  },
+  {
+   "day": 5,
+   "time": "10:01",
+   "kind": "fundamental",
+   "size": -0.03
+  }
+ ]
+}

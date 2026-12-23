@@ -1,0 +1,5 @@
+# The same bytes on every system: file hashes are part of the evidence.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.png binary
+*.ico binary

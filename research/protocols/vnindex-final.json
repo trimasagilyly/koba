@@ -1,0 +1,51 @@
+{
+ "schema": "polisim.protocol/2",
+ "name": "vnindex-final",
+ "window": "vnindex-2013-2017",
+ "provider": {
+  "id": "cafef-index",
+  "options": {
+   "symbol": "VNINDEX",
+   "start": "2013-01-01"
+  }
+ },
+ "fit_file": "research/benchmarks/phase2/vnindex_v2_comparison.json",
+ "selected_model": "B1 log stochastic volatility",
+ "models": [
+  "A baseline",
+  "B1 log stochastic volatility",
+  "B2 GARCH",
+  "B3 regime switching",
+  "C1 attention",
+  "C2 strategy switching",
+  "C3 order-flow persistence",
+  "C4 liquidity withdrawal"
+ ],
+ "paths": 400,
+ "seed": 20270101,
+ "criteria": {
+  "joint_p_min": 0.05
+ },
+ "band_pct": 7,
+ "frozen_files": [
+  "research/polisim_research/calibrate2.py",
+  "research/polisim_research/calibrate.py",
+  "research/polisim_research/abm.py",
+  "research/polisim_research/data.py",
+  "research/registry/windows.json",
+  "core/agents.ts",
+  "core/book.ts",
+  "core/clock.ts",
+  "core/config.ts",
+  "core/dynamics.ts",
+  "core/exchange.ts",
+  "core/hash.ts",
+  "core/ledger.ts",
+  "core/recorder.ts",
+  "core/rng.ts",
+  "core/sim.ts",
+  "core/stats.ts",
+  "core/version.ts",
+  "research/benchmarks/phase2/vnindex_v2_comparison.json"
+ ]
+}

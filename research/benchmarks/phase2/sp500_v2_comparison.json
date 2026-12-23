@@ -1,0 +1,2289 @@
+{
+ "schema": "polisim.calibration/2",
+ "id": "sp500-v2-lot1-fb16d3c8b5db",
+ "created_at": "2026-12-22T21:39:04+00:00",
+ "engine_hash": "96859c29f510f4daf421530a75320325fac1ae3d8e56803ea7f934deb4550892",
+ "plan": {
+  "schema": "polisim.calibration-plan/2",
+  "name": "sp500-v2-lot1",
+  "dataset_id": "sp500-eed5217b33b7",
+  "symbol": "SP500",
+  "role": "Development. All windows were used in Phase I. Replaces sp500-v2, whose market froze when a 100-share lot became unaffordable (docs/INDEPENDENT_VALIDATION_V2.md). Only the lot size differs.",
+  "accepted_findings": {},
+  "fit_window": [
+   "1999-01-01",
+   "2014-12-31"
+  ],
+  "check_windows": {
+   "check 2015-2018 (Phase I test, spent)": [
+    "2015-01-01",
+    "2018-12-31"
+   ]
+  },
+  "burn_in_days": 250,
+  "seed": 20261226,
+  "budget": {
+   "design_points": 64,
+   "refinements": 2,
+   "refine_points": 32,
+   "race_start": 32,
+   "max_runs": 700,
+   "max_seeds": 16,
+   "precision": 0.5,
+   "confirm_candidates": 5,
+   "confirm_seeds": 16,
+   "paths": 200
+  },
+  "models": {
+   "A baseline": {
+    "description": "Phase I model and parameters, unchanged",
+    "set": {},
+    "parameters": [
+     {
+      "name": "Fundamental daily volatility",
+      "paths": [
+       "universe.securities.0.dailyVol"
+      ],
+      "bounds": [
+       0.002,
+       0.02
+      ]
+     },
+     {
+      "name": "Fundamental jumps per day",
+      "paths": [
+       "fundamental.jumpsPerDay"
+      ],
+      "bounds": [
+       0,
+       0.3
+      ]
+     },
+     {
+      "name": "Momentum order size (NAV fraction)",
+      "paths": [
+       "strategies.momentum.orderNavFraction"
+      ],
+      "bounds": [
+       0.001,
+       0.1
+      ]
+     },
+     {
+      "name": "Noise participation per minute",
+      "paths": [
+       "participation.noise"
+      ],
+      "bounds": [
+       0.002,
+       0.05
+      ]
+     }
+    ]
+   },
+   "B1 log stochastic volatility": {
+    "description": "Exogenous: log variance of news follows a daily AR(1); no jumps",
+    "set": {
+     "fundamental.volatility": {
+      "kind": "logsv",
+      "logVarianceStd": 1,
+      "persistence": 0.95
+     }
+    },
+    "parameters": [
+     {
+      "name": "Fundamental daily volatility",
+      "paths": [
+       "universe.securities.0.dailyVol"
+      ],
+      "bounds": [
+       0.002,
+       0.02
+      ]
+     },
+     {
+      "name": "Log-variance standard deviation",
+      "paths": [
+       "fundamental.volatility.logVarianceStd"
+      ],
+      "bounds": [
+       0,
+       2
+      ]
+     },
+     {
+      "name": "Volatility persistence",
+      "paths": [
+       "fundamental.volatility.persistence"
+      ],
+      "bounds": [
+       0.5,
+       0.995
+      ]
+     }
+    ]
+   }
+  },
+  "base_config": {
+   "schema": "polisim.config/1",
+   "name": "daily-index-calibration-us",
+   "seed": 20260101,
+   "universe": {
+    "source": "Synthetic universe defined in core/presets.ts",
+    "status": "synthetic",
+    "datasetId": null,
+    "datasetChecksum": null,
+    "securities": [
+     {
+      "symbol": "IDX",
+      "initialPrice": 100000,
+      "sharesOutstanding": 1000000000,
+      "dailyVol": 0.01,
+      "marketCorr": 0
+     }
+    ]
+   },
+   "calendar": {
+    "startDate": "1999-01-04",
+    "holidays": [],
+    "tradingDays": 2000
+   },
+   "sessions": [
+    {
+     "name": "Open",
+     "start": "09:30",
+     "end": "09:45",
+     "type": "auction"
+    },
+    {
+     "name": "Day",
+     "start": "09:45",
+     "end": "16:00",
+     "type": "continuous"
+    }
+   ],
+   "stepSeconds": 900,
+   "fundamental": {
+    "overnightVarianceShare": 0.2,
+    "jumpsPerDay": 0,
+    "jumpStd": 0.03
+   },
+   "rules": {
+    "tickSchedule": [
+     {
+      "below": null,
+      "tick": 10
+     }
+    ],
+    "lotSize": 1,
+    "priceBandPct": 20,
+    "marketOrderCollarPct": 5,
+    "selfTrade": "cancelResting",
+    "orderTtlMinutes": 120,
+    "fees": {
+     "buyRate": 0.0002,
+     "sellRate": 0.0002,
+     "sellTaxRate": 0
+    },
+    "settlement": {
+     "securities": {
+      "lagDays": 2,
+      "availableAt": "13:00"
+     },
+     "cash": {
+      "lagDays": 2,
+      "availableAt": "13:00"
+     }
+    },
+    "volatilityHalt": {
+     "enabled": false,
+     "movePct": 5,
+     "windowMinutes": 15,
+     "haltMinutes": 5
+    },
+    "marketCircuitBreaker": {
+     "enabled": false,
+     "dropPct": 5,
+     "haltMinutes": 15
+    },
+    "shortSelling": {
+     "enabled": false,
+     "maxShortToNav": 0.5,
+     "borrowRateAnnual": 0.05
+    },
+    "leverage": {
+     "maxLeverage": 1,
+     "marginRateAnnual": 0.12
+    }
+   },
+   "population": {
+    "fundamentalist": 60,
+    "momentum": 20,
+    "noise": 60,
+    "marketMaker": 10,
+    "liquidityConstrained": 0,
+    "institutional": 0,
+    "volSensitiveMaker": 0,
+    "riskTarget": 0,
+    "passiveIndex": 0
+   },
+   "wealth": {
+    "total": 100000000000,
+    "mode": "groupShares",
+    "groupShares": {
+     "fundamentalist": 0.35,
+     "momentum": 0.25,
+     "noise": 0.3,
+     "marketMaker": 0.1,
+     "liquidityConstrained": 0.05,
+     "institutional": 0.2,
+     "volSensitiveMaker": 0.05,
+     "riskTarget": 0.1,
+     "passiveIndex": 0.2
+    },
+    "cashRatio": {
+     "fundamentalist": 0.4,
+     "momentum": 0.6,
+     "noise": 0.5,
+     "marketMaker": 0.5,
+     "liquidityConstrained": 0.2,
+     "institutional": 0.3,
+     "volSensitiveMaker": 0.5,
+     "riskTarget": 0.4,
+     "passiveIndex": 0.05
+    },
+    "dispersion": {
+     "fundamentalist": 0.45,
+     "momentum": 0.65,
+     "noise": 0.8,
+     "marketMaker": 0.25,
+     "liquidityConstrained": 0.8,
+     "institutional": 0.4,
+     "volSensitiveMaker": 0.25,
+     "riskTarget": 0.4,
+     "passiveIndex": 0.4
+    }
+   },
+   "participation": {
+    "fundamentalist": 0.1,
+    "momentum": 0.03,
+    "noise": 0.03,
+    "marketMaker": 0.2,
+    "liquidityConstrained": 0.03,
+    "institutional": 0.05,
+    "volSensitiveMaker": 1,
+    "riskTarget": 0.05,
+    "passiveIndex": 0.02
+   },
+   "strategies": {
+    "fundamentalist": {
+     "signalStd": 0.02,
+     "thresholdMean": 0.01,
+     "orderNavFraction": 0.01,
+     "infoDelayMinutes": 15,
+     "maxCrossTicks": 3
+    },
+    "momentum": {
+     "thresholdMean": 0.5,
+     "orderNavFraction": 0.01,
+     "aggressivenessTicks": 1,
+     "rsiCeiling": 85
+    },
+    "noise": {
+     "marketOrderProb": 0.1,
+     "limitOffsetTicks": 3,
+     "orderNavFraction": 0.01
+    },
+    "marketMaker": {
+     "riskAversion": 0.05,
+     "kappaPerTick": 0.7,
+     "horizonMinutes": 30,
+     "spreadMultiplier": 1,
+     "quoteNavFraction": 0.03,
+     "minHalfSpreadTicks": 0.5
+    },
+    "volSensitiveMaker": {
+     "withdrawVolRatio": 3,
+     "widenPerVolRatio": 0.5
+    },
+    "liquidityConstrained": {
+     "targetCashRatio": 0.2,
+     "needStd": 0.1,
+     "tolerance": 0.05,
+     "orderNavFraction": 0.02
+    },
+    "institutional": {
+     "tolerance": 0.01,
+     "childNavFraction": 0.01
+    },
+    "riskTarget": {
+     "annualVolTarget": 0.15,
+     "maxExposure": 0.95,
+     "tolerance": 0.03,
+     "childNavFraction": 0.01
+    },
+    "passiveIndex": {
+     "targetExposure": 0.95,
+     "tolerance": 0.005,
+     "childNavFraction": 0.01
+    }
+   },
+   "risk": {
+    "maxPositionWeight": 1,
+    "watchlistSize": 1
+   },
+   "shocks": []
+  }
+ },
+ "family": "SP500",
+ "dataset": {
+  "dataset_id": "sp500-eed5217b33b7",
+  "source": "arch.data.sp500 (Python package `arch`)",
+  "checksum_sha256": "eed5217b33b7ec0b3eafdd4dfe71beaba0d476a18dcf18f456748eea88a25504",
+  "first_observation": "1999-01-04",
+  "last_observation": "2018-12-31",
+  "notes": "United States index, 1999-2018. Says nothing about Vietnamese equities."
+ },
+ "role": "development",
+ "independence": {
+  "fit": {
+   "family": "SP500",
+   "start": "1999-01-01",
+   "end": "2014-12-31",
+   "independent": false,
+   "status": "spent",
+   "earlier_uses": [
+    {
+     "seq": 0,
+     "at": "2026-12-22T16:47:06+00:00",
+     "event": "development",
+     "family": "SP500",
+     "start": "1999-01-01",
+     "end": "2014-12-31",
+     "purpose": "Phase I calibration sp500-daily-779a38a474d0: train and validation",
+     "dataset_id": "sp500-eed5217b33b7",
+     "same_family": true,
+     "overlap": [
+      "1999-01-01",
+      "2014-12-31"
+     ],
+     "overlap_share": 1.0
+    },
+    {
+     "seq": 11,
+     "at": "2026-12-22T20:03:01+00:00",
+     "event": "development",
+     "family": "SP500",
+     "start": "1999-01-01",
+     "end": "2014-12-31",
+     "purpose": "calibration sp500-v2-bb0e3fef51ba, window 'fit'",
+     "dataset_id": "sp500-eed5217b33b7",
+     "same_family": true,
+     "overlap": [
+      "1999-01-01",
+      "2014-12-31"
+     ],
+     "overlap_share": 1.0
+    }
+   ]
+  },
+  "check 2015-2018 (Phase I test, spent)": {
+   "family": "SP500",
+   "start": "2015-01-01",
+   "end": "2018-12-31",
+   "independent": false,
+   "status": "spent",
+   "earlier_uses": [
+    {
+     "seq": 1,
+     "at": "2026-12-22T16:47:06+00:00",
+     "event": "evaluation",
+     "family": "SP500",
+     "start": "2015-01-01",
+     "end": "2018-12-31",
+     "purpose": "Phase I calibration sp500-daily-779a38a474d0: test window. Model rejected",
+     "dataset_id": "sp500-eed5217b33b7",
+     "same_family": true,
+     "overlap": [
+      "2015-01-01",
+      "2018-12-31"
+     ],
+     "overlap_share": 1.0
+    },
+    {
+     "seq": 12,
+     "at": "2026-12-22T20:03:01+00:00",
+     "event": "development",
+     "family": "SP500",
+     "start": "2015-01-01",
+     "end": "2018-12-31",
+     "purpose": "calibration sp500-v2-bb0e3fef51ba, window 'check 2015-2018 (Phase I test, spent)'",
+     "dataset_id": "sp500-eed5217b33b7",
+     "same_family": true,
+     "overlap": [
+      "2015-01-01",
+      "2018-12-31"
+     ],
+     "overlap_share": 1.0
+    }
+   ]
+  }
+ },
+ "n": {
+  "fit": 4024,
+  "check 2015-2018 (Phase I test, spent)": 1006
+ },
+ "fits": {
+  "A baseline": {
+   "model": "A baseline",
+   "description": "Phase I model and parameters, unchanged",
+   "set": {},
+   "parameters": [
+    {
+     "parameter": "Fundamental daily volatility",
+     "estimate": 0.013854617801645224,
+     "bounds": [
+      0.002,
+      0.02
+     ],
+     "interval_90": [
+      0.016191858310565816,
+      0.01621325369613658
+     ],
+     "width_share": 0.0013207028130100774,
+     "at_bound": false,
+     "identified": true
+    },
+    {
+     "parameter": "Fundamental jumps per day",
+     "estimate": 0.06147929111677293,
+     "bounds": [
+      0,
+      0.3
+     ],
+     "interval_90": [
+      0.01787413778514337,
+      0.01888886017327791
+     ],
+     "width_share": 0.003758231067164967,
+     "at_bound": false,
+     "identified": true
+    },
+    {
+     "parameter": "Momentum order size (NAV fraction)",
+     "estimate": 0.07509752982904638,
+     "bounds": [
+      0.001,
+      0.1
+     ],
+     "interval_90": [
+      0.0869648801344708,
+      0.08711697992670912
+     ],
+     "width_share": 0.0017070683752897797,
+     "at_bound": false,
+     "identified": true
+    },
+    {
+     "parameter": "Noise participation per minute",
+     "estimate": 0.007477610389216391,
+     "bounds": [
+      0.002,
+      0.05
+     ],
+     "interval_90": [
+      0.00902590622276108,
+      0.009059004239322986
+     ],
+     "width_share": 0.0007661577907848409,
+     "at_bound": false,
+     "identified": true
+    }
+   ],
+   "theta": [
+    0.013854617801645224,
+    0.06147929111677293,
+    0.07509752982904638,
+    0.007477610389216391
+   ],
+   "runs": 520,
+   "stop_reason": "maximum seeds reached",
+   "trace": [
+    {
+     "stage": "refinement 1",
+     "runs": 192,
+     "best_objective": -108.68473464887126
+    },
+    {
+     "stage": "refinement 2",
+     "runs": 256,
+     "best_objective": -134.33669151991114
+    },
+    {
+     "stage": "race, 4 seeds",
+     "runs": 320,
+     "survivors": 32,
+     "best_objective": 41.37060646673615
+    },
+    {
+     "stage": "race, 8 seeds",
+     "runs": 384,
+     "survivors": 14,
+     "best_objective": 74.65699485679066
+    },
+    {
+     "stage": "race, 16 seeds",
+     "runs": 440,
+     "survivors": 6,
+     "best_objective": 95.18697203633074
+    }
+   ],
+   "confirmation": {
+    "seeds": 16,
+    "candidates": [
+     {
+      "theta": [
+       0.016214442324957196,
+       0.018945233561834654,
+       0.08712542991516681,
+       0.00906064823499663
+      ],
+      "search_objective": 95.18697203633074,
+      "objective": 169.90608730669214,
+      "mc_se": 53.10017749318125,
+      "probability_best": 0.258
+     },
+     {
+      "theta": [
+       0.012140292012768917,
+       0.0028975179039072902,
+       0.035959533044362293,
+       0.01049780578760327
+      ],
+      "search_objective": 105.65780691703608,
+      "objective": 196.2195201659299,
+      "mc_se": 60.490827342031714,
+      "probability_best": 0.086
+     },
+     {
+      "theta": [
+       0.01780969136565353,
+       0.011230867678102,
+       0.028999437251723405,
+       0.011011424666989861
+      ],
+      "search_objective": 126.83445500630759,
+      "objective": 245.97020875522264,
+      "mc_se": 72.29313701215024,
+      "probability_best": 0.0
+     },
+     {
+      "theta": [
+       0.013854617801645224,
+       0.06147929111677293,
+       0.07509752982904638,
+       0.007477610389216391
+      ],
+      "search_objective": 128.96115887611714,
+      "objective": 152.27965722944808,
+      "mc_se": 43.054608161982515,
+      "probability_best": 0.646
+     },
+     {
+      "theta": [
+       0.01822627024911344,
+       0.009577230457216502,
+       0.05174159051291645,
+       0.01096088843047619
+      ],
+      "search_objective": 150.2169351429533,
+      "objective": 203.01469538977364,
+      "mc_se": 62.496377345665806,
+      "probability_best": 0.01
+     }
+    ]
+   },
+   "objective": 152.27965722944808,
+   "objective_two_seeds_se": 296.041170680875,
+   "target": {
+    "sd": 0.012751600832778164,
+    "excess_kurtosis_log": 2.1668820071352606,
+    "hill_inverse": 0.3499119030654971,
+    "acf1": -0.0771170053301722,
+    "acf_abs_1_5": 0.2965406384337485,
+    "acf_abs_6_20": 0.2703104022987844
+   },
+   "moment_se": {
+    "sd": 0.0011530939367276117,
+    "excess_kurtosis_log": 0.3870005199005522,
+    "hill_inverse": 0.047492511237582975,
+    "acf1": 0.01949644335336678,
+    "acf_abs_1_5": 0.049157388767481235,
+    "acf_abs_6_20": 0.04517019614253667
+   },
+   "moment_correlation": [
+    [
+     1.0,
+     0.625115773453273,
+     0.7248290046127748,
+     -0.5701733584115222,
+     0.8086475299156999,
+     0.7822976152881406
+    ],
+    [
+     0.625115773453273,
+     1.0,
+     0.8807910139502086,
+     -0.5785069326763236,
+     0.8475966324789123,
+     0.822418590774871
+    ],
+    [
+     0.7248290046127748,
+     0.8807910139502086,
+     1.0,
+     -0.5918981546900232,
+     0.8831082607604627,
+     0.8524116123239921
+    ],
+    [
+     -0.5701733584115221,
+     -0.5785069326763235,
+     -0.5918981546900232,
+     1.0,
+     -0.58151804476495,
+     -0.5170611982031402
+    ],
+    [
+     0.8086475299156999,
+     0.8475966324789124,
+     0.8831082607604627,
+     -0.5815180447649498,
+     1.0,
+     0.956133432002522
+    ],
+    [
+     0.7822976152881406,
+     0.822418590774871,
+     0.8524116123239922,
+     -0.5170611982031402,
+     0.956133432002522,
+     1.0
+    ]
+   ],
+   "covariance_condition": [
+    121.97734000553672,
+    32.22745171544963
+   ],
+   "effective_posterior_points": 1.0106493094492994,
+   "design": {
+    "X": [
+     [
+      0.012140292012768917,
+      0.0028975179039072902,
+      0.035959533044362293,
+      0.01049780578760327
+     ],
+     [
+      0.016214442324957196,
+      0.018945233561834654,
+      0.08712542991516681,
+      0.00906064823499663
+     ]
+    ],
+    "objective": [
+     105.65780691703608,
+     95.18697203633074
+    ],
+    "weight": [
+     0.005296400097450465,
+     0.9947035999025495
+    ]
+   }
+  },
+  "B1 log stochastic volatility": {
+   "model": "B1 log stochastic volatility",
+   "description": "Exogenous: log variance of news follows a daily AR(1); no jumps",
+   "set": {
+    "fundamental.volatility": {
+     "kind": "logsv",
+     "logVarianceStd": 1,
+     "persistence": 0.95
+    }
+   },
+   "parameters": [
+    {
+     "parameter": "Fundamental daily volatility",
+     "estimate": 0.011502763363708087,
+     "bounds": [
+      0.002,
+      0.02
+     ],
+     "interval_90": [
+      0.011411002681378967,
+      0.011500409855073179
+     ],
+     "width_share": 0.005518961339148856,
+     "at_bound": false,
+     "identified": true
+    },
+    {
+     "parameter": "Log-variance standard deviation",
+     "estimate": 1.575764700248437,
+     "bounds": [
+      0,
+      2
+     ],
+     "interval_90": [
+      1.5695348762473182,
+      1.5756049156412557
+     ],
+     "width_share": 0.0033722441077430362,
+     "at_bound": false,
+     "identified": true
+    },
+    {
+     "parameter": "Volatility persistence",
+     "estimate": 0.9902116519427646,
+     "bounds": [
+      0.5,
+      0.995
+     ],
+     "interval_90": [
+      0.9893180627157399,
+      0.9901646209308159
+     ],
+     "width_share": 0.0019002429070169816,
+     "at_bound": true,
+     "identified": false
+    }
+   ],
+   "theta": [
+    0.011502763363708087,
+    1.575764700248437,
+    0.9902116519427646
+   ],
+   "runs": 436,
+   "stop_reason": "maximum seeds reached",
+   "trace": [
+    {
+     "stage": "refinement 1",
+     "runs": 192,
+     "best_objective": -62.77410100601746
+    },
+    {
+     "stage": "refinement 2",
+     "runs": 256,
+     "best_objective": -98.9649845099143
+    },
+    {
+     "stage": "race, 4 seeds",
+     "runs": 320,
+     "survivors": 26,
+     "best_objective": 40.231529050607044
+    },
+    {
+     "stage": "race, 8 seeds",
+     "runs": 372,
+     "survivors": 4,
+     "best_objective": 36.46656193850559
+    },
+    {
+     "stage": "race, 16 seeds",
+     "runs": 404,
+     "survivors": 2,
+     "best_objective": 35.5066392668368
+    }
+   ],
+   "confirmation": {
+    "seeds": 16,
+    "candidates": [
+     {
+      "theta": [
+       0.011502763363708087,
+       1.575764700248437,
+       0.9902116519427646
+      ],
+      "search_objective": 35.5066392668368,
+      "objective": 46.744321141867495,
+      "mc_se": 5.712219745608307,
+      "probability_best": 0.562
+     },
+     {
+      "theta": [
+       0.012077693188874788,
+       1.6662423251321763,
+       0.9878073251059059
+      ],
+      "search_objective": 42.739147393029675,
+      "objective": 48.09146325351003,
+      "mc_se": 7.747811899395259,
+      "probability_best": 0.438
+     }
+    ]
+   },
+   "objective": 46.744321141867495,
+   "objective_two_seeds_se": 18.70990899795548,
+   "target": {
+    "sd": 0.012751600832778164,
+    "excess_kurtosis_log": 2.1668820071352606,
+    "hill_inverse": 0.3499119030654971,
+    "acf1": -0.0771170053301722,
+    "acf_abs_1_5": 0.2965406384337485,
+    "acf_abs_6_20": 0.2703104022987844
+   },
+   "moment_se": {
+    "sd": 0.0011530939367276117,
+    "excess_kurtosis_log": 0.3870005199005522,
+    "hill_inverse": 0.047492511237582975,
+    "acf1": 0.01949644335336678,
+    "acf_abs_1_5": 0.049157388767481235,
+    "acf_abs_6_20": 0.04517019614253667
+   },
+   "moment_correlation": [
+    [
+     1.0,
+     0.625115773453273,
+     0.7248290046127748,
+     -0.5701733584115222,
+     0.8086475299156999,
+     0.7822976152881406
+    ],
+    [
+     0.625115773453273,
+     1.0,
+     0.8807910139502086,
+     -0.5785069326763236,
+     0.8475966324789123,
+     0.822418590774871
+    ],
+    [
+     0.7248290046127748,
+     0.8807910139502086,
+     1.0,
+     -0.5918981546900232,
+     0.8831082607604627,
+     0.8524116123239921
+    ],
+    [
+     -0.5701733584115221,
+     -0.5785069326763235,
+     -0.5918981546900232,
+     1.0,
+     -0.58151804476495,
+     -0.5170611982031402
+    ],
+    [
+     0.8086475299156999,
+     0.8475966324789124,
+     0.8831082607604627,
+     -0.5815180447649498,
+     1.0,
+     0.956133432002522
+    ],
+    [
+     0.7822976152881406,
+     0.822418590774871,
+     0.8524116123239922,
+     -0.5170611982031402,
+     0.956133432002522,
+     1.0
+    ]
+   ],
+   "covariance_condition": [
+    121.97734000553672,
+    32.22745171544963
+   ],
+   "effective_posterior_points": 1.054008052477173,
+   "design": {
+    "X": [
+     [
+      0.011550715295597912,
+      1.5901652183383703,
+      0.9832772043347359
+     ],
+     [
+      0.011502763363708087,
+      1.575764700248437,
+      0.9902116519427646
+     ],
+     [
+      0.012077693188874788,
+      1.6662423251321763,
+      0.9878073251059059
+     ]
+    ],
+    "objective": [
+     53.304539367063455,
+     35.5066392668368,
+     42.739147393029675
+    ],
+    "weight": [
+     0.0001329401959461361,
+     0.9736911351863512,
+     0.026175924617702594
+    ]
+   }
+  }
+ },
+ "baseline_parameters": {
+  "Random walk (zero mean)": {
+   "sigma": 0.012750662860418533
+  },
+  "Geometric Brownian motion": {
+   "mu": 0.00012840546021632946,
+   "sigma": 0.012751600832778164
+  },
+  "Historical resampling (i.i.d.)": {
+   "observations": 4024
+  },
+  "Stochastic volatility (AR(1))": {
+   "phi": 0.9873758180848192,
+   "var_log_variance": 0.9362905777134454
+  },
+  "GARCH(1,1)-t": {
+   "mu": 0.062332585828686074,
+   "omega": 0.011536023294798988,
+   "alpha[1]": 0.087126979132161,
+   "beta[1]": 0.9072821977308645,
+   "nu": 7.8097779230748055,
+   "persistence": 0.9944091768630254
+  }
+ },
+ "tests": {
+  "fit": {
+   "A baseline": {
+    "joint_p": 0.07960199004975124,
+    "predictive": {
+     "statistic": 15.754552086529957,
+     "p": 0.03980099502487562,
+     "critical_95": 14.47563036508727,
+     "p_single": {
+      "sd": 0.6766169154228856,
+      "excess_kurtosis_log": 0.6268656716417911,
+      "hill_inverse": 0.5671641791044776,
+      "acf1": 0.009950248756218905,
+      "acf_abs_1_5": 0.5174129353233831,
+      "acf_abs_6_20": 0.47761194029850745
+     },
+     "paths": 200
+    },
+    "data_covariance": {
+     "statistic": 109.20236877339487,
+     "p": 0.43283582089552236,
+     "critical_95": null,
+     "chi_square_95": 12.591587243743977,
+     "chi_square_rejection_rate_under_model": 0.945
+    },
+    "observed": {
+     "sd": 0.012751600832778164,
+     "excess_kurtosis_log": 2.1668820071352606,
+     "hill_inverse": 0.3499119030654971,
+     "acf1": -0.0771170053301722,
+     "acf_abs_1_5": 0.2965406384337485,
+     "acf_abs_6_20": 0.2703104022987844
+    },
+    "simulated_mean": {
+     "sd": 0.014766638802417815,
+     "excess_kurtosis_log": 2.5546217839198295,
+     "hill_inverse": 0.3160302556918965,
+     "acf1": 0.04312867871672747,
+     "acf_abs_1_5": 0.1838001758871079,
+     "acf_abs_6_20": 0.14781958115697375
+    },
+    "simulated_90": {
+     "sd": [
+      0.008102145249321705,
+      0.023224853575771205
+     ],
+     "excess_kurtosis_log": [
+      1.291233502327734,
+      3.832924042974075
+     ],
+     "hill_inverse": [
+      0.22542643196273235,
+      0.4677871537565352
+     ],
+     "acf1": [
+      -0.022538888143496295,
+      0.10630990435808071
+     ],
+     "acf_abs_1_5": [
+      0.025385400130134135,
+      0.4094375142992714
+     ],
+     "acf_abs_6_20": [
+      -0.0018961446267646842,
+      0.379807154000338
+     ]
+    },
+    "untargeted": {
+     "skew": {
+      "observed": -0.1754176140803664,
+      "simulated_mean": 1.395567317245588,
+      "simulated_90": [
+       0.3463230692624222,
+       3.0876505584427076
+      ],
+      "p": 0.009950248756218905
+     },
+     "acf_abs_21_60": {
+      "observed": 0.18948918308176693,
+      "simulated_mean": 0.13157900747278706,
+      "simulated_90": [
+       -0.0022995939802241475,
+       0.35806596682555364
+      ],
+      "p": 0.7164179104477612
+     },
+     "leverage": {
+      "observed": -0.0955038104832195,
+      "simulated_mean": 0.022090691611218925,
+      "simulated_90": [
+       0.0016185969863644189,
+       0.05272078974862341
+      ],
+      "p": 0.009950248756218905
+     }
+    }
+   },
+   "B1 log stochastic volatility": {
+    "joint_p": 0.27860696517412936,
+    "predictive": {
+     "statistic": 8.291190079818955,
+     "p": 0.13930348258706468,
+     "critical_95": 17.63747114632162,
+     "p_single": {
+      "sd": 0.5373134328358209,
+      "excess_kurtosis_log": 0.417910447761194,
+      "hill_inverse": 0.7761194029850746,
+      "acf1": 0.06965174129353234,
+      "acf_abs_1_5": 0.5472636815920398,
+      "acf_abs_6_20": 0.3880597014925373
+     },
+     "paths": 200
+    },
+    "data_covariance": {
+     "statistic": 46.15537729018269,
+     "p": 0.27860696517412936,
+     "critical_95": 184.1285927837755,
+     "chi_square_95": 12.591587243743977,
+     "chi_square_rejection_rate_under_model": 0.75
+    },
+    "observed": {
+     "sd": 0.012751600832778164,
+     "excess_kurtosis_log": 2.1668820071352606,
+     "hill_inverse": 0.3499119030654971,
+     "acf1": -0.0771170053301722,
+     "acf_abs_1_5": 0.2965406384337485,
+     "acf_abs_6_20": 0.2703104022987844
+    },
+    "simulated_mean": {
+     "sd": 0.011542315282235309,
+     "excess_kurtosis_log": 2.5617314100212387,
+     "hill_inverse": 0.3411410712287673,
+     "acf1": 0.015459718204322704,
+     "acf_abs_1_5": 0.2519447321028406,
+     "acf_abs_6_20": 0.2025956080237491
+    },
+    "simulated_90": {
+     "sd": [
+      0.008044492755217535,
+      0.0161722788567665
+     ],
+     "excess_kurtosis_log": [
+      1.901846661744948,
+      3.4704685398691923
+     ],
+     "hill_inverse": [
+      0.25561864114881994,
+      0.47131303738156144
+     ],
+     "acf1": [
+      -0.0639024784254303,
+      0.09922823574793124
+     ],
+     "acf_abs_1_5": [
+      0.11872402358517023,
+      0.41440217443329774
+     ],
+     "acf_abs_6_20": [
+      0.0813741982826467,
+      0.3373303757165208
+     ]
+    },
+    "untargeted": {
+     "skew": {
+      "observed": -0.1754176140803664,
+      "simulated_mean": 0.3640486027266572,
+      "simulated_90": [
+       -0.5317274772806414,
+       1.2894870681466768
+      ],
+      "p": 0.30845771144278605
+     },
+     "acf_abs_21_60": {
+      "observed": 0.18948918308176693,
+      "simulated_mean": 0.1360641877633827,
+      "simulated_90": [
+       0.04900357619123326,
+       0.25268938769600174
+      ],
+      "p": 0.3283582089552239
+     },
+     "leverage": {
+      "observed": -0.0955038104832195,
+      "simulated_mean": 0.0009667749212748639,
+      "simulated_90": [
+       -0.03337209243481251,
+       0.03669625494686719
+      ],
+      "p": 0.009950248756218905
+     }
+    }
+   },
+   "Random walk (zero mean)": {
+    "joint_p": 0.009950248756218905,
+    "predictive": {
+     "statistic": 6801.344712688908,
+     "p": 0.004975124378109453,
+     "critical_95": 13.944559134194206,
+     "p_single": {
+      "sd": 0.945273631840796,
+      "excess_kurtosis_log": 0.009950248756218905,
+      "hill_inverse": 0.009950248756218905,
+      "acf1": 0.009950248756218905,
+      "acf_abs_1_5": 0.009950248756218905,
+      "acf_abs_6_20": 0.009950248756218905
+     },
+     "paths": 200
+    },
+    "data_covariance": {
+     "statistic": 97.79614652245765,
+     "p": 0.004975124378109453,
+     "critical_95": 15.928141910756672,
+     "chi_square_95": 12.591587243743977,
+     "chi_square_rejection_rate_under_model": 0.155
+    },
+    "observed": {
+     "sd": 0.012751600832778164,
+     "excess_kurtosis_log": 2.1668820071352606,
+     "hill_inverse": 0.3499119030654971,
+     "acf1": -0.0771170053301722,
+     "acf_abs_1_5": 0.2965406384337485,
+     "acf_abs_6_20": 0.2703104022987844
+    },
+    "simulated_mean": {
+     "sd": 0.012756345270334693,
+     "excess_kurtosis_log": 0.005098753953510503,
+     "hill_inverse": 0.16786357922180195,
+     "acf1": 0.0003329534407523099,
+     "acf_abs_1_5": -0.0002316284958166512,
+     "acf_abs_6_20": -0.000566943708391244
+    },
+    "simulated_90": {
+     "sd": [
+      0.012498143372189375,
+      0.013038223673883081
+     ],
+     "excess_kurtosis_log": [
+      -0.10320310221813514,
+      0.12693186985475624
+     ],
+     "hill_inverse": [
+      0.15216366550371224,
+      0.18589793149414952
+     ],
+     "acf1": [
+      -0.023182309199334703,
+      0.026269616679524793
+     ],
+     "acf_abs_1_5": [
+      -0.010828841186670907,
+      0.011753535849961047
+     ],
+     "acf_abs_6_20": [
+      -0.007087027985555638,
+      0.0072534123778395096
+     ]
+    },
+    "untargeted": {
+     "skew": {
+      "observed": -0.1754176140803664,
+      "simulated_mean": -0.0004291282318505485,
+      "simulated_90": [
+       -0.05895190802513358,
+       0.06441005041889462
+      ],
+      "p": 0.009950248756218905
+     },
+     "acf_abs_21_60": {
+      "observed": 0.18948918308176693,
+      "simulated_mean": -0.0003046249734619107,
+      "simulated_90": [
+       -0.004501982230495523,
+       0.0040842998580039825
+      ],
+      "p": 0.009950248756218905
+     },
+     "leverage": {
+      "observed": -0.0955038104832195,
+      "simulated_mean": 0.0006609308773322002,
+      "simulated_90": [
+       -0.011021896131881627,
+       0.012561516067329718
+      ],
+      "p": 0.009950248756218905
+     }
+    }
+   },
+   "Geometric Brownian motion": {
+    "joint_p": 0.009950248756218905,
+    "predictive": {
+     "statistic": 7895.836215089734,
+     "p": 0.004975124378109453,
+     "critical_95": 13.758737909329959,
+     "p_single": {
+      "sd": 0.9552238805970149,
+      "excess_kurtosis_log": 0.009950248756218905,
+      "hill_inverse": 0.009950248756218905,
+      "acf1": 0.009950248756218905,
+      "acf_abs_1_5": 0.009950248756218905,
+      "acf_abs_6_20": 0.009950248756218905
+     },
+     "paths": 200
+    },
+    "data_covariance": {
+     "statistic": 97.44432822423543,
+     "p": 0.004975124378109453,
+     "critical_95": 15.853464363850618,
+     "chi_square_95": 12.591587243743977,
+     "chi_square_rejection_rate_under_model": 0.13
+    },
+    "observed": {
+     "sd": 0.012751600832778164,
+     "excess_kurtosis_log": 2.1668820071352606,
+     "hill_inverse": 0.3499119030654971,
+     "acf1": -0.0771170053301722,
+     "acf_abs_1_5": 0.2965406384337485,
+     "acf_abs_6_20": 0.2703104022987844
+    },
+    "simulated_mean": {
+     "sd": 0.012758862462159586,
+     "excess_kurtosis_log": -0.004915191220406047,
+     "hill_inverse": 0.16691935036906583,
+     "acf1": -0.0016869402338309475,
+     "acf_abs_1_5": -0.001416966248529789,
+     "acf_abs_6_20": -0.0002849395282174688
+    },
+    "simulated_90": {
+     "sd": [
+      0.012515647829589962,
+      0.012985896735425743
+     ],
+     "excess_kurtosis_log": [
+      -0.1140295928326219,
+      0.10942650530477205
+     ],
+     "hill_inverse": [
+      0.15093109870066596,
+      0.1847965550795898
+     ],
+     "acf1": [
+      -0.027872887187850037,
+      0.024422710072683762
+     ],
+     "acf_abs_1_5": [
+      -0.013258075503687947,
+      0.00914596099552132
+     ],
+     "acf_abs_6_20": [
+      -0.006486863776137936,
+      0.007217816939211919
+     ]
+    },
+    "untargeted": {
+     "skew": {
+      "observed": -0.1754176140803664,
+      "simulated_mean": 0.005811723514764467,
+      "simulated_90": [
+       -0.0556743933210019,
+       0.0600290347264924
+      ],
+      "p": 0.009950248756218905
+     },
+     "acf_abs_21_60": {
+      "observed": 0.18948918308176693,
+      "simulated_mean": -0.0002465841434869132,
+      "simulated_90": [
+       -0.004288892593987148,
+       0.0038455052292429336
+      ],
+      "p": 0.009950248756218905
+     },
+     "leverage": {
+      "observed": -0.0955038104832195,
+      "simulated_mean": -0.0007745049103547144,
+      "simulated_90": [
+       -0.011382677228562541,
+       0.009495388757939536
+      ],
+      "p": 0.009950248756218905
+     }
+    }
+   },
+   "Historical resampling (i.i.d.)": {
+    "joint_p": 0.009950248756218905,
+    "predictive": {
+     "statistic": 6262.622542824423,
+     "p": 0.004975124378109453,
+     "critical_95": 13.011125637577067,
+     "p_single": {
+      "sd": 0.8656716417910447,
+      "excess_kurtosis_log": 0.8656716417910447,
+      "hill_inverse": 0.7761194029850746,
+      "acf1": 0.009950248756218905,
+      "acf_abs_1_5": 0.009950248756218905,
+      "acf_abs_6_20": 0.009950248756218905
+     },
+     "paths": 200
+    },
+    "data_covariance": {
+     "statistic": 193.4168908259783,
+     "p": 0.004975124378109453,
+     "critical_95": 15.307390410358352,
+     "chi_square_95": 12.591587243743977,
+     "chi_square_rejection_rate_under_model": 0.1
+    },
+    "observed": {
+     "sd": 0.012751600832778164,
+     "excess_kurtosis_log": 2.1668820071352606,
+     "hill_inverse": 0.3499119030654971,
+     "acf1": -0.0771170053301722,
+     "acf_abs_1_5": 0.2965406384337485,
+     "acf_abs_6_20": 0.2703104022987844
+    },
+    "simulated_mean": {
+     "sd": 0.012713400361666119,
+     "excess_kurtosis_log": 2.124468590322957,
+     "hill_inverse": 0.34425813632255653,
+     "acf1": -0.001831930133004803,
+     "acf_abs_1_5": -0.0008459958364782445,
+     "acf_abs_6_20": -6.870883831082205e-06
+    },
+    "simulated_90": {
+     "sd": [
+      0.012289770626229565,
+      0.013138840340201002
+     ],
+     "excess_kurtosis_log": [
+      1.8630731509205418,
+      2.3598567451426806
+     ],
+     "hill_inverse": [
+      0.3146237486577064,
+      0.374301220900464
+     ],
+     "acf1": [
+      -0.029060328830168555,
+      0.023847201707977432
+     ],
+     "acf_abs_1_5": [
+      -0.010579593939783256,
+      0.012113935849043456
+     ],
+     "acf_abs_6_20": [
+      -0.006724684198508139,
+      0.006466601622135427
+     ]
+    },
+    "untargeted": {
+     "skew": {
+      "observed": -0.1754176140803664,
+      "simulated_mean": -0.17875966267798454,
+      "simulated_90": [
+       -0.6125283913656326,
+       0.2755805369322105
+      ],
+      "p": 0.9950248756218906
+     },
+     "acf_abs_21_60": {
+      "observed": 0.18948918308176693,
+      "simulated_mean": -0.00013619393977123525,
+      "simulated_90": [
+       -0.0037029708532097367,
+       0.0034391654918893566
+      ],
+      "p": 0.009950248756218905
+     },
+     "leverage": {
+      "observed": -0.0955038104832195,
+      "simulated_mean": -0.00010100198444873563,
+      "simulated_90": [
+       -0.010700551457240361,
+       0.012204900353088835
+      ],
+      "p": 0.009950248756218905
+     }
+    }
+   },
+   "Stochastic volatility (AR(1))": {
+    "joint_p": 0.07960199004975124,
+    "predictive": {
+     "statistic": 15.798475290121443,
+     "p": 0.03980099502487562,
+     "critical_95": 12.341681661344639,
+     "p_single": {
+      "sd": 0.9353233830845771,
+      "excess_kurtosis_log": 0.09950248756218906,
+      "hill_inverse": 0.06965174129353234,
+      "acf1": 0.009950248756218905,
+      "acf_abs_1_5": 0.21890547263681592,
+      "acf_abs_6_20": 0.19900497512437812
+     },
+     "paths": 200
+    },
+    "data_covariance": {
+     "statistic": 22.21917243228949,
+     "p": 0.16417910447761194,
+     "critical_95": 40.17874125512089,
+     "chi_square_95": 12.591587243743977,
+     "chi_square_rejection_rate_under_model": 0.42
+    },
+    "observed": {
+     "sd": 0.012751600832778164,
+     "excess_kurtosis_log": 2.1668820071352606,
+     "hill_inverse": 0.3499119030654971,
+     "acf1": -0.0771170053301722,
+     "acf_abs_1_5": 0.2965406384337485,
+     "acf_abs_6_20": 0.2703104022987844
+    },
+    "simulated_mean": {
+     "sd": 0.012732069049339729,
+     "excess_kurtosis_log": 1.5405237410236936,
+     "hill_inverse": 0.2860703009205469,
+     "acf1": -0.0003154382970884502,
+     "acf_abs_1_5": 0.2432910114480794,
+     "acf_abs_6_20": 0.2095772387750473
+    },
+    "simulated_90": {
+     "sd": [
+      0.010666068796031174,
+      0.0152608712354857
+     ],
+     "excess_kurtosis_log": [
+      1.080046038915696,
+      2.1194564772132094
+     ],
+     "hill_inverse": [
+      0.2394472558879293,
+      0.3413909852823968
+     ],
+     "acf1": [
+      -0.03734963576216896,
+      0.03793408848629118
+     ],
+     "acf_abs_1_5": [
+      0.18388111508226726,
+      0.32242839524409883
+     ],
+     "acf_abs_6_20": [
+      0.14537194346132012,
+      0.2829096795871444
+     ]
+    },
+    "untargeted": {
+     "skew": {
+      "observed": -0.1754176140803664,
+      "simulated_mean": 0.008850583017012375,
+      "simulated_90": [
+       -0.2772157781604624,
+       0.2962762798728098
+      ],
+      "p": 0.26865671641791045
+     },
+     "acf_abs_21_60": {
+      "observed": 0.18948918308176693,
+      "simulated_mean": 0.14099441342768237,
+      "simulated_90": [
+       0.07245921583858143,
+       0.20242122771190035
+      ],
+      "p": 0.22885572139303484
+     },
+     "leverage": {
+      "observed": -0.0955038104832195,
+      "simulated_mean": 6.811112698159815e-05,
+      "simulated_90": [
+       -0.023822165033720557,
+       0.027604334003900284
+      ],
+      "p": 0.009950248756218905
+     }
+    }
+   },
+   "GARCH(1,1)-t": {
+    "joint_p": 0.30845771144278605,
+    "predictive": {
+     "statistic": 6.899259023055901,
+     "p": 0.15422885572139303,
+     "critical_95": 12.181537119609448,
+     "p_single": {
+      "sd": 0.945273631840796,
+      "excess_kurtosis_log": 0.7960199004975125,
+      "hill_inverse": 0.736318407960199,
+      "acf1": 0.03980099502487562,
+      "acf_abs_1_5": 0.6467661691542289,
+      "acf_abs_6_20": 0.6666666666666666
+     },
+     "paths": 200
+    },
+    "data_covariance": {
+     "statistic": 26.13778835866495,
+     "p": 0.31840796019900497,
+     "critical_95": 108.14598796468186,
+     "chi_square_95": 12.591587243743977,
+     "chi_square_rejection_rate_under_model": 0.585
+    },
+    "observed": {
+     "sd": 0.012751600832778164,
+     "excess_kurtosis_log": 2.1668820071352606,
+     "hill_inverse": 0.3499119030654971,
+     "acf1": -0.0771170053301722,
+     "acf_abs_1_5": 0.2965406384337485,
+     "acf_abs_6_20": 0.2703104022987844
+    },
+    "simulated_mean": {
+     "sd": 0.013209437079323547,
+     "excess_kurtosis_log": 2.1244453545931425,
+     "hill_inverse": 0.34440365469044276,
+     "acf1": -0.0012789625662707335,
+     "acf_abs_1_5": 0.27096641259866056,
+     "acf_abs_6_20": 0.24132310062878617
+    },
+    "simulated_90": {
+     "sd": [
+      0.009553141882841771,
+      0.01934470934767088
+     ],
+     "excess_kurtosis_log": [
+      1.273084886973764,
+      3.35574799359157
+     ],
+     "hill_inverse": [
+      0.2594106884405858,
+      0.4808104487214974
+     ],
+     "acf1": [
+      -0.051033279723584686,
+      0.04808371508903908
+     ],
+     "acf_abs_1_5": [
+      0.16687044886259544,
+      0.4110695078719545
+     ],
+     "acf_abs_6_20": [
+      0.13127615362594802,
+      0.38121387975540943
+     ]
+    },
+    "untargeted": {
+     "skew": {
+      "observed": -0.1754176140803664,
+      "simulated_mean": 0.0010094524258652826,
+      "simulated_90": [
+       -0.4915468968401564,
+       0.5653047664423196
+      ],
+      "p": 0.4079601990049751
+     },
+     "acf_abs_21_60": {
+      "observed": 0.18948918308176693,
+      "simulated_mean": 0.17680041430139873,
+      "simulated_90": [
+       0.07722612930476408,
+       0.31944601455973
+      ],
+      "p": 0.7263681592039801
+     },
+     "leverage": {
+      "observed": -0.0955038104832195,
+      "simulated_mean": 0.001531458305293195,
+      "simulated_90": [
+       -0.03973259672659862,
+       0.04067835038424543
+      ],
+      "p": 0.009950248756218905
+     }
+    }
+   }
+  },
+  "check 2015-2018 (Phase I test, spent)": {
+   "A baseline": {
+    "joint_p": 0.009950248756218905,
+    "predictive": {
+     "statistic": 25.436094461727556,
+     "p": 0.01990049751243781,
+     "critical_95": 12.646715721391336,
+     "p_single": {
+      "sd": 0.009950248756218905,
+      "excess_kurtosis_log": 0.5870646766169154,
+      "hill_inverse": 0.9850746268656716,
+      "acf1": 0.5174129353233831,
+      "acf_abs_1_5": 0.08955223880597014,
+      "acf_abs_6_20": 0.1890547263681592
+     },
+     "paths": 200
+    },
+    "data_covariance": {
+     "statistic": 260.47483563220635,
+     "p": 0.004975124378109453,
+     "critical_95": null,
+     "chi_square_95": 12.591587243743977,
+     "chi_square_rejection_rate_under_model": 0.79
+    },
+    "observed": {
+     "sd": 0.00861910882327875,
+     "excess_kurtosis_log": 1.5925183796460007,
+     "hill_inverse": 0.2842452139434208,
+     "acf1": -0.008577334264801078,
+     "acf_abs_1_5": 0.2488304441860981,
+     "acf_abs_6_20": 0.13869763220733292
+    },
+    "simulated_mean": {
+     "sd": 0.017057106417571764,
+     "excess_kurtosis_log": 2.1102758768480796,
+     "hill_inverse": 0.2903081067313271,
+     "acf1": 0.020646469888384186,
+     "acf_abs_1_5": 0.07290504588845274,
+     "acf_abs_6_20": 0.03688659920939502
+    },
+    "simulated_90": {
+     "sd": [
+      0.01351194287547232,
+      0.02227059974254012
+     ],
+     "excess_kurtosis_log": [
+      0.9174343632741748,
+      3.1164549665309265
+     ],
+     "hill_inverse": [
+      0.19875529097719746,
+      0.42745127799229765
+     ],
+     "acf1": [
+      -0.05845371469674324,
+      0.08982575514980985
+     ],
+     "acf_abs_1_5": [
+      0.00945379493251357,
+      0.21847688701365023
+     ],
+     "acf_abs_6_20": [
+      -0.011101881336560405,
+      0.20166174422432664
+     ]
+    },
+    "untargeted": {
+     "skew": {
+      "observed": -0.4938212780546593,
+      "simulated_mean": 1.1340517438713171,
+      "simulated_90": [
+       0.27139132275818045,
+       2.564859847045714
+      ],
+      "p": 0.01990049751243781
+     },
+     "acf_abs_21_60": {
+      "observed": 0.06633518552563795,
+      "simulated_mean": 0.027733613061917576,
+      "simulated_90": [
+       -0.011051705136691748,
+       0.16466612483165483
+      ],
+      "p": 0.30845771144278605
+     },
+     "leverage": {
+      "observed": -0.14659586243054692,
+      "simulated_mean": 0.02127561293774777,
+      "simulated_90": [
+       -0.008547723119436364,
+       0.049797631092838225
+      ],
+      "p": 0.009950248756218905
+     }
+    }
+   },
+   "B1 log stochastic volatility": {
+    "joint_p": 0.39800995024875624,
+    "predictive": {
+     "statistic": 6.340793188842816,
+     "p": 0.21393034825870647,
+     "critical_95": 17.700884625314895,
+     "p_single": {
+      "sd": 0.5671641791044776,
+      "excess_kurtosis_log": 0.009950248756218905,
+      "hill_inverse": 0.527363184079602,
+      "acf1": 0.6567164179104478,
+      "acf_abs_1_5": 0.6865671641791045,
+      "acf_abs_6_20": 0.9950248756218906
+     },
+     "paths": 200
+    },
+    "data_covariance": {
+     "statistic": 75.4916330947121,
+     "p": 0.19900497512437812,
+     "critical_95": 252.7545440846105,
+     "chi_square_95": 12.591587243743977,
+     "chi_square_rejection_rate_under_model": 0.63
+    },
+    "observed": {
+     "sd": 0.00861910882327875,
+     "excess_kurtosis_log": 1.5925183796460007,
+     "hill_inverse": 0.2842452139434208,
+     "acf1": -0.008577334264801078,
+     "acf_abs_1_5": 0.2488304441860981,
+     "acf_abs_6_20": 0.13869763220733292
+    },
+    "simulated_mean": {
+     "sd": 0.011149895828109144,
+     "excess_kurtosis_log": 2.446709959395426,
+     "hill_inverse": 0.3339089302330174,
+     "acf1": -0.0320603085635697,
+     "acf_abs_1_5": 0.19686974078387315,
+     "acf_abs_6_20": 0.14897864383497475
+    },
+    "simulated_90": {
+     "sd": [
+      0.006504545634281402,
+      0.01802921260925822
+     ],
+     "excess_kurtosis_log": [
+      1.8427357379663498,
+      3.1834228427239215
+     ],
+     "hill_inverse": [
+      0.23335533699581376,
+      0.47105821748978155
+     ],
+     "acf1": [
+      -0.127907308121218,
+      0.09361821463713614
+     ],
+     "acf_abs_1_5": [
+      0.04063076561627869,
+      0.38559833870704296
+     ],
+     "acf_abs_6_20": [
+      0.012013406647162633,
+      0.33675248030069443
+     ]
+    },
+    "untargeted": {
+     "skew": {
+      "observed": -0.4938212780546593,
+      "simulated_mean": 0.028864910522724507,
+      "simulated_90": [
+       -1.2116485257850123,
+       1.0821259404878796
+      ],
+      "p": 0.3681592039800995
+     },
+     "acf_abs_21_60": {
+      "observed": 0.06633518552563795,
+      "simulated_mean": 0.08205669765220534,
+      "simulated_90": [
+       0.003452574607583476,
+       0.22185276643089724
+      ],
+      "p": 0.9950248756218906
+     },
+     "leverage": {
+      "observed": -0.14659586243054692,
+      "simulated_mean": 2.158821315720552e-05,
+      "simulated_90": [
+       -0.055566486187266284,
+       0.052383228216036304
+      ],
+      "p": 0.009950248756218905
+     }
+    }
+   },
+   "Random walk (zero mean)": {
+    "joint_p": 0.009950248756218905,
+    "predictive": {
+     "statistic": 1219.1768556040245,
+     "p": 0.004975124378109453,
+     "critical_95": 13.855877306991525,
+     "p_single": {
+      "sd": 0.009950248756218905,
+      "excess_kurtosis_log": 0.009950248756218905,
+      "hill_inverse": 0.009950248756218905,
+      "acf1": 0.8059701492537313,
+      "acf_abs_1_5": 0.009950248756218905,
+      "acf_abs_6_20": 0.009950248756218905
+     },
+     "paths": 200
+    },
+    "data_covariance": {
+     "statistic": 138.31028008397402,
+     "p": 0.004975124378109453,
+     "critical_95": 21.879778694024825,
+     "chi_square_95": 12.591587243743977,
+     "chi_square_rejection_rate_under_model": 0.2
+    },
+    "observed": {
+     "sd": 0.00861910882327875,
+     "excess_kurtosis_log": 1.5925183796460007,
+     "hill_inverse": 0.2842452139434208,
+     "acf1": -0.008577334264801078,
+     "acf_abs_1_5": 0.2488304441860981,
+     "acf_abs_6_20": 0.13869763220733292
+    },
+    "simulated_mean": {
+     "sd": 0.012760709037455338,
+     "excess_kurtosis_log": -0.0009661480273269647,
+     "hill_inverse": 0.16750367180365008,
+     "acf1": 0.0005442484672985992,
+     "acf_abs_1_5": -0.00022782106896860707,
+     "acf_abs_6_20": -0.0016599730992617962
+    },
+    "simulated_90": {
+     "sd": [
+      0.012306069068857221,
+      0.013309491572527003
+     ],
+     "excess_kurtosis_log": [
+      -0.20314890331719845,
+      0.24091406764141526
+     ],
+     "hill_inverse": [
+      0.1369163088056846,
+      0.19904787145937392
+     ],
+     "acf1": [
+      -0.052067691744142226,
+      0.054828905762972856
+     ],
+     "acf_abs_1_5": [
+      -0.021879113298608747,
+      0.022556086948685876
+     ],
+     "acf_abs_6_20": [
+      -0.012997515711352818,
+      0.011540646334185105
+     ]
+    },
+    "untargeted": {
+     "skew": {
+      "observed": -0.4938212780546593,
+      "simulated_mean": 0.003043178481993766,
+      "simulated_90": [
+       -0.12129164648429674,
+       0.12986744720826932
+      ],
+      "p": 0.009950248756218905
+     },
+     "acf_abs_21_60": {
+      "observed": 0.06633518552563795,
+      "simulated_mean": -0.0009069141151930371,
+      "simulated_90": [
+       -0.007668018687700611,
+       0.006655502558991172
+      ],
+      "p": 0.009950248756218905
+     },
+     "leverage": {
+      "observed": -0.14659586243054692,
+      "simulated_mean": 0.0007497418352115896,
+      "simulated_90": [
+       -0.021673814815680138,
+       0.023381798980076494
+      ],
+      "p": 0.009950248756218905
+     }
+    }
+   },
+   "Geometric Brownian motion": {
+    "joint_p": 0.009950248756218905,
+    "predictive": {
+     "statistic": 1034.226574352026,
+     "p": 0.004975124378109453,
+     "critical_95": 13.59547045532084,
+     "p_single": {
+      "sd": 0.009950248756218905,
+      "excess_kurtosis_log": 0.009950248756218905,
+      "hill_inverse": 0.009950248756218905,
+      "acf1": 0.835820895522388,
+      "acf_abs_1_5": 0.009950248756218905,
+      "acf_abs_6_20": 0.009950248756218905
+     },
+     "paths": 200
+    },
+    "data_covariance": {
+     "statistic": 139.88534669848266,
+     "p": 0.004975124378109453,
+     "critical_95": 20.790703251163542,
+     "chi_square_95": 12.591587243743977,
+     "chi_square_rejection_rate_under_model": 0.175
+    },
+    "observed": {
+     "sd": 0.00861910882327875,
+     "excess_kurtosis_log": 1.5925183796460007,
+     "hill_inverse": 0.2842452139434208,
+     "acf1": -0.008577334264801078,
+     "acf_abs_1_5": 0.2488304441860981,
+     "acf_abs_6_20": 0.13869763220733292
+    },
+    "simulated_mean": {
+     "sd": 0.012747327037307228,
+     "excess_kurtosis_log": -0.008212280800638579,
+     "hill_inverse": 0.1663376674037891,
+     "acf1": -0.0008564802762273527,
+     "acf_abs_1_5": -0.0027265689684551507,
+     "acf_abs_6_20": -0.0007079557644324155
+    },
+    "simulated_90": {
+     "sd": [
+      0.012313149153633128,
+      0.01323154721352327
+     ],
+     "excess_kurtosis_log": [
+      -0.22409555973629725,
+      0.25800093329225093
+     ],
+     "hill_inverse": [
+      0.1357580265968139,
+      0.19583393078922307
+     ],
+     "acf1": [
+      -0.04894329842754897,
+      0.04237774614909146
+     ],
+     "acf_abs_1_5": [
+      -0.021532563559925118,
+      0.015456026657586944
+     ],
+     "acf_abs_6_20": [
+      -0.012232493880560216,
+      0.013647168431858309
+     ]
+    },
+    "untargeted": {
+     "skew": {
+      "observed": -0.4938212780546593,
+      "simulated_mean": 0.005268756545968289,
+      "simulated_90": [
+       -0.12396806195689494,
+       0.13354266763177397
+      ],
+      "p": 0.009950248756218905
+     },
+     "acf_abs_21_60": {
+      "observed": 0.06633518552563795,
+      "simulated_mean": -0.0013532525386579944,
+      "simulated_90": [
+       -0.009265930195549289,
+       0.005550336998653448
+      ],
+      "p": 0.009950248756218905
+     },
+     "leverage": {
+      "observed": -0.14659586243054692,
+      "simulated_mean": 0.0006142265095039383,
+      "simulated_90": [
+       -0.024240229029073638,
+       0.024616954017548758
+      ],
+      "p": 0.009950248756218905
+     }
+    }
+   },
+   "Historical resampling (i.i.d.)": {
+    "joint_p": 0.009950248756218905,
+    "predictive": {
+     "statistic": 724.2670117646669,
+     "p": 0.004975124378109453,
+     "critical_95": 11.365987246112237,
+     "p_single": {
+      "sd": 0.009950248756218905,
+      "excess_kurtosis_log": 0.30845771144278605,
+      "hill_inverse": 0.1791044776119403,
+      "acf1": 0.835820895522388,
+      "acf_abs_1_5": 0.009950248756218905,
+      "acf_abs_6_20": 0.009950248756218905
+     },
+     "paths": 200
+    },
+    "data_covariance": {
+     "statistic": 194.12291227561556,
+     "p": 0.004975124378109453,
+     "critical_95": 35.07122023773705,
+     "chi_square_95": 12.591587243743977,
+     "chi_square_rejection_rate_under_model": 0.3
+    },
+    "observed": {
+     "sd": 0.00861910882327875,
+     "excess_kurtosis_log": 1.5925183796460007,
+     "hill_inverse": 0.2842452139434208,
+     "acf1": -0.008577334264801078,
+     "acf_abs_1_5": 0.2488304441860981,
+     "acf_abs_6_20": 0.13869763220733292
+    },
+    "simulated_mean": {
+     "sd": 0.012747896145700092,
+     "excess_kurtosis_log": 2.0382044373807604,
+     "hill_inverse": 0.33949105775436833,
+     "acf1": -0.0027874455307043628,
+     "acf_abs_1_5": -0.0027586927484792426,
+     "acf_abs_6_20": -0.0001287176189104035
+    },
+    "simulated_90": {
+     "sd": [
+      0.011842806276351,
+      0.013627497073207557
+     ],
+     "excess_kurtosis_log": [
+      1.396411307294425,
+      2.5813239715938847
+     ],
+     "hill_inverse": [
+      0.27934752490102205,
+      0.40455440238297774
+     ],
+     "acf1": [
+      -0.05221001317735289,
+      0.04637675844595288
+     ],
+     "acf_abs_1_5": [
+      -0.02599727277978093,
+      0.02127769223800223
+     ],
+     "acf_abs_6_20": [
+      -0.012489090344943568,
+      0.01273427139978368
+     ]
+    },
+    "untargeted": {
+     "skew": {
+      "observed": -0.4938212780546593,
+      "simulated_mean": -0.1856616610710221,
+      "simulated_90": [
+       -0.98234550168296,
+       0.7702297827117147
+      ],
+      "p": 0.5970149253731343
+     },
+     "acf_abs_21_60": {
+      "observed": 0.06633518552563795,
+      "simulated_mean": -0.00025384761616375616,
+      "simulated_90": [
+       -0.0074443679785880885,
+       0.008779946476581695
+      ],
+      "p": 0.009950248756218905
+     },
+     "leverage": {
+      "observed": -0.14659586243054692,
+      "simulated_mean": -0.00023560504106733888,
+      "simulated_90": [
+       -0.021696826477884453,
+       0.01900280338029736
+      ],
+      "p": 0.009950248756218905
+     }
+    }
+   },
+   "Stochastic volatility (AR(1))": {
+    "joint_p": 0.30845771144278605,
+    "predictive": {
+     "statistic": 7.9351655885791486,
+     "p": 0.15422885572139303,
+     "critical_95": 11.893398052846333,
+     "p_single": {
+      "sd": 0.10945273631840796,
+      "excess_kurtosis_log": 0.3880597014925373,
+      "hill_inverse": 0.5970149253731343,
+      "acf1": 0.7960199004975125,
+      "acf_abs_1_5": 0.5671641791044776,
+      "acf_abs_6_20": 0.7164179104477612
+     },
+     "paths": 200
+    },
+    "data_covariance": {
+     "statistic": 30.932857972723017,
+     "p": 0.18407960199004975,
+     "critical_95": 84.66300873044626,
+     "chi_square_95": 12.591587243743977,
+     "chi_square_rejection_rate_under_model": 0.51
+    },
+    "observed": {
+     "sd": 0.00861910882327875,
+     "excess_kurtosis_log": 1.5925183796460007,
+     "hill_inverse": 0.2842452139434208,
+     "acf1": -0.008577334264801078,
+     "acf_abs_1_5": 0.2488304441860981,
+     "acf_abs_6_20": 0.13869763220733292
+    },
+    "simulated_mean": {
+     "sd": 0.012435996255859687,
+     "excess_kurtosis_log": 1.2455315176295874,
+     "hill_inverse": 0.2664678504330067,
+     "acf1": 0.005738576917958444,
+     "acf_abs_1_5": 0.21282923141719498,
+     "acf_abs_6_20": 0.17505220144805547
+    },
+    "simulated_90": {
+     "sd": [
+      0.008783315007811437,
+      0.01706714296107047
+     ],
+     "excess_kurtosis_log": [
+      0.6822807688327898,
+      2.02760861171857
+     ],
+     "hill_inverse": [
+      0.1990772608929277,
+      0.3647451467836712
+     ],
+     "acf1": [
+      -0.0670934790188669,
+      0.07965686281252295
+     ],
+     "acf_abs_1_5": [
+      0.10877300854403885,
+      0.34324971032379115
+     ],
+     "acf_abs_6_20": [
+      0.08042159293604778,
+      0.2964608491524116
+     ]
+    },
+    "untargeted": {
+     "skew": {
+      "observed": -0.4938212780546593,
+      "simulated_mean": -0.03423684284005461,
+      "simulated_90": [
+       -0.47078995514088406,
+       0.33144095626604936
+      ],
+      "p": 0.09950248756218906
+     },
+     "acf_abs_21_60": {
+      "observed": 0.06633518552563795,
+      "simulated_mean": 0.10431541008889403,
+      "simulated_90": [
+       0.0175317102785391,
+       0.213674238491688
+      ],
+      "p": 0.5870646766169154
+     },
+     "leverage": {
+      "observed": -0.14659586243054692,
+      "simulated_mean": -0.0018618557544911607,
+      "simulated_90": [
+       -0.0499941075629429,
+       0.04303497770552422
+      ],
+      "p": 0.009950248756218905
+     }
+    }
+   },
+   "GARCH(1,1)-t": {
+    "joint_p": 0.5572139303482587,
+    "predictive": {
+     "statistic": 4.8149232715952195,
+     "p": 0.27860696517412936,
+     "critical_95": 12.373429633932298,
+     "p_single": {
+      "sd": 0.1890547263681592,
+      "excess_kurtosis_log": 0.7164179104477612,
+      "hill_inverse": 0.9253731343283582,
+      "acf1": 0.8855721393034826,
+      "acf_abs_1_5": 0.5671641791044776,
+      "acf_abs_6_20": 0.8059701492537313
+     },
+     "paths": 200
+    },
+    "data_covariance": {
+     "statistic": 37.0513732020818,
+     "p": 0.2835820895522388,
+     "critical_95": 117.90853920782186,
+     "chi_square_95": 12.591587243743977,
+     "chi_square_rejection_rate_under_model": 0.625
+    },
+    "observed": {
+     "sd": 0.00861910882327875,
+     "excess_kurtosis_log": 1.5925183796460007,
+     "hill_inverse": 0.2842452139434208,
+     "acf1": -0.008577334264801078,
+     "acf_abs_1_5": 0.2488304441860981,
+     "acf_abs_6_20": 0.13869763220733292
+    },
+    "simulated_mean": {
+     "sd": 0.01272016927307174,
+     "excess_kurtosis_log": 1.4637855456445659,
+     "hill_inverse": 0.2881752608354071,
+     "acf1": -0.0011398285551545754,
+     "acf_abs_1_5": 0.2040338928596719,
+     "acf_abs_6_20": 0.17222762617285073
+    },
+    "simulated_90": {
+     "sd": [
+      0.00809976727907134,
+      0.02181202400184514
+     ],
+     "excess_kurtosis_log": [
+      0.7325399538044367,
+      2.4719850064554687
+     ],
+     "hill_inverse": [
+      0.20995074773952435,
+      0.4039845195205655
+     ],
+     "acf1": [
+      -0.07220873016345584,
+      0.08163248185904223
+     ],
+     "acf_abs_1_5": [
+      0.09255847366983189,
+      0.36524272526501445
+     ],
+     "acf_abs_6_20": [
+      0.06520763437131225,
+      0.333830380108318
+     ]
+    },
+    "untargeted": {
+     "skew": {
+      "observed": -0.4938212780546593,
+      "simulated_mean": -0.03198609688350903,
+      "simulated_90": [
+       -0.6012554492988006,
+       0.4189526711402835
+      ],
+      "p": 0.1890547263681592
+     },
+     "acf_abs_21_60": {
+      "observed": 0.06633518552563795,
+      "simulated_mean": 0.1081628265302926,
+      "simulated_90": [
+       0.0115763892741836,
+       0.24457043749676355
+      ],
+      "p": 0.736318407960199
+     },
+     "leverage": {
+      "observed": -0.14659586243054692,
+      "simulated_mean": -0.0026707273502861806,
+      "simulated_90": [
+       -0.05100562327601716,
+       0.04787782693511173
+      ],
+      "p": 0.009950248756218905
+     }
+    }
+   }
+  }
+ }
+}

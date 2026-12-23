@@ -1,0 +1,80 @@
+{
+ "schema": "polisim.experiment/1",
+ "slug": "settlement-robustness",
+ "kind": "controlled",
+ "title": "Settlement cycle: other population, longer horizon",
+ "hypothesis": "Exploratory follow-up planned after seeing the settlement-only result: do its signs survive with all nine strategies present and with a 30-day horizon? Two-sided.",
+ "base": {
+  "preset": "diverse"
+ },
+ "control": {
+  "label": "T+2 13:00",
+  "set": {
+   "rules.settlement": {
+    "securities": {
+     "lagDays": 2,
+     "availableAt": "13:00"
+    },
+    "cash": {
+     "lagDays": 2,
+     "availableAt": "13:00"
+    }
+   }
+  }
+ },
+ "treatments": [
+  {
+   "label": "T+0",
+   "set": {
+    "rules.settlement": {
+     "securities": {
+      "lagDays": 0,
+      "availableAt": "open"
+     },
+     "cash": {
+      "lagDays": 0,
+      "availableAt": "open"
+     }
+    }
+   }
+  }
+ ],
+ "treatmentVariables": [
+  "rules.settlement"
+ ],
+ "factors": [
+  {
+   "name": "horizon",
+   "levels": [
+    {
+     "label": "10 days",
+     "set": {
+      "calendar.tradingDays": 10
+     }
+    },
+    {
+     "label": "30 days",
+     "set": {
+      "calendar.tradingDays": 30
+     }
+    }
+   ]
+  }
+ ],
+ "replications": 60,
+ "masterSeed": 20260111,
+ "commonRandomNumbers": true,
+ "primaryOutcomes": [
+  "quotedSpreadBps",
+  "depthMn",
+  "realizedVolDaily",
+  "pricingErrorBps",
+  "giniChange"
+ ],
+ "secondaryOutcomes": [
+  "effectiveSpreadBps",
+  "varianceRatio30",
+  "turnoverDaily",
+  "settlementBlockedValueBn"
+ ]
+}

@@ -1,0 +1,156 @@
+{
+ "schema": "polisim.study/1",
+ "study": "settlement lag against release time",
+ "data": "synthetic",
+ "control": "T+2 13:00",
+ "replications": 40,
+ "days": 60,
+ "warmup": 20,
+ "masterSeed": 20261227,
+ "rows": [
+  {
+   "arm": "T+2 open",
+   "outcome": "depthMn",
+   "relative_pct": 0.6195441536900562,
+   "relative_se": 0.09383132177542015
+  },
+  {
+   "arm": "T+2 open",
+   "outcome": "quotedSpreadBps",
+   "relative_pct": 1.061963917235421,
+   "relative_se": 0.2089921837060674
+  },
+  {
+   "arm": "T+2 open",
+   "outcome": "realizedVolDaily",
+   "relative_pct": -0.6739663589554526,
+   "relative_se": 0.4428290685605297
+  },
+  {
+   "arm": "T+2 open",
+   "outcome": "valueBn",
+   "relative_pct": -4.136349559898832,
+   "relative_se": 0.6659441398051757
+  },
+  {
+   "arm": "T+1 13:00",
+   "outcome": "depthMn",
+   "relative_pct": 0.02319779605697614,
+   "relative_se": 0.10093014484634981
+  },
+  {
+   "arm": "T+1 13:00",
+   "outcome": "quotedSpreadBps",
+   "relative_pct": 0.03627162085859271,
+   "relative_se": 0.13662630622847124
+  },
+  {
+   "arm": "T+1 13:00",
+   "outcome": "realizedVolDaily",
+   "relative_pct": -0.49974507995603407,
+   "relative_se": 0.4425972836666835
+  },
+  {
+   "arm": "T+1 13:00",
+   "outcome": "valueBn",
+   "relative_pct": -0.5794128933216167,
+   "relative_se": 0.735842031390027
+  },
+  {
+   "arm": "T+1 open",
+   "outcome": "depthMn",
+   "relative_pct": 0.6205505779183021,
+   "relative_se": 0.10980811590613199
+  },
+  {
+   "arm": "T+1 open",
+   "outcome": "quotedSpreadBps",
+   "relative_pct": 1.5900624343480116,
+   "relative_se": 0.21305142266889504
+  },
+  {
+   "arm": "T+1 open",
+   "outcome": "realizedVolDaily",
+   "relative_pct": -1.23690949808583,
+   "relative_se": 0.468895468677861
+  },
+  {
+   "arm": "T+1 open",
+   "outcome": "valueBn",
+   "relative_pct": -5.049627957986406,
+   "relative_se": 0.5364274326034236
+  },
+  {
+   "arm": "T+3 13:00",
+   "outcome": "depthMn",
+   "relative_pct": -0.273239824644611,
+   "relative_se": 0.1034916811689856
+  },
+  {
+   "arm": "T+3 13:00",
+   "outcome": "quotedSpreadBps",
+   "relative_pct": -0.15512286388943997,
+   "relative_se": 0.1688901328612635
+  },
+  {
+   "arm": "T+3 13:00",
+   "outcome": "realizedVolDaily",
+   "relative_pct": -0.0029730126386376364,
+   "relative_se": 0.4142663377810033
+  },
+  {
+   "arm": "T+3 13:00",
+   "outcome": "valueBn",
+   "relative_pct": -0.5479458791143069,
+   "relative_se": 0.6217330546453126
+  },
+  {
+   "arm": "T+3 open",
+   "outcome": "depthMn",
+   "relative_pct": 0.5000857043365462,
+   "relative_se": 0.10202600925221093
+  },
+  {
+   "arm": "T+3 open",
+   "outcome": "quotedSpreadBps",
+   "relative_pct": 1.5490712686889982,
+   "relative_se": 0.16486161791826512
+  },
+  {
+   "arm": "T+3 open",
+   "outcome": "realizedVolDaily",
+   "relative_pct": -0.5480417707496595,
+   "relative_se": 0.4493401483194928
+  },
+  {
+   "arm": "T+3 open",
+   "outcome": "valueBn",
+   "relative_pct": -3.4638324581839086,
+   "relative_se": 0.5351044320353405
+  },
+  {
+   "arm": "T+0",
+   "outcome": "depthMn",
+   "relative_pct": 0.6824676528761057,
+   "relative_se": 0.1075411551894236
+  },
+  {
+   "arm": "T+0",
+   "outcome": "quotedSpreadBps",
+   "relative_pct": 1.204408695063846,
+   "relative_se": 0.17313550030052294
+  },
+  {
+   "arm": "T+0",
+   "outcome": "realizedVolDaily",
+   "relative_pct": -2.014520135988425,
+   "relative_se": 0.5098888280017405
+  },
+  {
+   "arm": "T+0",
+   "outcome": "valueBn",
+   "relative_pct": -6.22169615453845,
+   "relative_se": 0.6742150206951327
+  }
+ ]
+}

@@ -1,0 +1,662 @@
+{
+ "schema": "polisim.calibration-plan/2",
+ "name": "vnindex-v2",
+ "dataset_id": "vnindex-15b769a91850",
+ "symbol": "VNINDEX",
+ "role": "Development. All windows were used in Phase I.",
+ "accepted_findings": {
+  "ohlc_inconsistent": "2020-09-29: the low (904.69) is above the close (903.98). Only closes are used here. It is not known which of the two is wrong."
+ },
+ "fit_window": [
+  "2017-08-24",
+  "2021-12-31"
+ ],
+ "check_windows": {
+  "check 2022-2023": [
+   "2022-01-01",
+   "2023-12-31"
+  ],
+  "check 2024-2026 (Phase I test, spent)": [
+   "2024-01-01",
+   "2026-12-22"
+  ]
+ },
+ "burn_in_days": 250,
+ "seed": 20261223,
+ "budget": {
+  "design_points": 64,
+  "refinements": 2,
+  "refine_points": 32,
+  "race_start": 32,
+  "max_runs": 700,
+  "max_seeds": 16,
+  "precision": 0.5,
+  "confirm_candidates": 5,
+  "confirm_seeds": 16,
+  "paths": 200
+ },
+ "models": {
+  "A baseline": {
+   "description": "Phase I model and parameters, unchanged",
+   "set": {},
+   "parameters": [
+    {
+     "name": "Fundamental daily volatility",
+     "paths": [
+      "universe.securities.0.dailyVol"
+     ],
+     "bounds": [
+      0.002,
+      0.02
+     ]
+    },
+    {
+     "name": "Fundamental jumps per day",
+     "paths": [
+      "fundamental.jumpsPerDay"
+     ],
+     "bounds": [
+      0,
+      0.3
+     ]
+    },
+    {
+     "name": "Momentum order size (NAV fraction)",
+     "paths": [
+      "strategies.momentum.orderNavFraction"
+     ],
+     "bounds": [
+      0.001,
+      0.1
+     ]
+    },
+    {
+     "name": "Noise participation per minute",
+     "paths": [
+      "participation.noise"
+     ],
+     "bounds": [
+      0.002,
+      0.05
+     ]
+    }
+   ]
+  },
+  "B1 log stochastic volatility": {
+   "description": "Exogenous: log variance of news follows a daily AR(1); no jumps",
+   "set": {
+    "fundamental.volatility": {
+     "kind": "logsv",
+     "logVarianceStd": 1,
+     "persistence": 0.95
+    }
+   },
+   "parameters": [
+    {
+     "name": "Fundamental daily volatility",
+     "paths": [
+      "universe.securities.0.dailyVol"
+     ],
+     "bounds": [
+      0.002,
+      0.02
+     ]
+    },
+    {
+     "name": "Log-variance standard deviation",
+     "paths": [
+      "fundamental.volatility.logVarianceStd"
+     ],
+     "bounds": [
+      0,
+      2
+     ]
+    },
+    {
+     "name": "Volatility persistence",
+     "paths": [
+      "fundamental.volatility.persistence"
+     ],
+     "bounds": [
+      0.5,
+      0.995
+     ]
+    }
+   ]
+  },
+  "B2 GARCH": {
+   "description": "Exogenous: variance of news reacts to realised news; no jumps",
+   "set": {
+    "fundamental.volatility": {
+     "kind": "garch",
+     "alpha": 0.1,
+     "beta": 0.5
+    },
+    "fundamental.volatility.beta": {
+     "$sum": {
+      "Volatility persistence (alpha + beta)": 1,
+      "GARCH alpha": -1
+     }
+    }
+   },
+   "parameters": [
+    {
+     "name": "Fundamental daily volatility",
+     "paths": [
+      "universe.securities.0.dailyVol"
+     ],
+     "bounds": [
+      0.002,
+      0.02
+     ]
+    },
+    {
+     "name": "GARCH alpha",
+     "paths": [
+      "fundamental.volatility.alpha"
+     ],
+     "bounds": [
+      0,
+      0.3
+     ]
+    },
+    {
+     "name": "Volatility persistence (alpha + beta)",
+     "paths": [],
+     "bounds": [
+      0.5,
+      0.995
+     ]
+    }
+   ]
+  },
+  "B3 regime switching": {
+   "description": "Exogenous: calm and turbulent days of news; no jumps",
+   "set": {
+    "fundamental.volatility": {
+     "kind": "regime",
+     "highMultiple": 5,
+     "highShare": 0.2,
+     "persistence": 0.95
+    }
+   },
+   "parameters": [
+    {
+     "name": "Fundamental daily volatility",
+     "paths": [
+      "universe.securities.0.dailyVol"
+     ],
+     "bounds": [
+      0.002,
+      0.02
+     ]
+    },
+    {
+     "name": "High / low variance",
+     "paths": [
+      "fundamental.volatility.highMultiple"
+     ],
+     "bounds": [
+      1,
+      30
+     ]
+    },
+    {
+     "name": "Share of turbulent days",
+     "paths": [
+      "fundamental.volatility.highShare"
+     ],
+     "bounds": [
+      0.02,
+      0.5
+     ]
+    },
+    {
+     "name": "Regime persistence",
+     "paths": [
+      "fundamental.volatility.persistence"
+     ],
+     "bounds": [
+      0.5,
+      0.995
+     ]
+    }
+   ]
+  },
+  "C1 attention": {
+   "description": "Endogenous: traders act more often after large index moves",
+   "set": {
+    "attention": {
+     "elasticity": 1,
+     "halfLifeDays": 5,
+     "baselineHalfLifeDays": 120,
+     "maxMultiple": 10
+    }
+   },
+   "parameters": [
+    {
+     "name": "Fundamental daily volatility",
+     "paths": [
+      "universe.securities.0.dailyVol"
+     ],
+     "bounds": [
+      0.002,
+      0.02
+     ]
+    },
+    {
+     "name": "Noise participation per minute",
+     "paths": [
+      "participation.noise"
+     ],
+     "bounds": [
+      0.002,
+      0.05
+     ]
+    },
+    {
+     "name": "Attention elasticity",
+     "paths": [
+      "attention.elasticity"
+     ],
+     "bounds": [
+      0,
+      4
+     ]
+    },
+    {
+     "name": "Attention half-life (days)",
+     "paths": [
+      "attention.halfLifeDays"
+     ],
+     "bounds": [
+      1,
+      40
+     ]
+    }
+   ]
+  },
+  "C2 strategy switching": {
+   "description": "Endogenous: fundamentalists and trend followers change camp by herding and mispricing",
+   "set": {
+    "switching": {
+     "reviewPerDay": 0.2,
+     "predisposition": 0,
+     "herding": 2,
+     "misalignment": 0.5
+    }
+   },
+   "parameters": [
+    {
+     "name": "Fundamental daily volatility",
+     "paths": [
+      "universe.securities.0.dailyVol"
+     ],
+     "bounds": [
+      0.002,
+      0.02
+     ]
+    },
+    {
+     "name": "Momentum order size (NAV fraction)",
+     "paths": [
+      "strategies.momentum.orderNavFraction"
+     ],
+     "bounds": [
+      0.001,
+      0.1
+     ]
+    },
+    {
+     "name": "Herding",
+     "paths": [
+      "switching.herding"
+     ],
+     "bounds": [
+      0,
+      4
+     ]
+    },
+    {
+     "name": "Reaction to mispricing",
+     "paths": [
+      "switching.misalignment"
+     ],
+     "bounds": [
+      0,
+      3
+     ]
+    }
+   ]
+  },
+  "C3 order-flow persistence": {
+   "description": "Behavioural: noise traders share a persistent buy/sell imbalance",
+   "set": {
+    "flow": {
+     "imbalanceStd": 0.3,
+     "persistence": 0.9
+    }
+   },
+   "parameters": [
+    {
+     "name": "Fundamental daily volatility",
+     "paths": [
+      "universe.securities.0.dailyVol"
+     ],
+     "bounds": [
+      0.002,
+      0.02
+     ]
+    },
+    {
+     "name": "Noise participation per minute",
+     "paths": [
+      "participation.noise"
+     ],
+     "bounds": [
+      0.002,
+      0.05
+     ]
+    },
+    {
+     "name": "Imbalance standard deviation",
+     "paths": [
+      "flow.imbalanceStd"
+     ],
+     "bounds": [
+      0,
+      0.8
+     ]
+    },
+    {
+     "name": "Imbalance persistence",
+     "paths": [
+      "flow.persistence"
+     ],
+     "bounds": [
+      0,
+      0.99
+     ]
+    }
+   ]
+  },
+  "C4 liquidity withdrawal": {
+   "description": "Endogenous: makers widen with volatility and adverse selection and pause after losses",
+   "set": {
+    "maker": {
+     "volatilityWidening": 1,
+     "adverseSelectionWeight": 1,
+     "inventoryLimit": 10,
+     "lossLimit": 0.01,
+     "lossHalfLifeDays": 5,
+     "pauseDays": 5,
+     "minCapital": 0
+    }
+   },
+   "parameters": [
+    {
+     "name": "Fundamental daily volatility",
+     "paths": [
+      "universe.securities.0.dailyVol"
+     ],
+     "bounds": [
+      0.002,
+      0.02
+     ]
+    },
+    {
+     "name": "Noise participation per minute",
+     "paths": [
+      "participation.noise"
+     ],
+     "bounds": [
+      0.002,
+      0.05
+     ]
+    },
+    {
+     "name": "Loss limit (share of wealth)",
+     "paths": [
+      "maker.lossLimit"
+     ],
+     "bounds": [
+      0.0005,
+      0.03
+     ]
+    },
+    {
+     "name": "Spread reaction to volatility",
+     "paths": [
+      "maker.volatilityWidening"
+     ],
+     "bounds": [
+      0,
+      3
+     ]
+    }
+   ]
+  }
+ },
+ "base_config": {
+  "schema": "polisim.config/1",
+  "name": "daily-index-calibration",
+  "seed": 20260101,
+  "universe": {
+   "source": "Synthetic universe defined in core/presets.ts",
+   "status": "synthetic",
+   "datasetId": null,
+   "datasetChecksum": null,
+   "securities": [
+    {
+     "symbol": "IDX",
+     "initialPrice": 100000,
+     "sharesOutstanding": 1000000000,
+     "dailyVol": 0.01,
+     "marketCorr": 0
+    }
+   ]
+  },
+  "calendar": {
+   "startDate": "2017-08-24",
+   "holidays": [],
+   "tradingDays": 1350
+  },
+  "sessions": [
+   {
+    "name": "ATO",
+    "start": "09:00",
+    "end": "09:15",
+    "type": "auction"
+   },
+   {
+    "name": "Morning",
+    "start": "09:15",
+    "end": "11:30",
+    "type": "continuous"
+   },
+   {
+    "name": "Afternoon",
+    "start": "13:00",
+    "end": "14:30",
+    "type": "continuous"
+   },
+   {
+    "name": "ATC",
+    "start": "14:30",
+    "end": "14:45",
+    "type": "auction"
+   }
+  ],
+  "stepSeconds": 900,
+  "fundamental": {
+   "overnightVarianceShare": 0.2,
+   "jumpsPerDay": 0,
+   "jumpStd": 0.03
+  },
+  "rules": {
+   "tickSchedule": [
+    {
+     "below": null,
+     "tick": 10
+    }
+   ],
+   "lotSize": 100,
+   "priceBandPct": 7,
+   "marketOrderCollarPct": 5,
+   "selfTrade": "cancelResting",
+   "orderTtlMinutes": 120,
+   "fees": {
+    "buyRate": 0.0015,
+    "sellRate": 0.0015,
+    "sellTaxRate": 0.001
+   },
+   "settlement": {
+    "securities": {
+     "lagDays": 2,
+     "availableAt": "13:00"
+    },
+    "cash": {
+     "lagDays": 2,
+     "availableAt": "13:00"
+    }
+   },
+   "volatilityHalt": {
+    "enabled": false,
+    "movePct": 5,
+    "windowMinutes": 15,
+    "haltMinutes": 5
+   },
+   "marketCircuitBreaker": {
+    "enabled": false,
+    "dropPct": 5,
+    "haltMinutes": 15
+   },
+   "shortSelling": {
+    "enabled": false,
+    "maxShortToNav": 0.5,
+    "borrowRateAnnual": 0.05
+   },
+   "leverage": {
+    "maxLeverage": 1,
+    "marginRateAnnual": 0.12
+   }
+  },
+  "population": {
+   "fundamentalist": 60,
+   "momentum": 20,
+   "noise": 60,
+   "marketMaker": 10,
+   "liquidityConstrained": 0,
+   "institutional": 0,
+   "volSensitiveMaker": 0,
+   "riskTarget": 0,
+   "passiveIndex": 0
+  },
+  "wealth": {
+   "total": 100000000000,
+   "mode": "groupShares",
+   "groupShares": {
+    "fundamentalist": 0.35,
+    "momentum": 0.25,
+    "noise": 0.3,
+    "marketMaker": 0.1,
+    "liquidityConstrained": 0.05,
+    "institutional": 0.2,
+    "volSensitiveMaker": 0.05,
+    "riskTarget": 0.1,
+    "passiveIndex": 0.2
+   },
+   "cashRatio": {
+    "fundamentalist": 0.4,
+    "momentum": 0.6,
+    "noise": 0.5,
+    "marketMaker": 0.5,
+    "liquidityConstrained": 0.2,
+    "institutional": 0.3,
+    "volSensitiveMaker": 0.5,
+    "riskTarget": 0.4,
+    "passiveIndex": 0.05
+   },
+   "dispersion": {
+    "fundamentalist": 0.45,
+    "momentum": 0.65,
+    "noise": 0.8,
+    "marketMaker": 0.25,
+    "liquidityConstrained": 0.8,
+    "institutional": 0.4,
+    "volSensitiveMaker": 0.25,
+    "riskTarget": 0.4,
+    "passiveIndex": 0.4
+   }
+  },
+  "participation": {
+   "fundamentalist": 0.1,
+   "momentum": 0.03,
+   "noise": 0.03,
+   "marketMaker": 0.2,
+   "liquidityConstrained": 0.03,
+   "institutional": 0.05,
+   "volSensitiveMaker": 1,
+   "riskTarget": 0.05,
+   "passiveIndex": 0.02
+  },
+  "strategies": {
+   "fundamentalist": {
+    "signalStd": 0.02,
+    "thresholdMean": 0.01,
+    "orderNavFraction": 0.01,
+    "infoDelayMinutes": 15,
+    "maxCrossTicks": 3
+   },
+   "momentum": {
+    "thresholdMean": 0.5,
+    "orderNavFraction": 0.01,
+    "aggressivenessTicks": 1,
+    "rsiCeiling": 85
+   },
+   "noise": {
+    "marketOrderProb": 0.1,
+    "limitOffsetTicks": 3,
+    "orderNavFraction": 0.01
+   },
+   "marketMaker": {
+    "riskAversion": 0.05,
+    "kappaPerTick": 0.7,
+    "horizonMinutes": 30,
+    "spreadMultiplier": 1,
+    "quoteNavFraction": 0.03,
+    "minHalfSpreadTicks": 0.5
+   },
+   "volSensitiveMaker": {
+    "withdrawVolRatio": 3,
+    "widenPerVolRatio": 0.5
+   },
+   "liquidityConstrained": {
+    "targetCashRatio": 0.2,
+    "needStd": 0.1,
+    "tolerance": 0.05,
+    "orderNavFraction": 0.02
+   },
+   "institutional": {
+    "tolerance": 0.01,
+    "childNavFraction": 0.01
+   },
+   "riskTarget": {
+    "annualVolTarget": 0.15,
+    "maxExposure": 0.95,
+    "tolerance": 0.03,
+    "childNavFraction": 0.01
+   },
+   "passiveIndex": {
+    "targetExposure": 0.95,
+    "tolerance": 0.005,
+    "childNavFraction": 0.01
+   }
+  },
+  "risk": {
+   "maxPositionWeight": 1,
+   "watchlistSize": 1
+  },
+  "shocks": []
+ }
+}

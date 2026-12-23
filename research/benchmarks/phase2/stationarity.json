@@ -1,0 +1,553 @@
+{
+ "schema": "polisim.study/1",
+ "study": "stationarity of long simulated histories",
+ "data": "simulated",
+ "calibrations": {
+  "sp500-v2-bb0e3fef51ba": [
+   {
+    "model": "A baseline",
+    "days": 4024,
+    "paths": 12,
+    "clustering whole path": {
+     "mean": 0.33166339644648396,
+     "min": 0.14956942321139483,
+     "max": 0.44358066474616137
+    },
+    "clustering inside blocks of 250 days": {
+     "mean": 0.08598968834945105,
+     "min": 0.044670156410105286,
+     "max": 0.12784589183654352
+    },
+    "highest / lowest block volatility": {
+     "mean": 23452085.054170135,
+     "min": 3.4648157824738655,
+     "max": 34224996.55269036
+    },
+    "rank correlation of price level and volatility": {
+     "mean": -0.6868556816768749,
+     "min": -1.0,
+     "max": -0.3025210687184887
+    },
+    "lowest price": {
+     "mean": 57360.833333333336,
+     "min": 12450.0,
+     "max": 106880.0
+    },
+    "highest price": {
+     "mean": 397700.8333333333,
+     "min": 109710.0,
+     "max": 1044600.0
+    },
+    "mean gap between price and value": {
+     "mean": 0.663406354767398,
+     "min": 0.1361081421615237,
+     "max": 1.8648800363784872
+    },
+    "share of days without price change": {
+     "mean": 0.5839338966202784,
+     "min": 0.08499005964214712,
+     "max": 0.8260437375745527
+    }
+   },
+   {
+    "model": "B1 log stochastic volatility",
+    "days": 4024,
+    "paths": 12,
+    "clustering whole path": {
+     "mean": 0.25885885890179255,
+     "min": 0.023957189756690957,
+     "max": 0.40511300814815004
+    },
+    "clustering inside blocks of 250 days": {
+     "mean": 0.11067763635783233,
+     "min": 0.014896882288474063,
+     "max": 0.18198913087467075
+    },
+    "highest / lowest block volatility": {
+     "mean": 15293208.161534429,
+     "min": 1.4698814815711914,
+     "max": 20270349.258582186
+    },
+    "rank correlation of price level and volatility": {
+     "mean": -0.528505863061731,
+     "min": -0.9739130434782609,
+     "max": 0.4676470588235294
+    },
+    "lowest price": {
+     "mean": 64333.333333333336,
+     "min": 11490.0,
+     "max": 114840.0
+    },
+    "highest price": {
+     "mean": 290985.8333333333,
+     "min": 71680.0,
+     "max": 659090.0
+    },
+    "mean gap between price and value": {
+     "mean": 0.3320556261866709,
+     "min": 0.050752108163559795,
+     "max": 0.7543054895643918
+    },
+    "share of days without price change": {
+     "mean": 0.5059020874751492,
+     "min": 0.06436381709741551,
+     "max": 0.856858846918489
+    }
+   }
+  ],
+  "vnindex-v2-866e20c3a48b": [
+   {
+    "model": "A baseline",
+    "days": 1090,
+    "paths": 12,
+    "clustering whole path": {
+     "mean": 0.011835689138528454,
+     "min": -0.019523495917155954,
+     "max": 0.040660548373231596
+    },
+    "clustering inside blocks of 250 days": {
+     "mean": 0.006606302315331392,
+     "min": -0.01914912780402166,
+     "max": 0.02609586447957212
+    },
+    "highest / lowest block volatility": {
+     "mean": 1.1618033978438282,
+     "min": 1.0269378281679347,
+     "max": 1.3755881703320993
+    },
+    "rank correlation of price level and volatility": {
+     "mean": -0.03333333333333336,
+     "min": -0.6000000000000001,
+     "max": 0.7999999999999999
+    },
+    "lowest price": {
+     "mean": 71536.66666666667,
+     "min": 22830.0,
+     "max": 115050.0
+    },
+    "highest price": {
+     "mean": 153210.83333333334,
+     "min": 92740.0,
+     "max": 280200.0
+    },
+    "mean gap between price and value": {
+     "mean": 0.011400159177095533,
+     "min": 0.00849173091049205,
+     "max": 0.021294413775347656
+    },
+    "share of days without price change": {
+     "mean": 0.0264525993883792,
+     "min": 0.015596330275229359,
+     "max": 0.03486238532110092
+    }
+   },
+   {
+    "model": "B1 log stochastic volatility",
+    "days": 1090,
+    "paths": 12,
+    "clustering whole path": {
+     "mean": 0.21184889010307428,
+     "min": 0.13267425349628598,
+     "max": 0.2721770904348925
+    },
+    "clustering inside blocks of 250 days": {
+     "mean": 0.1800337763462629,
+     "min": 0.09898797794262287,
+     "max": 0.24056996195168157
+    },
+    "highest / lowest block volatility": {
+     "mean": 1.63266720345809,
+     "min": 1.292363560506385,
+     "max": 2.112957682751222
+    },
+    "rank correlation of price level and volatility": {
+     "mean": -0.15,
+     "min": -0.7999999999999999,
+     "max": 0.7999999999999999
+    },
+    "lowest price": {
+     "mean": 70800.83333333333,
+     "min": 27430.0,
+     "max": 119340.0
+    },
+    "highest price": {
+     "mean": 161422.5,
+     "min": 61830.0,
+     "max": 383860.0
+    },
+    "mean gap between price and value": {
+     "mean": 0.012817741186536571,
+     "min": 0.00819308911299593,
+     "max": 0.021073172341196024
+    },
+    "share of days without price change": {
+     "mean": 0.045642201834862395,
+     "min": 0.030275229357798167,
+     "max": 0.07706422018348624
+    }
+   },
+   {
+    "model": "B2 GARCH",
+    "days": 1090,
+    "paths": 12,
+    "clustering whole path": {
+     "mean": 0.07389544659251313,
+     "min": 0.03043763327876082,
+     "max": 0.09582594911969539
+    },
+    "clustering inside blocks of 250 days": {
+     "mean": 0.06610549150879279,
+     "min": 0.033732608097887064,
+     "max": 0.09608332660186497
+    },
+    "highest / lowest block volatility": {
+     "mean": 1.2401448371349524,
+     "min": 1.046063213763766,
+     "max": 1.4570841432342267
+    },
+    "rank correlation of price level and volatility": {
+     "mean": -0.11666666666666665,
+     "min": -0.7999999999999999,
+     "max": 0.7999999999999999
+    },
+    "lowest price": {
+     "mean": 70799.16666666667,
+     "min": 27380.0,
+     "max": 116800.0
+    },
+    "highest price": {
+     "mean": 153536.66666666666,
+     "min": 94600.0,
+     "max": 335710.0
+    },
+    "mean gap between price and value": {
+     "mean": 0.013655849353557903,
+     "min": 0.008140136355014841,
+     "max": 0.03662571870576112
+    },
+    "share of days without price change": {
+     "mean": 0.03302752293577982,
+     "min": 0.024770642201834864,
+     "max": 0.04220183486238532
+    }
+   },
+   {
+    "model": "B3 regime switching",
+    "days": 1090,
+    "paths": 12,
+    "clustering whole path": {
+     "mean": 0.1848632662558539,
+     "min": 0.02928636453838481,
+     "max": 0.39745335435672635
+    },
+    "clustering inside blocks of 250 days": {
+     "mean": 0.09037213737528893,
+     "min": 0.0183529805249975,
+     "max": 0.23864913905872703
+    },
+    "highest / lowest block volatility": {
+     "mean": 1.8163208020934853,
+     "min": 1.0734974059442708,
+     "max": 2.917014199917581
+    },
+    "rank correlation of price level and volatility": {
+     "mean": 0.033333333333333326,
+     "min": -1.0,
+     "max": 0.7999999999999999
+    },
+    "lowest price": {
+     "mean": 72878.33333333333,
+     "min": 39260.0,
+     "max": 106190.0
+    },
+    "highest price": {
+     "mean": 136758.33333333334,
+     "min": 88720.0,
+     "max": 269080.0
+    },
+    "mean gap between price and value": {
+     "mean": 0.01299603958033077,
+     "min": 0.007871084508094584,
+     "max": 0.0281421566061623
+    },
+    "share of days without price change": {
+     "mean": 0.0441131498470948,
+     "min": 0.026605504587155965,
+     "max": 0.05871559633027523
+    }
+   },
+   {
+    "model": "C1 attention",
+    "days": 1090,
+    "paths": 12,
+    "clustering whole path": {
+     "mean": 0.03312872825337324,
+     "min": 0.0063185264102535955,
+     "max": 0.07556705707373142
+    },
+    "clustering inside blocks of 250 days": {
+     "mean": 0.027295285971772346,
+     "min": -0.010251044956450552,
+     "max": 0.07721810761076942
+    },
+    "highest / lowest block volatility": {
+     "mean": 1.1513126728903107,
+     "min": 1.0664980904536807,
+     "max": 1.3174984332500284
+    },
+    "rank correlation of price level and volatility": {
+     "mean": 0.20000000000000004,
+     "min": -1.0,
+     "max": 1.0
+    },
+    "lowest price": {
+     "mean": 74642.5,
+     "min": 29960.0,
+     "max": 111300.0
+    },
+    "highest price": {
+     "mean": 139256.66666666666,
+     "min": 92770.0,
+     "max": 252490.0
+    },
+    "mean gap between price and value": {
+     "mean": 0.011459706081178066,
+     "min": 0.006912805647936349,
+     "max": 0.03240157589797154
+    },
+    "share of days without price change": {
+     "mean": 0.031039755351681964,
+     "min": 0.024770642201834864,
+     "max": 0.04128440366972477
+    }
+   },
+   {
+    "model": "C2 strategy switching",
+    "days": 1090,
+    "paths": 12,
+    "clustering whole path": {
+     "mean": 0.02595017484752359,
+     "min": -0.00020294296544691586,
+     "max": 0.06766738608172242
+    },
+    "clustering inside blocks of 250 days": {
+     "mean": 0.021383321808074524,
+     "min": -0.0034094212120965267,
+     "max": 0.038043178214071265
+    },
+    "highest / lowest block volatility": {
+     "mean": 1.2385055059992527,
+     "min": 1.031063570163143,
+     "max": 2.1194486405062203
+    },
+    "rank correlation of price level and volatility": {
+     "mean": -0.11666666666666668,
+     "min": -1.0,
+     "max": 1.0
+    },
+    "lowest price": {
+     "mean": 73018.33333333333,
+     "min": 25970.0,
+     "max": 113850.0
+    },
+    "highest price": {
+     "mean": 146478.33333333334,
+     "min": 92760.0,
+     "max": 289880.0
+    },
+    "mean gap between price and value": {
+     "mean": 0.009745742747936088,
+     "min": 0.007608731244344529,
+     "max": 0.02492483102282759
+    },
+    "share of days without price change": {
+     "mean": 0.03509174311926606,
+     "min": 0.012844036697247707,
+     "max": 0.1688073394495413
+    }
+   },
+   {
+    "model": "C3 order-flow persistence",
+    "days": 1090,
+    "paths": 12,
+    "clustering whole path": {
+     "mean": 0.020674349495142446,
+     "min": -0.002189744488493843,
+     "max": 0.042848801667777034
+    },
+    "clustering inside blocks of 250 days": {
+     "mean": 0.01544173508560806,
+     "min": -0.010422999250991735,
+     "max": 0.04246393865850727
+    },
+    "highest / lowest block volatility": {
+     "mean": 1.1495871232315762,
+     "min": 1.0391397652913428,
+     "max": 1.358254844672864
+    },
+    "rank correlation of price level and volatility": {
+     "mean": 0.06666666666666664,
+     "min": -0.7999999999999999,
+     "max": 1.0
+    },
+    "lowest price": {
+     "mean": 74095.0,
+     "min": 28470.0,
+     "max": 113070.0
+    },
+    "highest price": {
+     "mean": 141778.33333333334,
+     "min": 92540.0,
+     "max": 267050.0
+    },
+    "mean gap between price and value": {
+     "mean": 0.01175466809152547,
+     "min": 0.008002301795875228,
+     "max": 0.023424128403273414
+    },
+    "share of days without price change": {
+     "mean": 0.03226299694189603,
+     "min": 0.022018348623853212,
+     "max": 0.047706422018348627
+    }
+   },
+   {
+    "model": "C4 liquidity withdrawal",
+    "days": 1090,
+    "paths": 12,
+    "clustering whole path": {
+     "mean": 0.013747163855359417,
+     "min": -0.008920427169283901,
+     "max": 0.03747118405115006
+    },
+    "clustering inside blocks of 250 days": {
+     "mean": 0.010279195115059805,
+     "min": -0.013807588576293568,
+     "max": 0.03957114210216066
+    },
+    "highest / lowest block volatility": {
+     "mean": 1.1370384381294902,
+     "min": 1.0423327545846912,
+     "max": 1.2680859711588384
+    },
+    "rank correlation of price level and volatility": {
+     "mean": -0.13333333333333333,
+     "min": -1.0,
+     "max": 0.7999999999999999
+    },
+    "lowest price": {
+     "mean": 74268.33333333333,
+     "min": 29760.0,
+     "max": 112180.0
+    },
+    "highest price": {
+     "mean": 138773.33333333334,
+     "min": 93440.0,
+     "max": 253380.0
+    },
+    "mean gap between price and value": {
+     "mean": 0.011774753060429488,
+     "min": 0.006802152401804813,
+     "max": 0.024134578806014502
+    },
+    "share of days without price change": {
+     "mean": 0.011850152905198778,
+     "min": 0.006422018348623854,
+     "max": 0.01651376146788991
+    }
+   }
+  ],
+  "sp500-v2-lot1-fb16d3c8b5db": [
+   {
+    "model": "A baseline",
+    "days": 4024,
+    "paths": 6,
+    "clustering whole path": {
+     "mean": 0.1447415503446555,
+     "min": 0.04833078257030514,
+     "max": 0.3943169447757417
+    },
+    "clustering inside blocks of 250 days": {
+     "mean": 0.07230594686948337,
+     "min": 0.037743930740743725,
+     "max": 0.12371146877332803
+    },
+    "highest / lowest block volatility": {
+     "mean": 6242388.211639374,
+     "min": 1.4548905280006341,
+     "max": 22527584.226119608
+    },
+    "rank correlation of price level and volatility": {
+     "mean": -0.19775369885541041,
+     "min": -0.4617647058823529,
+     "max": 0.22647058823529412
+    },
+    "lowest price": {
+     "mean": 56861.666666666664,
+     "min": 25720.0,
+     "max": 106240.0
+    },
+    "highest price": {
+     "mean": 259910.0,
+     "min": 143490.0,
+     "max": 609210.0
+    },
+    "mean gap between price and value": {
+     "mean": 0.34632499623409285,
+     "min": 0.020889250593284857,
+     "max": 1.1759462880861888
+    },
+    "share of days without price change": {
+     "mean": 0.2394797879390325,
+     "min": 0.028330019880715707,
+     "max": 0.7467693836978131
+    }
+   },
+   {
+    "model": "B1 log stochastic volatility",
+    "days": 4024,
+    "paths": 6,
+    "clustering whole path": {
+     "mean": 0.2670804320972779,
+     "min": 0.1893866575779219,
+     "max": 0.36934870528318564
+    },
+    "clustering inside blocks of 250 days": {
+     "mean": 0.11190216363420175,
+     "min": 0.042460278872836356,
+     "max": 0.15267337337219056
+    },
+    "highest / lowest block volatility": {
+     "mean": 4.720915557224914,
+     "min": 2.775051800637404,
+     "max": 7.440119976435074
+    },
+    "rank correlation of price level and volatility": {
+     "mean": 0.23480392156862748,
+     "min": -0.13823529411764704,
+     "max": 0.6411764705882352
+    },
+    "lowest price": {
+     "mean": 59886.666666666664,
+     "min": 21310.0,
+     "max": 102530.0
+    },
+    "highest price": {
+     "mean": 158853.33333333334,
+     "min": 94400.0,
+     "max": 237990.0
+    },
+    "mean gap between price and value": {
+     "mean": 0.06431176108148899,
+     "min": 0.008227073846714153,
+     "max": 0.33388075848686394
+    },
+    "share of days without price change": {
+     "mean": 0.06705599734923791,
+     "min": 0.041998011928429425,
+     "max": 0.13568588469184892
+    }
+   }
+  ]
+ }
+}
