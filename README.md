@@ -36,6 +36,7 @@ node cli/polisim.ts help
 | [SETTLEMENT_ROBUSTNESS_V2](docs/SETTLEMENT_ROBUSTNESS_V2.md) | What settlement rules do in the model |
 | [EMPIRICAL_REFORM_FEASIBILITY](docs/EMPIRICAL_REFORM_FEASIBILITY.md) | Can the effect of the 2022 reform be measured? |
 | [PRIMARY_RULES_VERIFICATION](docs/PRIMARY_RULES_VERIFICATION.md), [MARKET_RULES](docs/MARKET_RULES.md), [DATA_SOURCE_FEASIBILITY](docs/DATA_SOURCE_FEASIBILITY.md), [DATA_DICTIONARY](docs/DATA_DICTIONARY.md) | Rules, data, settings |
+| [REWRITTEN_COMMITS](docs/REWRITTEN_COMMITS.md) | Old and new commit numbers |
 | [ARCHITECTURE](docs/ARCHITECTURE.md), [REPRODUCIBILITY](docs/REPRODUCIBILITY.md), [PERFORMANCE](docs/PERFORMANCE_REPORT.md) | For developers |
 | Phase I: [VALIDATION_REPORT](docs/VALIDATION_REPORT.md), [CALIBRATION](docs/CALIBRATION_METHODOLOGY.md), [ASSESSMENT](docs/ASSESSMENT.md) | History, unchanged results |
 

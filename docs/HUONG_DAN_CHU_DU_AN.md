@@ -64,11 +64,9 @@ T+0 và T+1 trong phần mềm là **giả định**, không phải quy định 
 
 ## Việc cần bạn quyết định hoặc cung cấp
 
-1. **Lịch sử Git công khai.** Hai thứ đã được xóa khỏi dự án nhưng vẫn còn trong các phiên bản cũ trên GitHub:
-   - danh sách cổ phiếu cũ `legacy_stocks.json`, không rõ nguồn và giấy phép;
-   - bản đầu tiên của một tệp kiểm tra, từ đó có thể tính ngược lại lợi suất ngày của VN-Index và S&P 500.
+1. **Danh sách cổ phiếu cũ vẫn còn công khai.** Tệp này không rõ nguồn và giấy phép. Nó không chỉ nằm trong các commit cũ mà còn có trong phiên bản hiện tại của `main` và ba nhánh cũ, với tên `app/data/stocks_data.json`; chương trình cũ trên `main` cần tệp này để chạy. Nhánh này không còn dùng nó, nhưng có chung phần lịch sử đầu với `main`. Muốn xóa hẳn thì phải viết lại cả `main` và mọi nhánh. Chuyển kho mã sang chế độ riêng tư là cách đơn giản hơn.
 
-   Muốn xóa hẳn thì phải viết lại lịch sử đã công bố, khiến các bản sao hiện có không còn dùng tiếp được. Việc này chưa được làm vì cần bạn đồng ý. Cách khác là chuyển kho mã sang chế độ riêng tư, hoặc chấp nhận để nguyên.
+   Tệp thứ hai, từ đó có thể tính ngược lại lợi suất ngày của chỉ số, đã được xóa khỏi lịch sử của nhánh này ngày 23/12/2026. Mã số các commit của giai đoạn II vì vậy đã thay đổi: [REWRITTEN_COMMITS.md](REWRITTEN_COMMITS.md). GitHub có thể vẫn giữ các commit cũ, truy cập được bằng mã số, cho đến khi bộ phận hỗ trợ của họ xóa.
 2. **Dữ liệu.** Lịch sử giá cổ phiếu Việt Nam có giấy phép, gồm sự kiện doanh nghiệp và công ty đã hủy niêm yết, hoặc dữ liệu giao dịch trong ngày. Dữ liệu chỉ số dùng ở đây lấy từ nguồn không chính thức, chỉ cho mục đích cá nhân; hãy kiểm tra điều khoản trước khi công bố.
 3. **Có gộp nhánh hay không.** Mọi thay đổi nằm ở nhánh `feature/research-workbench`. `main` chưa bị thay đổi và chưa có pull request nào. Giai đoạn I kết thúc ở commit `f567225`.
 4. **Vercel.** Tài khoản của bạn tự tạo một bản xem trước công khai sau mỗi lần đẩy mã. Phần mềm từ chối mọi yêu cầu từ ngoài máy của bạn nên các bản này không dùng được. Bạn có thể tắt chúng.

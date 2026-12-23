@@ -62,11 +62,9 @@ Details: [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
 
 ## What you need to decide or provide
 
-1. **The public Git history.** Two things were removed from the project but can still be found in older commits on GitHub:
-   - the old stock list `legacy_stocks.json`, of unknown origin and licence;
-   - a first version of a check file from which daily VN-Index and S&P 500 returns could be worked out.
+1. **The old stock list is still public.** It is of unknown origin and licence. It is not only in old commits: it is in the current version of `main` and in three old branches, as `app/data/stocks_data.json`, and the old program on `main` needs it to run. This branch no longer uses it, but shares its early history with `main`. Removing it means rewriting `main` and all branches as well. Making the repository private is simpler.
 
-   Removing them for good means rewriting the published history, which breaks existing copies. This was not done without your approval. The other options are to make the repository private, or to accept it.
+   A second file, from which daily index returns could be worked out, was removed from the history of this branch on 23 December 2026. Commit numbers from Phase II changed: [docs/REWRITTEN_COMMITS.md](docs/REWRITTEN_COMMITS.md). GitHub can keep the old commits reachable by number until its support team deletes them.
 2. **Data.** A licensed history of Vietnamese shares with corporate actions and delisted companies, or intraday trades. The index data used here come from unofficial sources for personal use; check their terms before you publish.
 3. **Whether to merge.** Everything is on the branch `feature/research-workbench`. `main` is untouched and no pull request was opened. Phase I ended at commit `f567225`.
 4. **Vercel.** Your account builds a public preview of the program after every push. The program refuses requests from outside your computer, so the previews are of no use. You may want to switch them off.

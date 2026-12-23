@@ -30,7 +30,7 @@
 - All market data are unofficial or for personal use, and none are in the repository. Someone else must download them again and may receive slightly different values.
 - No order-book data, no licensed Vietnamese share history, no delisted companies.
 - The checks find suspicious records; they cannot prove that a dataset is right.
-- The old stock list of unknown origin was removed from the project but **remains in the public Git history**.
+- The old stock list of unknown origin was removed from this branch but **is still in `main`**, in older branches and in the shared history.
 
 ## Statistics
 
