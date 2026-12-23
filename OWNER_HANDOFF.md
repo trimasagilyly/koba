@@ -62,11 +62,9 @@ Details: [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
 
 ## What you need to decide or provide
 
-1. **The old stock list is still public.** It is of unknown origin and licence. It is not only in old commits: it is in the current version of `main` and in three old branches, as `app/data/stocks_data.json`, and the old program on `main` needs it to run. This branch no longer uses it, but shares its early history with `main`. Removing it means rewriting `main` and all branches as well. Making the repository private is simpler.
-
-   A second file, from which daily index returns could be worked out, was removed from the history of this branch on 23 December 2026. Commit numbers from Phase II changed: [docs/REWRITTEN_COMMITS.md](docs/REWRITTEN_COMMITS.md). GitHub can keep the old commits reachable by number until its support team deletes them.
+1. **Leftovers of two removed files.** The old stock list of unknown origin and an early check file, from which daily index returns could be worked out, were removed from the history of all branches on 23 December 2026. `main` now uses invented companies instead. What is left is out of reach from here: GitHub keeps the old commits and the three closed pull requests, and anyone with their number can still open them. Ask [GitHub Support](https://support.github.com/) to delete them, or make the repository private. Everyone with a copy must download it again and must not push the old one. All commit numbers changed: [docs/REWRITTEN_COMMITS.md](docs/REWRITTEN_COMMITS.md).
 2. **Data.** A licensed history of Vietnamese shares with corporate actions and delisted companies, or intraday trades. The index data used here come from unofficial sources for personal use; check their terms before you publish.
-3. **Whether to merge.** Everything is on the branch `feature/research-workbench`. `main` is untouched and no pull request was opened. Phase I ended at commit `f567225`.
+3. **Whether to merge.** Everything is on the branch `feature/research-workbench`. Nothing was merged into `main` (only its stock list was replaced) and no new pull request was opened. Phase I ended at commit `b421c4a`.
 4. **Vercel.** Your account builds a public preview of the program after every push. The program refuses requests from outside your computer, so the previews are of no use. You may want to switch them off.
 
 Full list of problems: [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md). Self-assessment: [docs/ASSESSMENT_V2.md](docs/ASSESSMENT_V2.md).

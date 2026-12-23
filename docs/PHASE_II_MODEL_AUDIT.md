@@ -36,5 +36,5 @@ Both Phase I calibrations were run again from a clean copy of the starting commi
 
 - All candidates of a search batch received the last candidate's volatility settings, because configurations shared an object. Found because implausible fits did not improve; the affected fit was deleted before use, and a test now covers it.
 - The GARCH search range left out realistic values. It was changed to news weight and total persistence before any result of that variant was seen.
-- The first version of the fingerprints that guard sealed data was precise enough to work the data back out. It was shortened to one character per date. The old version was removed from the history of this branch on 23 December 2026 ([REWRITTEN_COMMITS.md](REWRITTEN_COMMITS.md)).
+- The first version of the fingerprints that guard sealed data was precise enough to work the data back out. It was shortened to one character per date. The old version was removed from the history on 23 December 2026 ([REWRITTEN_COMMITS.md](REWRITTEN_COMMITS.md)).
 - One commit was pushed with a failing test (`6c893c1`), corrected in the next.

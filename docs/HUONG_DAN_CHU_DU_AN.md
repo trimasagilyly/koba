@@ -64,11 +64,9 @@ T+0 và T+1 trong phần mềm là **giả định**, không phải quy định 
 
 ## Việc cần bạn quyết định hoặc cung cấp
 
-1. **Danh sách cổ phiếu cũ vẫn còn công khai.** Tệp này không rõ nguồn và giấy phép. Nó không chỉ nằm trong các commit cũ mà còn có trong phiên bản hiện tại của `main` và ba nhánh cũ, với tên `app/data/stocks_data.json`; chương trình cũ trên `main` cần tệp này để chạy. Nhánh này không còn dùng nó, nhưng có chung phần lịch sử đầu với `main`. Muốn xóa hẳn thì phải viết lại cả `main` và mọi nhánh. Chuyển kho mã sang chế độ riêng tư là cách đơn giản hơn.
-
-   Tệp thứ hai, từ đó có thể tính ngược lại lợi suất ngày của chỉ số, đã được xóa khỏi lịch sử của nhánh này ngày 23/12/2026. Mã số các commit của giai đoạn II vì vậy đã thay đổi: [REWRITTEN_COMMITS.md](REWRITTEN_COMMITS.md). GitHub có thể vẫn giữ các commit cũ, truy cập được bằng mã số, cho đến khi bộ phận hỗ trợ của họ xóa.
+1. **Phần còn sót của hai tệp đã xóa.** Danh sách cổ phiếu cũ không rõ nguồn và một tệp kiểm tra ban đầu, từ đó có thể tính ngược lại lợi suất ngày của chỉ số, đã được xóa khỏi lịch sử của mọi nhánh ngày 23/12/2026. `main` nay dùng các công ty giả định. Phần còn lại không thể xử lý từ đây: GitHub vẫn giữ các commit cũ và ba pull request đã đóng, ai biết mã số vẫn mở được. Hãy yêu cầu [bộ phận hỗ trợ GitHub](https://support.github.com/) xóa, hoặc chuyển kho mã sang chế độ riêng tư. Ai đang có bản sao phải tải lại và không được đẩy bản cũ lên. Mã số của mọi commit đã thay đổi: [REWRITTEN_COMMITS.md](REWRITTEN_COMMITS.md).
 2. **Dữ liệu.** Lịch sử giá cổ phiếu Việt Nam có giấy phép, gồm sự kiện doanh nghiệp và công ty đã hủy niêm yết, hoặc dữ liệu giao dịch trong ngày. Dữ liệu chỉ số dùng ở đây lấy từ nguồn không chính thức, chỉ cho mục đích cá nhân; hãy kiểm tra điều khoản trước khi công bố.
-3. **Có gộp nhánh hay không.** Mọi thay đổi nằm ở nhánh `feature/research-workbench`. `main` chưa bị thay đổi và chưa có pull request nào. Giai đoạn I kết thúc ở commit `f567225`.
+3. **Có gộp nhánh hay không.** Mọi thay đổi nằm ở nhánh `feature/research-workbench`. Chưa có gì được gộp vào `main` (chỉ danh sách cổ phiếu được thay thế) và chưa mở pull request mới nào. Giai đoạn I kết thúc ở commit `b421c4a`.
 4. **Vercel.** Tài khoản của bạn tự tạo một bản xem trước công khai sau mỗi lần đẩy mã. Phần mềm từ chối mọi yêu cầu từ ngoài máy của bạn nên các bản này không dùng được. Bạn có thể tắt chúng.
 
 Danh sách đầy đủ các hạn chế: [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md). Tự đánh giá: [ASSESSMENT_V2.md](ASSESSMENT_V2.md).
